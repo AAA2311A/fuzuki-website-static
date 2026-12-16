@@ -623,3 +623,10 @@ h5,
 h6 {
   line-height: inherit;
 }
+
+@media print {
+  dd.tabular-nums {
+    break-inside: avoid;
+    white-space: nowrap;
+  }
+}
