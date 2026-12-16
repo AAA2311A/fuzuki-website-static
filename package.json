@@ -1,6 +1,6 @@
 {
   "name": "fuzuki-website-static",
-  "version": "0.1.0-drill",
+  "version": "0.2.0-drill",
   "private": true,
   "type": "module",
   "engines": {
