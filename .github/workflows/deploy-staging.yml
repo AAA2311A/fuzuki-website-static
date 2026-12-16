@@ -2,7 +2,6 @@ name: Deploy staging
 on:
   push:
     branches: [staging]
-    paths-ignore: ['.github/workflows/preview-once.yml', '.github/workflows/deploy-staging.yml']
 
 permissions:
   contents: read
