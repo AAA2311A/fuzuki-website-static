@@ -1,0 +1,230 @@
+---
+import '../styles/site.css';
+import '../styles/legacy-shell.css';
+import '../styles/fontawesome/solid.css';
+import '../features/catalog/catalog-legacy.css';
+import LegacyShell from '../features/catalog/legacy-home/Shell.astro';
+import { localeOf } from '../features/catalog/product-navigation';
+interface Props {
+  title: string;
+  description?: string;
+  releaseId?: string;
+  canonicalPath?: string;
+  locale?: string;
+}
+const { title, description: suppliedDescription, releaseId, canonicalPath } = Astro.props;
+const locale = Astro.props.locale ?? localeOf(Astro.locals.pageUrl);
+const english = locale === 'en';
+const summaries: Record<string, [string, string]> = {
+  '/': [
+    '富崎工业接口、前置面板与连接线缆，查看公开产品、技术资料和选型参考。',
+    'FUZUKI industrial interfaces, panel connectors and cables. Browse published products, technical resources and selection references.',
+  ],
+  '/products-list': [
+    '按完整型号、开孔、接口、材质与安装方式查询富崎公开产品目录。',
+    'Search the FUZUKI public catalogue by complete model, cutout, interface, material and mounting.',
+  ],
+  '/downloads': [
+    '查找富崎已发布产品图纸、技术文件与35种语言产品样本，核对资料适用范围。',
+    'Find published FUZUKI drawings, technical documents and catalogues in 35 languages, with the scope of each reference.',
+  ],
+  '/selection': [
+    '通过完整型号或实际需求检索已发布选型证据，保留未知条件与待技术核对事项。',
+    'Search published selection evidence using complete models or actual requirements, keeping unknown conditions visible for technical review.',
+  ],
+  '/configure': [
+    '整理组合面板接口数量、实际开孔与安装条件，生成示意与咨询摘要。',
+    'Prepare panel interface counts, actual cutout and installation conditions, with a sketch and enquiry summary.',
+  ],
+  '/compare': [
+    '并列核对最多3款产品的来源规格、未知条件与安装差别。',
+    'Compare source specifications, unknown conditions and installation differences for up to three products.',
+  ],
+  '/inquiry': [
+    '选择最多 20 款产品，核对数量后提交询价或复制清单联系富崎。',
+    'Select up to twenty products, confirm quantities and request a quote or copy your list.',
+  ],
+};
+const description =
+  suppliedDescription ??
+  summaries[Astro.locals.pageUrl.pathname.replace(/\/$/, '') || '/']?.[english ? 1 : 0] ??
+  `${title} · FUZUKI`;
+const languageUrl = new URL(
+  canonicalPath ?? Astro.locals.pageUrl.pathname + Astro.locals.pageUrl.search,
+  Astro.locals.pageUrl.origin,
+);
+languageUrl.searchParams.set('locale', english ? 'zh-CN' : 'en');
+const canonical = new URL(canonicalPath ?? Astro.locals.pageUrl.pathname, Astro.site ?? Astro.locals.pageUrl.origin);
+if (
+  ['/products-item', '/support', '/buy', '/global'].includes(Astro.locals.pageUrl.pathname) &&
+  Astro.locals.pageUrl.searchParams.has('pid')
+)
+  canonical.searchParams.set('pid', Astro.locals.pageUrl.searchParams.get('pid') ?? '');
+if (Astro.locals.pageUrl.pathname === '/global') canonical.searchParams.set('locale', locale);
+if (english) canonical.searchParams.set('locale', locale);
+const chineseAlternative = new URL(canonical);
+if (Astro.locals.pageUrl.pathname === '/global') chineseAlternative.searchParams.set('locale', 'zh-CN');
+else chineseAlternative.searchParams.delete('locale');
+const englishAlternative = new URL(canonical);
+englishAlternative.searchParams.set('locale', 'en');
+const siteSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      name: '常州经济技术开发区弘电工业控制设备有限公司',
+      url: new URL('/', Astro.site ?? Astro.locals.pageUrl.origin).href,
+      telephone: ['+86 13961210199'],
+    },
+    { '@type': 'WebPage', name: title, description, url: canonical.href, inLanguage: locale },
+  ],
+};
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta
+      name="robots"
+      content={(Astro.response.status ?? 200) >= 400 ? 'noindex,follow' : 'index,follow'}
+    />
+    <script
+      id="site-structured-data"
+      type="application/ld+json"
+      set:html={JSON.stringify(siteSchema).replace(/</g, '\\u003c')}
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="fuzuki-release" content={releaseId} />
+    <meta name="fuzuki-build" content={import.meta.env.PUBLIC_BUILD_ID ?? "local"} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="zh-CN" href={chineseAlternative} />
+    <link rel="alternate" hreflang="en" href={englishAlternative} />
+    <link rel="alternate" hreflang="x-default" href={chineseAlternative} />
+    <title>{title} · FUZUKI 富崎</title>
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem('fuzuki.theme') ?? localStorage.getItem('theme');
+        document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : 'light';
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+      } catch {}
+    </script>
+  </head>
+  <body id="fuzuki-page-shell">
+    <a class="skip-link" href="#main">
+      {english ? 'Skip to content' : '跳至正文'}
+    </a>
+    <LegacyShell
+      locale={locale}
+      releaseId={releaseId}
+      languageUrl={languageUrl.pathname + languageUrl.search}
+      pagePath={canonical.pathname}
+      currentPageURL={canonical.pathname + canonical.search}
+    />
+    <main id="main">
+      <slot />
+    </main>
+    <LegacyShell locale={locale} footer />
+    <script>
+      import { preparePage } from '../features/catalog/prepare-page';
+      preparePage().catch(() => {
+        const notice=document.createElement('p');
+        notice.setAttribute('role','alert');
+        notice.className='notice error';
+        notice.textContent=document.documentElement.lang==='en' ? 'Unable to load the local catalogue. Please reload.' : '本地目录读取失败，请刷新后重试。';
+        document.querySelector('main')?.prepend(notice);
+      }).finally(()=>import('../features/catalog/journey'));
+      function updateThemeControls() {
+        const dark = document.documentElement.dataset.theme === 'dark';
+        const english = document.documentElement.lang === 'en';
+        document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
+          button.setAttribute(
+            'aria-label',
+            dark
+              ? english
+                ? 'Switch to light theme'
+                : '切换到亮色模式'
+              : english
+                ? 'Switch to dark theme'
+                : '切换到暗色模式',
+          );
+          const svg = button.querySelector('svg');
+          if (svg) {
+            svg.style.color = dark ? '#eab308' : '#1f2937';
+            svg.innerHTML = dark
+              ? '<path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"/>'
+              : '<path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/>';
+          }
+        });
+      }
+      updateThemeControls();
+      document.querySelectorAll('[data-theme-toggle]').forEach((button) =>
+        button.addEventListener('click', () => {
+          const dark = document.documentElement.dataset.theme
+            ? document.documentElement.dataset.theme === 'dark'
+            : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme = dark ? 'light' : 'dark';
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+          updateThemeControls();
+          try {
+            localStorage.setItem('fuzuki.theme', theme);
+            localStorage.setItem('theme', theme);
+          } catch {
+            /* The active page retains the choice. */
+          }
+        }),
+      );
+      document.addEventListener('click', async (event) => {
+        const documentPreview = (event.target as Element).closest<HTMLElement>(
+          '[data-document-preview]',
+        );
+        if (documentPreview) {
+          const { openDocumentPreview } = await import('../features/catalog/product-documents');
+          openDocumentPreview(documentPreview);
+        }
+        const trigger = (event.target as Element).closest<HTMLAnchorElement>(
+          '[data-image-preview]',
+        );
+        if (trigger) {
+          if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+          event.preventDefault();
+          const { openImagePreview } = await import('../features/catalog/image-preview');
+          openImagePreview(trigger.href, trigger.dataset.imagePreview ?? '', trigger);
+        }
+        const preview = (event.target as Element).closest<HTMLButtonElement>(
+          '[data-product-preview]',
+        );
+        const mobileProduct = (event.target as Element).closest<HTMLAnchorElement>(
+          '.card>a[href^="/products-item?"]',
+        );
+        const mobilePreview =
+          mobileProduct &&
+          window.matchMedia('(max-width: 767px)').matches &&
+          !event.ctrlKey &&
+          !event.metaKey &&
+          !event.shiftKey &&
+          !event.altKey;
+        if (preview?.dataset.productPreview || mobilePreview) {
+          event.preventDefault();
+          const { openProductPreview } = await import('../features/catalog/product-preview');
+          openProductPreview(
+            preview?.dataset.productPreview ?? mobileProduct!.href,
+            preview ?? mobileProduct!,
+          );
+        }
+      });
+      document.documentElement.dataset.previewControllerReady = 'true';
+      const requestedPreview = new URLSearchParams(location.search).get('preview');
+      if (requestedPreview && location.pathname.replace(/\/$/, '') === '/products-list') {
+        const params = new URLSearchParams(location.search);
+        params.set('pid', requestedPreview);
+        const { openProductPreview } = await import('../features/catalog/product-preview');
+        openProductPreview('/products-item?' + params);
+      }
+    </script>
+  </body>
+</html>

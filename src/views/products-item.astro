@@ -1,0 +1,52 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import ProductPage from '../features/catalog/ProductPage.astro';
+import { publicApi, apiMessage, type ApiError } from '../lib/api';
+import { localeOf } from '../features/catalog/product-navigation';
+const locale = localeOf(Astro.locals.pageUrl);
+const english = locale === 'en';
+const pid = Astro.locals.pageUrl.searchParams.get('pid');
+const requestedRelease = Astro.locals.pageUrl.searchParams.get('releaseId');
+const publication = requestedRelease ? undefined : await publicApi.GET('/public/publication');
+const releaseId = requestedRelease ?? publication?.data?.releaseId;
+let staticError: ApiError | undefined;
+const detail =
+  pid && releaseId && !staticError
+    ? await publicApi.GET('/public/products/{id}', {
+        params: { path: { id: pid }, query: { releaseId, locale } },
+      })
+    : undefined;
+if (!pid) Astro.response.status = 404;
+else if (!detail?.data && !staticError) Astro.response.status = detail?.response.status ?? 503;
+---
+
+<SiteLayout
+  title={detail?.data?.product.displayName ?? (english ? 'Product not found' : '产品未找到')}
+  description={detail?.data?.product.summary}
+  releaseId={releaseId}
+>
+  {detail?.data ? (
+    <ProductPage product={detail.data.product} locale={locale} releaseId={releaseId} />
+  ) : (
+    <div class="container products-detail-page">
+      <div class="notice error">
+        <h1>
+          {Astro.response.status === 404
+            ? english
+              ? 'Product not found'
+              : '产品未找到'
+            : english
+              ? 'Unable to load product'
+              : '暂时无法读取产品'}
+        </h1>
+        <p>
+          {pid
+            ? apiMessage(staticError ?? detail?.error ?? publication?.error)
+            : english
+              ? 'A product ID is required.'
+              : '请从产品目录选择产品。'}
+        </p>
+      </div>
+    </div>
+  )}
+</SiteLayout>

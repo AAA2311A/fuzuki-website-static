@@ -1,0 +1,48 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import SelectionPanel from '../features/selection/SelectionPanel';
+import { publicApi, apiMessage } from '../lib/api';
+import { localeOf } from '../features/catalog/product-navigation';
+const locale = localeOf(Astro.locals.pageUrl);
+const english = locale === 'en';
+const publication = await publicApi.GET('/public/publication');
+const releaseId = Astro.locals.pageUrl.searchParams.get('releaseId') ?? publication.data?.releaseId;
+if (!releaseId) Astro.response.status = 503;
+let initialQuestion = Astro.locals.pageUrl.searchParams.get('question') ?? '';
+const productId = Astro.locals.pageUrl.searchParams.get('product');
+if (!initialQuestion && productId && releaseId) {
+  const product = await publicApi.GET('/public/products/{id}', {
+    params: { path: { id: productId }, query: { releaseId, locale } },
+  });
+  if (product.data?.product.model)
+    initialQuestion = english
+      ? `I would like to ask about FUZUKI ${product.data.product.displayName}. Please explain its interface and mounting requirements and help me check suitability for my equipment.`
+      : `我想咨询 FUZUKI ${product.data.product.displayName}。请介绍这款的接口和安装要求，帮我确认是否适合我的设备。`;
+}
+---
+
+<SiteLayout title={english ? 'Selection assistant' : '选型助手'} releaseId={releaseId}>
+  <div>
+    {releaseId ? (
+      <SelectionPanel
+        releaseId={releaseId}
+        locale={locale}
+        initialQuestion={initialQuestion}
+        initialBrand={productId ? 'fuzuki' : 'all'}
+        client:only="react"
+      />
+    ) : (
+      <p class="notice error" role="alert">
+        {apiMessage(publication.error)}
+      </p>
+    )}
+    <noscript>
+      <p>
+        {english
+          ? 'The interactive assistant requires JavaScript. You can still search products and download documents.'
+          : '交互助手需要启用JavaScript，仍可通过产品中心搜索和下载资料。'}{' '}
+        <a href={`/products-list?locale=${locale}`}>{english ? 'Product catalogue' : '产品中心'}</a>
+      </p>
+    </noscript>
+  </div>
+</SiteLayout>

@@ -1,0 +1,50 @@
+---
+import type { components } from '@fuzuki/api-client/public';
+import ProductDetails from './ProductDetails.astro';
+interface Props {
+  product: components['schemas']['ProductDetail'];
+  locale: string;
+  releaseId?: string;
+}
+const { product, locale, releaseId } = Astro.props;
+const english = locale === 'en';
+const serviceQuery = new URLSearchParams({ locale, pid: product.legacyPid ?? product.productId });
+---
+
+<div class="products-detail-page bg-light dark:bg-gray-800">
+  <div class="container mx-auto px-4">
+    <p class="detail-service-links">
+      <a
+        class="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-[var(--site-ink)] underline underline-offset-4"
+        href={`/products-list?${new URLSearchParams({ locale, ...(releaseId ? { releaseId } : {}) })}`}
+      >
+        <span aria-hidden="true">←</span>
+        {english ? 'Back to results' : '返回筛选结果'}
+      </a>
+      <a href={'/support?' + serviceQuery}>{english ? 'Technical support' : '技术支持'}</a>
+      <a href={'/buy?' + serviceQuery}>{english ? 'Where to buy' : '购买渠道'}</a>
+    </p>
+    <ProductDetails product={product} locale={locale} releaseId={releaseId} />
+  </div>
+</div>
+<style>
+  .detail-service-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 16px;
+    font-size: 14px;
+  }
+  .detail-service-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--site-ink);
+  }
+  .detail-service-links a:first-child {
+    margin-right: auto;
+  }
+  .detail-service-links a:hover {
+    text-decoration: underline;
+  }
+</style>

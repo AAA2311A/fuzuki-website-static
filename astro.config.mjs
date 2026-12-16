@@ -1,6 +1,10 @@
 import { defineConfig } from 'astro/config';
+import react from '@astrojs/react';
 
 export default defineConfig({
   output: 'static',
-  devToolbar: { enabled: false }
+  site: 'https://fuzuki.cn',
+  integrations: [react()],
+  devToolbar: { enabled: false },
+  build: { format: 'file' }
 });

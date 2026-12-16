@@ -1,0 +1,80 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import '../features/catalog/catalog-legacy.css';
+import { showcaseText } from '../features/catalog/legacy-show-data';
+import { localeOf } from '../features/catalog/product-navigation';
+import { publicApi } from '../lib/api';
+const locale = localeOf(Astro.locals.pageUrl),
+  english = locale === 'en';
+const text = english ? showcaseText.en : showcaseText.zh;
+const publication = await publicApi.GET('/public/publication');
+const releaseId = Astro.locals.pageUrl.searchParams.get('releaseId') ?? publication.data?.releaseId;
+const models = ['A828', 'MSDD90341F', 'MSDD90401S', 'MSDD08', 'CES-BES24', 'MSDD90341'];
+const categories = ['panel', 'adapter', 'adapter', 'panel', 'other', 'wire'];
+---
+
+<SiteLayout title={text['productsShow.title']} releaseId={releaseId}>
+  <section class="legacy-products-show relative bg-light dark:bg-gray-800 py-[15vh] flex items-center overflow-hidden">
+    <div>
+      <div class="absolute top-20 right-10 w-64 h-64 bg-secondary/10 rounded-full mix-blend-multiply filter blur-xl animate-float"></div>
+      <div
+        class="absolute bottom-20 left-10 w-72 h-72 bg-primary/10 dark:bg-gray-700/30 rounded-full mix-blend-multiply filter blur-xl animate-float"
+        style="animation-delay:2s"
+      ></div>
+    </div>
+    <div class="container">
+      <div class="section-title text-center mb-20">
+        <h2 class="text-3xl md:text-4xl font-bold text-primary dark:text-white mb-4">
+          {text['productsShow.title']}
+        </h2>
+      </div>
+      <div class="grid gap-12">
+        {models.map((model, index) => (
+          <article
+            class:list={[
+              'showcase-row flex flex-col md:flex-row items-center',
+              { 'md:flex-row-reverse': index % 2 === 1 },
+            ]}
+          >
+            <div class="w-full md:w-1/3">
+              <div class="flex flex-wrap justify-center gap-4">
+                <a
+                  class="block transition-transform hover:scale-105"
+                  href={
+                    '/products-list?' +
+                    new URLSearchParams({ type: categories[index] as string, locale })
+                  }
+                >
+                  <img
+                    src={'/legacy-assets/products_img/' + model + '.png'}
+                    alt={`${text[`productsShow.item${index + 1}.title` as keyof typeof text]} - 1`}
+                    class="h-80 object-cover rounded-lg shadow-lg"
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                  />
+                </a>
+              </div>
+            </div>
+            <div class="w-full md:w-2/3 mt-6 md:mt-0 md:px-8">
+              <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-4">
+                {text[`productsShow.item${index + 1}.title` as keyof typeof text]}
+              </h2>
+              <p class="text-gray-600 dark:text-gray-300 whitespace-pre-line">
+                {text[`productsShow.item${index + 1}.desc` as keyof typeof text]}
+              </p>
+            </div>
+          </article>
+        ))}
+      </div>
+      <div class="mt-12 text-center">
+        <a
+          href="https://shop72851379.taobao.com/category.htm?topIds=531454322832"
+          target="_blank"
+          rel="noreferrer"
+          class="inline-block px-6 py-3 text-lg font-semibold text-white bg-primary rounded-lg shadow-lg hover:bg-primary-dark transition duration-300 btn"
+        >
+          {text['productsShow.moreLink']}
+        </a>
+      </div>
+    </div>
+  </section>
+</SiteLayout>

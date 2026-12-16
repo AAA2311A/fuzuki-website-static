@@ -1,0 +1,69 @@
+.selection-intake {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #b7d6ce;
+  background: #f5fbf9;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 14px;
+  color: #1e403b;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.selection-intake summary {
+  cursor: pointer;
+  color: #076755;
+  font-weight: 700;
+}
+.selection-intake form,
+.selection-intake > div,
+.selection-intake label {
+  display: grid;
+  gap: 8px;
+}
+.selection-intake form,
+.selection-intake > div {
+  margin-top: 12px;
+  gap: 12px;
+}
+.selection-intake textarea,
+.selection-intake input[type='text'] {
+  font: inherit;
+  width: 100%;
+  padding: 9px;
+  border: 1px solid #afc8c2;
+  border-radius: 7px;
+  background: white;
+  color: #163c35;
+  resize: vertical;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.selection-intake .selection-intake-check {
+  display: flex;
+  align-items: flex-start;
+  font-size: 13px;
+}
+.selection-intake input[type='checkbox'] {
+  accent-color: #046752;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-top: 2px;
+}
+.selection-intake [role='alert'] {
+  color: #933d12;
+}
+.selection-intake button {
+  padding: 9px 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 8px;
+  background: #066859;
+  color: white;
+  border: none;
+}
+.selection-intake button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

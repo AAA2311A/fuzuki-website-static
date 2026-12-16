@@ -1,0 +1,71 @@
+---
+import type { components } from '@fuzuki/api-client/public';
+import { displayTerm } from './presentation';
+interface Props {
+  specifications: components['schemas']['Specifications'];
+  locale: string;
+  resources?: components['schemas']['Resource'][];
+  evidence?: components['schemas']['CatalogEvidence'][];
+}
+const { specifications, locale, resources = [], evidence = [] } = Astro.props;
+const english = locale === 'en';
+const labels = {
+  brand: english ? 'Brand' : '品牌',
+  connection: english ? 'Connector pairing' : '接口组合',
+  orientation: english ? 'Orientation' : '接口方向',
+  cable: english ? 'Cable length' : '线长',
+  includedItems: english ? 'Included items' : '随附配件',
+  cutout: english ? 'Stated cutout' : '标注开孔',
+  cutoutDiameterMm: english ? 'Cutout diameter' : '开孔直径',
+  outsideDimensions: english ? 'Outside dimensions' : '外形尺寸',
+  cutoutTolerance: english ? 'Cutout tolerance' : '开孔公差',
+  ipRating: english ? 'Stated IP rating' : '标注防护等级',
+  cutoutWidthMm: english ? 'Cutout width' : '开孔宽度',
+  cutoutHeightMm: english ? 'Cutout height' : '开孔高度',
+  maxPanelThicknessMm: english ? 'Max. panel thickness' : '最大面板厚度',
+  material: english ? 'Material' : '材质',
+  mounting: english ? 'Mounting' : '安装方式',
+  interfaces: english ? 'Interfaces' : '接口',
+};
+const verification = {
+  reviewed: english ? 'Verified' : '已核验',
+  unreviewed: english ? 'Unreviewed' : '待核验',
+  conflict: english ? 'Conflicting evidence' : '证据冲突',
+};
+---
+
+<dl class="specification-grid">
+  {Object.entries(specifications).map(([key, fact]) => (
+    <div>
+      <dt>{labels[key as keyof typeof labels]}</dt>
+      <dd>
+        {(fact as typeof fact & { displayLabel?: string }).displayLabel ??
+          (fact.value === null
+            ? english
+              ? 'Not stated; to confirm'
+              : '未标注，待确认'
+            : [fact.value]
+                .flat()
+                .map((value) => displayTerm(String(value), locale))
+                .join(' / '))}{' '}
+        {!(fact as typeof fact & { displayLabel?: string }).displayLabel ? (fact.unit ?? '') : ''}
+        <small>
+          {verification[fact.verification]}
+          {fact.evidenceRefs.map((ref) => {
+            const resource = resources.find(
+              (item) => item.fileVersionId === ref || item.assetId === ref,
+            );
+            const source = evidence.find((item) => item.evidenceId === ref);
+            return resource ? (
+              <a href={resource.url}>{resource.displayName}</a>
+            ) : source ? (
+              <a href={source.url} target="_blank" rel="noreferrer">
+                {source.title}
+              </a>
+            ) : null;
+          })}
+        </small>
+      </dd>
+    </div>
+  ))}
+</dl>

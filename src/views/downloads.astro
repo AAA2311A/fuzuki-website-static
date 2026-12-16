@@ -1,0 +1,118 @@
+---
+import '../features/catalog/catalog-legacy.css';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import CadDownloads from '../features/catalog/CadDownloads.astro';
+import CatalogDownloads from '../features/catalog/CatalogDownloads.astro';
+import { publicApi } from '../lib/api';
+import { localeOf } from '../features/catalog/product-navigation';
+const locale = localeOf(Astro.locals.pageUrl);
+const english = locale === 'en';
+const embedded = Astro.locals.pageUrl.searchParams.get('embedded') === '1';
+const preview = Astro.locals.pageUrl.searchParams.get('preview');
+const q = (Astro.locals.pageUrl.searchParams.get('q') ?? Astro.locals.pageUrl.searchParams.get('model') ?? '').slice(
+  0,
+  200,
+);
+const requestedRelease = Astro.locals.pageUrl.searchParams.get('releaseId');
+const publication = requestedRelease ? undefined : await publicApi.GET('/public/publication');
+const releaseId = requestedRelease ?? publication?.data?.releaseId;
+---
+
+<SiteLayout title={english ? 'Technical resources' : '资料下载'} releaseId={releaseId}>
+  {preview ? (
+    <div class:list={[embedded ? 'catalog-downloads-embedded p-4' : 'container pt-28 pb-20']}>
+      <CatalogDownloads
+        locale={locale}
+        releaseId={releaseId}
+        search={Astro.locals.pageUrl.searchParams.get('language') ?? ''}
+        preview={preview}
+      />
+    </div>
+  ) : (
+    <div
+      class:list={[
+        embedded
+          ? 'catalog-downloads-embedded bg-light dark:bg-gray-800 py-5'
+          : 'public-downloads bg-light dark:bg-gray-800 pt-32 pb-14 md:pt-36 md:pb-20',
+      ]}
+    >
+      <div class="container">
+        <header class:list={['public-page-heading max-w-3xl', embedded ? 'mb-4' : 'mb-8']}>
+          {!embedded && (
+            <p class="text-sm tracking-widest font-bold text-secondary dark:text-gray-300 mb-3">
+              FUZUKI · KEEP LINKED
+            </p>
+          )}
+          <h1
+            class:list={[
+              'font-bold text-primary dark:text-white',
+              embedded ? 'text-xl mb-2' : 'text-3xl md:text-5xl mb-4',
+            ]}
+          >
+            {english ? 'Product document downloads' : '产品资料下载'}
+          </h1>
+          {!embedded && (
+            <p class="text-base md:text-lg text-gray-700 dark:text-gray-200">
+              {english
+                ? 'Find CAD drawings and 3D models by part number, or browse product catalogs in your language.'
+                : '按型号查找 CAD 与三维图，也可查看各语言产品图册。'}
+            </p>
+          )}
+        </header>
+        <nav class="document-section-links" aria-label={english ? 'Document sections' : '资料分类'}>
+          <a href="#cad-documents">
+            {english ? 'CAD / 3D models' : 'CAD / 三维图'} <span aria-hidden="true">↓</span>
+          </a>
+          <a href="#catalogs">
+            {english ? 'FUZUKI catalogues' : '富崎产品样本'} <span aria-hidden="true">↓</span>
+          </a>
+          <a href="#official-resources">
+            {english ? 'Murr / PATLITE resources' : '穆尔 / 派特莱资料'}{' '}
+            <span aria-hidden="true">↓</span>
+          </a>
+        </nav>
+        {q && (
+          <div class="download-carried-query">
+            <strong>{english ? 'Search carried over: ' : '已带入：'}</strong>
+            {q}
+            <p>
+              {english
+                ? 'Find related files directly. Check each file’s model, suffix and applicability below.'
+                : '可直接查找相关图纸；文件的型号、后缀与适用范围以下方说明为准。'}
+            </p>
+          </div>
+        )}
+        <CadDownloads locale={locale} releaseId={releaseId} query={q} compact={embedded} />
+        <CatalogDownloads
+          locale={locale}
+          releaseId={releaseId}
+          search={Astro.locals.pageUrl.searchParams.get('language') ?? ''}
+          preview={Astro.locals.pageUrl.searchParams.get('preview') ?? undefined}
+        />
+        <aside class="mt-10 rounded-xl border border-gray-200 p-6 bg-white dark:bg-gray-900 dark:border-gray-600">
+          <h2 class="text-xl font-bold text-primary dark:text-white mb-2">
+            {english ? 'Need a drawing or help choosing a product?' : '需要产品图纸或选型建议？'}
+          </h2>
+          <p class="text-gray-600 dark:text-gray-300 mb-5">
+            {english
+              ? 'Find a model in the product center or contact Fuzuki for the files your project needs.'
+              : '通过产品中心查找型号，或联系富崎获取适合项目的资料。'}
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <a href="/products-list" class="btn">
+              {english ? 'Browse products' : '前往产品中心'}
+            </a>
+            <a
+              href="https://work.weixin.qq.com/ca/cawcde4d18610434ac"
+              target="_blank"
+              rel="noreferrer"
+              class="btn btn-outline"
+            >
+              {english ? 'Contact us' : '联系我们'}
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  )}
+</SiteLayout>

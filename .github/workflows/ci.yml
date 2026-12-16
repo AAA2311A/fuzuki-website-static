@@ -22,7 +22,7 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - name: Build and test the drill
+      - name: Check and build the static site
         run: |
           export FUZUKI_RELEASE_ID="$(date -u +%Y%m%d-%H%M%S)-${GITHUB_SHA:0:12}"
           echo "FUZUKI_RELEASE_ID=$FUZUKI_RELEASE_ID" >> "$GITHUB_ENV"

@@ -1,0 +1,544 @@
+---
+import zh from './locales/zh-CN';
+import { specialistSites } from './specialist-sites';
+import english from './locales/en-US';
+import { storefronts } from '../contact-links';
+interface Props {
+  locale: string;
+  releaseId?: string;
+  languageUrl?: string;
+  footer?: boolean;
+  pagePath?: string;
+  currentPageURL?: string;
+}
+const { locale, releaseId, languageUrl, footer } = Astro.props;
+const routePath = Astro.props.pagePath ?? Astro.locals.pageUrl.pathname;
+const productNavigationActive = [
+  '/products-list',
+  '/products-item',
+  '/products-show',
+  '/configure',
+  '/compare',
+  '/inquiry',
+].includes(routePath);
+const currentPageURL = Astro.props.currentPageURL ?? Astro.locals.pageUrl.pathname + Astro.locals.pageUrl.search;
+const en = locale === 'en';
+const entries: Record<string, string> = en ? english : zh;
+const t = (id: string) => entries[id] ?? id;
+const url = (path: string) => {
+  const u = new URL(path, 'https://fuzuki.invalid');
+  if (en) u.searchParams.set('locale', 'en');
+  else if (u.pathname === '/global') u.searchParams.set('locale', 'zh-CN');
+  return u.pathname + u.search + u.hash;
+};
+const nav = [
+  [
+    'navbar.home',
+    '/',
+    [
+      ['navbar.about', '/#about'],
+      ['navbar.products', '/#products'],
+      ['navbar.features', '/#features'],
+      ['navbar.services', '/#services'],
+      ['navbar.faq', '/#faq'],
+    ],
+  ],
+  [
+    'navbar.products',
+    '/products-list',
+    [
+      ['navbar.showcase', '/products-show'],
+      ['navbar.list', '/products-list'],
+      ['navbar.configure', '/configure'],
+      ['portal.help', '/support'],
+      ['portal.global', '/global'],
+    ],
+  ],
+  ['navbar.selection', '/selection', []],
+  ['navbar.downloads', '/downloads', []],
+  [
+    'sites.label',
+    '/#specialist-services',
+    specialistSites.map(({ id, href }) => [`sites.${id}`, href] as const),
+  ],
+] as const;
+const wechat = 'https://work.weixin.qq.com/ca/cawcde4d18610434ac';
+---
+
+{!footer ? (
+  <>
+    <nav class="site-navbar fixed w-full z-50" aria-label={en ? 'Main navigation' : '主导航'}>
+      <div class="container flex justify-between items-center">
+        <a href={url('/')} class="flex items-center gap-2 md:gap-4" aria-label="Fuzuki">
+          <img
+            src="/assets/logo.562aa5d994df.webp"
+            alt=""
+            class="w-8 md:w-10 h-auto"
+            width="40"
+            height="40"
+          />
+          <span class="text-xl md:text-3xl font-bold text-black dark:text-white">Fuzuki</span>
+        </a>
+        <div class="site-nav-links hidden lg:flex items-center gap-3 xl:gap-4">
+          {nav.map(([label, path, children]) => (
+            <div class="legacy-nav-group relative whitespace-nowrap text-center">
+              <a
+                href={url(path)}
+                class="site-nav-link"
+                data-document-context={path === '/downloads' ? '' : undefined}
+                aria-current={
+                  (path === '/products-list' ? productNavigationActive : routePath === path)
+                    ? 'page'
+                    : undefined
+                }
+              >
+                {t(label)}
+              </a>
+              {children.length > 0 && (
+                <div class="site-nav-dropdown absolute min-w-[10rem] left-0 mt-1 bg-white dark:bg-gray-800 shadow-lg rounded-xl border border-[var(--site-border)] p-1">
+                  {children.map(([label, href]) => (
+                    <a
+                      href={href.startsWith('/') ? url(href) : href}
+                      class="block px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    >
+                      {t(label)}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+          <a
+            href={url('/buy')}
+            class="inline-flex min-h-[44px] items-center whitespace-nowrap font-semibold text-gray-700 dark:text-gray-300"
+          >
+            {t('portal.buy')}
+          </a>
+        </div>
+        <div class="flex items-center gap-2 md:gap-4">
+          <button
+            class="legacy-theme hidden xl:block"
+            data-theme-toggle
+            aria-label={en ? 'Switch theme' : '切换主题'}
+          >
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
+            </svg>
+          </button>
+          <div class="site-language-switcher" role="group" aria-label="Language / 语言">
+            <a href={en ? url(currentPageURL) : languageUrl} aria-pressed={en} lang="en">
+              English
+            </a>
+            <a href={en ? languageUrl : url(currentPageURL)} aria-pressed={!en} lang="zh-CN">
+              中文
+            </a>
+          </div>
+          <a class="btn hidden xl:block" href={wechat} target="_blank" rel="noreferrer">
+            {t('navbar.orderNow')}
+          </a>
+          <button
+            class="legacy-menu-toggle lg:hidden flex h-11 w-11 items-center justify-center rounded-lg"
+            aria-label={t('navbar.menu')}
+            aria-expanded="false"
+            aria-controls="site-menu"
+            data-site-menu-toggle
+          >
+            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </nav>
+    <dialog class="legacy-menu-dialog" data-site-menu>
+      <div class="mobile-panel-header">
+        <h2>Fuzuki · {t('navbar.menu')}</h2>
+        <button data-menu-close aria-label={en ? 'Close' : '关闭'}>
+          ×
+        </button>
+      </div>
+      <nav id="site-menu" class="p-4">
+        <div class="space-y-1">
+          {nav
+            .filter(([label]) => label !== 'sites.label')
+            .map(([label, path]) => (
+              <a
+                href={url(path)}
+                aria-current={
+                  (path === '/products-list' ? productNavigationActive : routePath === path)
+                    ? 'page'
+                    : undefined
+                }
+                class="site-menu-link flex min-h-[48px] items-center justify-between rounded-xl px-4 font-semibold"
+              >
+                {t(label)}
+                <span>→</span>
+              </a>
+            ))}
+        </div>
+        <a
+          href={url('/inquiry')}
+          class="site-menu-link flex min-h-[48px] items-center justify-between rounded-xl px-4 mt-2 border border-[var(--site-border)] font-semibold"
+        >
+          {en ? 'My enquiry list' : '我的询价清单'}
+          <span>→</span>
+        </a>
+        <div class="my-4 border-t pt-3">
+          {nav[0][2]
+            .filter(([label]) => label !== 'navbar.products')
+            .map(([label, path]) => (
+              <a
+                href={url(path)}
+                class="block min-h-[44px] px-4 py-3 text-sm text-gray-600 dark:text-gray-300"
+              >
+                {t(label)}
+              </a>
+            ))}
+        </div>
+        <a
+          href={url('/buy')}
+          class="mb-3 flex min-h-[48px] items-center justify-between rounded-xl border px-4 py-3 font-semibold"
+        >
+          {t('portal.buy')}
+          <span>→</span>
+        </a>
+        {['support', 'global'].map((path) => (
+          <a
+            href={url('/' + path)}
+            class="mb-3 flex min-h-[44px] items-center justify-between px-4 font-semibold"
+          >
+            {t(path === 'support' ? 'portal.help' : 'portal.global')} <span>→</span>
+          </a>
+        ))}
+        <section class="site-menu-specialist" aria-labelledby="site-menu-specialist-title">
+          <h3 id="site-menu-specialist-title">{t('sites.label')}</h3>
+          {specialistSites.map(({ id, href }) => (
+            <a
+              href={href}
+              class="site-menu-link flex min-h-[44px] items-center justify-between px-4"
+            >
+              {t(`sites.${id}`)} <small>{new URL(href, 'https://fuzuki.cn').hostname}</small>
+            </a>
+          ))}
+        </section>
+        <a href={wechat} class="btn block text-center">
+          {t('navbar.orderNow')}
+        </a>
+        <div class="mt-4 flex items-center justify-between gap-3">
+          <div class="site-language-switcher" role="group" aria-label="Language / 语言">
+            <a href={en ? url(currentPageURL) : languageUrl} aria-pressed={en} lang="en">
+              English
+            </a>
+            <a href={en ? languageUrl : url(currentPageURL)} aria-pressed={!en} lang="zh-CN">
+              中文
+            </a>
+          </div>
+          <button
+            data-theme-toggle
+            class="legacy-theme"
+            aria-label={en ? 'Switch to dark theme' : '切换到暗色模式'}
+          >
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
+            </svg>
+          </button>
+        </div>
+      </nav>
+    </dialog>
+    {routePath !== '/selection' && (
+      <a
+        href={url('/selection')}
+        class="selection-floating-entry fixed right-4 bottom-5 z-30 flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white shadow-md"
+        data-release={releaseId}
+        data-locale={locale}
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <path d="M20 11a8 8 0 0 1-8 8H6l-4 3V11a10 10 0 0 1 20 0m-12 0 2 2 5-5" />
+        </svg>
+        {t('selection.entry')}
+      </a>
+    )}
+    {routePath.startsWith('/products') && (
+      <aside
+        class="journey-compare-tray"
+        data-compare-tray
+        hidden
+        aria-label={en ? 'Product comparison' : '产品对比'}
+      >
+        <span data-compare-count></span>
+        <a href={url('/compare')} data-compare-link data-compare-tray-link>
+          {en ? 'Compare products' : '查看对比'} →
+        </a>
+        <button type="button" data-clear-comparison>
+          {en ? 'Clear' : '清空'}
+        </button>
+      </aside>
+    )}
+    <nav class="mobile-dock" aria-label={en ? 'Mobile navigation' : '移动导航'}>
+      {[
+        ['products', '/products-list', '▦'],
+        ['selection', '/selection', '♧'],
+        ['downloads', '/downloads', '⇩'],
+        ['contact', '#contact', '♧'],
+      ].map(([key, path]) => (
+        <button
+          class={
+            (key === 'products' ? routePath.startsWith('/products') : routePath === '/' + key)
+              ? 'is-active'
+              : undefined
+          }
+          aria-pressed={
+            key === 'products' ? routePath.startsWith('/products') : routePath === '/' + key
+          }
+          data-dock-href={url(path!)}
+          data-dock-kind={key}
+          data-release={releaseId}
+          data-locale={locale}
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="22"
+            height="22"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            {key === 'products' ? (
+              <>
+                <rect x="3" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="3" width="7" height="7" rx="1" />
+                <rect x="3" y="14" width="7" height="7" rx="1" />
+                <rect x="14" y="14" width="7" height="7" rx="1" />
+              </>
+            ) : key === 'selection' ? (
+              <>
+                <path d="M21 11a9 9 0 0 1-9 9H5l-3 2V11a10 10 0 0 1 19 0Z" />
+                <path d="m8 11 3 3 5-6" />
+              </>
+            ) : key === 'downloads' ? (
+              <path d="M4 3h11l5 5v13H4zM14 3v6h6M8 13h8M8 17h5" />
+            ) : (
+              <path d="M6 3h3l2 5-2 2a15 15 0 0 0 5 5l2-2 5 2v3a3 3 0 0 1-3 3A18 18 0 0 1 3 6a3 3 0 0 1 3-3Z" />
+            )}
+          </svg>
+          <span>{t('mobile.' + key)}</span>
+        </button>
+      ))}
+    </nav>
+  </>
+) : (
+  <footer class="bg-primary dark:bg-gray-900 text-white pt-8 md:pt-16 pb-6 md:pb-8" id="footer">
+    <div class="container" id="contact">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 md:gap-8">
+        <div>
+          <h3 class="text-xl font-bold mb-4">
+            <span class="text-gray-300">富崎</span>Fuzuki
+          </h3>
+          <p class="text-gray-300 mb-6">{t('slogan')}</p>
+        </div>
+        {[
+          [
+            'company',
+            [
+              ['about', '/#about'],
+              ['products', '/#products'],
+              ['features', '/#features'],
+              ['services', '/#services'],
+              ['faq', '/#faq'],
+              ['navbar.downloads', '/downloads'],
+              ['portal.help', '/support'],
+              ['portal.buy', '/buy'],
+              ['portal.global', '/global'],
+            ],
+          ],
+          ['shops', []],
+          ['contact', []],
+        ].map(([label, links]) => (
+          <div class="legacy-footer-section border-b border-white/15 pb-3 md:border-0 md:pb-0">
+            <h4 class="hidden md:block text-lg font-semibold mb-4">{t(label as string)}</h4>
+            <button
+              class="legacy-footer-toggle flex min-h-[44px] w-full items-center justify-between text-left font-semibold md:hidden"
+              aria-expanded="false"
+            >
+              {t(label as string)}
+              <span>+</span>
+            </button>
+            <div class="legacy-footer-content hidden pt-2 md:block md:pt-0">
+              {label === 'company' ? (
+                <ul class="flex flex-col space-y-2">
+                  {(links as string[][]).map(([name, path]) => (
+                    <li>
+                      <a href={url(path!)} class="block py-1 text-gray-300">
+                        {t(name!)}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : label === 'shops' ? (
+                <ul class="flex flex-col space-y-2">
+                  {storefronts.map((link, index) => (
+                    <li>
+                      <a href={link.url} target="_blank" rel="noreferrer" class="text-gray-300">
+                        {t(['taobao', 'douyin', 'tianmao', '1688', 'pdd', 'jd'][index] as string)}
+                      </a>
+                    </li>
+                  ))}
+                  <li>
+                    <a href={url('/products-show')} class="text-gray-300">
+                      {t('showcase')}
+                    </a>
+                  </li>
+                </ul>
+              ) : (
+                <ul class="flex flex-col space-y-3 text-gray-300">
+                  <li class="flex items-start">
+                    <i class="fas fa-map-marker-alt mt-1 mr-3 text-gray-300"></i>
+                    <span>{t('address')}</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fas fa-envelope mt-1 mr-3 text-gray-300"></i>
+                    <span>{t('email')}</span>
+                  </li>
+                  <li>
+                    <div class="flex flex-wrap items-center gap-3 text-sm">
+                      <a
+                        href={wechat}
+                        target="_blank"
+                        rel="noreferrer"
+                        class="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-primary px-4 py-3 font-semibold text-white hover:bg-primary-dark"
+                      >
+                        {t('customer.contactWechat')}
+                        <span class="ml-2">↗</span>
+                      </a>
+                      {['13961210199'].map((phone) => (
+                        <a
+                          href={'tel:' + phone}
+                          class="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[var(--site-border)] bg-[var(--site-surface)] text-[var(--site-ink)] px-3 py-2 font-medium"
+                        >
+                          {phone}
+                        </a>
+                      ))}
+                    </div>
+                  </li>
+                </ul>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div class="mt-6 pt-4 md:mt-12 md:pt-8 border-t border-white/10">
+        <div class="flex flex-col items-center gap-2 md:flex-row md:gap-4">
+          <p class="text-gray-400 text-sm">{t('copyright')}</p>
+          <a href="https://beian.miit.gov.cn/" class="text-gray-300 text-sm underline">
+            苏ICP备19066061号-3
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="w-full h-1 bg-white/10 mt-8"></div>
+  </footer>
+)}
+<script>
+  document
+    .querySelectorAll<HTMLAnchorElement>('.site-language-switcher a[lang]')
+    .forEach((link) => {
+      const target = new URL(location.href);
+      const locale = link.lang === 'en' ? 'en' : 'zh-CN';
+      target.searchParams.set('locale', locale);
+      const from = target.searchParams.get('from');
+      if (from) {
+        const destination = new URL(from, location.origin);
+        if (destination.origin === location.origin && destination.pathname === '/products-list') {
+          destination.searchParams.set('locale', locale);
+          target.searchParams.set('from', destination.pathname + destination.search);
+        }
+      }
+      link.href = target.pathname + target.search + target.hash;
+    });
+  const menu = document.querySelector<HTMLDialogElement>('[data-site-menu]');
+  document.querySelector('[data-site-menu-toggle]')?.addEventListener('click', () => {
+    document.body.style.overflow = 'hidden';
+    menu?.showModal();
+    document.querySelector('[data-site-menu-toggle]')?.setAttribute('aria-expanded', 'true');
+  });
+  menu?.querySelector('[data-menu-close]')?.addEventListener('click', () => menu.close());
+  menu?.addEventListener('close', () => {
+    document.body.style.overflow = '';
+    document.querySelector('[data-site-menu-toggle]')?.setAttribute('aria-expanded', 'false');
+  });
+  menu?.addEventListener('click', (event) => {
+    if (event.target === menu) {
+      const rect = menu.getBoundingClientRect();
+      if (
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+      )
+        menu.close();
+    }
+  });
+  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => menu.close()));
+  document.querySelectorAll('.legacy-footer-toggle').forEach((button) =>
+    button.addEventListener('click', () => {
+      const open = button.getAttribute('aria-expanded') === 'true';
+      button.setAttribute('aria-expanded', String(!open));
+      button.nextElementSibling?.classList.toggle('hidden', open);
+      button.querySelector('span')!.textContent = open ? '+' : '−';
+    }),
+  );
+  document.querySelectorAll<HTMLElement>('.legacy-nav-group').forEach((group) => {
+    let timer: ReturnType<typeof setTimeout>;
+    group.addEventListener('mouseenter', () => {
+      clearTimeout(timer);
+      group.classList.add('is-open');
+    });
+    group.addEventListener('mouseleave', () => {
+      timer = setTimeout(() => group.classList.remove('is-open'), 200);
+    });
+    group.addEventListener('focusin', () => {
+      clearTimeout(timer);
+      group.classList.add('is-open');
+    });
+    group.addEventListener('focusout', (event) => {
+      if (!group.contains(event.relatedTarget as Node)) group.classList.remove('is-open');
+    });
+    group.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        group.classList.remove('is-open');
+        event.stopPropagation();
+      }
+    });
+  });
+  const navbar = document.querySelector('.site-navbar');
+  window.addEventListener(
+    'scroll',
+    () => navbar?.classList.toggle('is-scrolled', window.scrollY > 50),
+    { passive: true },
+  );
+  document.querySelectorAll<HTMLButtonElement>('[data-dock-href]').forEach((button) =>
+    button.addEventListener('click', async () => {
+      if (button.dataset.dockKind === 'selection' && button.dataset.release) {
+        const { openSelection } = await import('../../selection/mount');
+        openSelection(
+          button.dataset.release,
+          button.dataset.locale === 'en' ? 'en' : 'zh-CN',
+          button,
+        );
+      } else if (button.dataset.dockKind === 'downloads' || button.dataset.dockKind === 'contact') {
+        const { openMobileTool } = await import('./mobile-tools');
+        await openMobileTool(button.dataset.dockKind, button.dataset.locale ?? 'zh-CN', button);
+      } else location.href = button.dataset.dockHref!;
+    }),
+  );
+</script>

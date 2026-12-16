@@ -1,0 +1,45 @@
+---
+import Home from '../views/index.astro';
+import List from '../views/products-list.astro';
+import Detail from '../views/products-item.astro';
+import Showcase from '../views/products-show.astro';
+import Support from '../views/support.astro';
+import Buy from '../views/buy.astro';
+import Global from '../views/global.astro';
+import Selection from '../views/selection.astro';
+import Compare from '../views/compare.astro';
+import Configure from '../views/configure.astro';
+import Downloads from '../views/downloads.astro';
+import Inquiry from '../views/inquiry.astro';
+
+export function getStaticPaths() {
+  const {readFileSync}=requireNode();
+  function requireNode() { return process.getBuiltinModule('node:fs')!; }
+  const catalog=JSON.parse(readFileSync('data/public-catalog.json','utf8'));
+  const cad=JSON.parse(readFileSync('src/data/public-cad-metadata.json','utf8'));
+  const entries: {params:{view:string};props:{key:string;path:string}}[] = [];
+  for (const locale of ['zh-CN','en']) {
+    const add = (key:string, id='', params:Record<string,string>={}) => {
+      const query = new URLSearchParams(params);
+      if(locale==='en' || key==='global')query.set('locale',locale);
+      const path = (key==='home'?'/':'/'+key)+(query.size?'?'+query:'');
+      entries.push({params:{view:['views',locale,key,id].filter(Boolean).join('/')},props:{key,path}});
+    };
+    for (const key of ['home','products-list','products-show','support','buy','global','selection','compare','configure','downloads','inquiry']) add(key);
+    for(const {id} of catalog.products) {
+      for(const key of ['products-item','support','buy','global'])add(key,id,{pid:id});
+      add('selection',id,{product:id});
+      for(const key of ['inquiry','compare']) add(key,id,{ids:id});
+    }
+    for(const {id} of catalog.categories) add('products-list',id,{categoryId:id});
+    for(const {id} of catalog.catalogs)add('downloads',id,{preview:id});
+    for(const doc of cad.documents) if(doc.format==='PDF')add('downloads','drawing-'+doc.id,{drawing:doc.id});
+  }
+  return entries;
+}
+const {key,path} = Astro.props;
+Astro.locals.pageUrl=new URL(path, Astro.site);
+const pages={home:Home,'products-list':List,'products-item':Detail,'products-show':Showcase,support:Support,buy:Buy,global:Global,selection:Selection,compare:Compare,configure:Configure,downloads:Downloads,inquiry:Inquiry};
+const Page=pages[key as keyof typeof pages];
+---
+<Page />

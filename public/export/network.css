@@ -1,0 +1,33 @@
+#fz-network{position:relative;z-index:5;color:#21463c;background:#f0f6f3;border-bottom:1px solid #d6e3dc;font:500 14px/1.4 "Segoe UI","Microsoft YaHei",Arial,sans-serif;letter-spacing:normal}
+#fz-network .fz-inner{width:min(94%,1440px);margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:38px}
+#fz-network a,#fz-network summary{color:inherit;font:inherit;display:inline-flex;align-items:center;justify-content:flex-start;text-decoration:none;gap:6px;white-space:nowrap;cursor:pointer}
+#fz-network a:hover,#fz-network summary:hover{color:#006544;text-decoration:underline;text-underline-offset:3px}
+#fz-network a:focus-visible,#fz-network summary:focus-visible{outline:2px solid #08754d;outline-offset:2px;border-radius:3px}
+#fz-network .fz-home{min-height:34px;font-weight:650}
+#fz-network .fz-domain{color:#4b665d;font-size:.85em;letter-spacing:.01em}
+#fz-network svg{width:16px;height:16px;flex:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#fz-network .fz-sites{display:flex;align-items:stretch;gap:18px}
+#fz-network .fz-sites a{min-height:38px;border-bottom:2px solid transparent;padding:2px 0 0}
+#fz-network a[aria-current]{font-weight:700;color:#006545;border-bottom-color:#16835c}
+#fz-network .fz-choose{display:none;position:relative}
+#fz-network summary{min-height:40px;list-style:none}
+#fz-network summary::after{content:"";width:6px;height:6px;border-right:1.6px solid;border-bottom:1.6px solid;transform:rotate(45deg);margin:0 3px 3px}
+#fz-network details[open] summary::after{transform:rotate(225deg);margin-top:6px}
+#fz-network summary::-webkit-details-marker{display:none}
+#fz-network .fz-pop{display:grid;position:absolute;right:0;top:calc(100% - 1px);padding:5px 0;background:#fff;border:1px solid #c8dacf;border-radius:8px;box-shadow:0 7px 22px #173b2b22;min-width:205px}
+#fz-network .fz-pop a{min-height:44px;padding:8px 15px}
+#fz-network .fz-pop a[aria-current]{background:#e7f4ee}
+#fz-network .fz-en,html:lang(en) #fz-network .fz-zh{display:none}
+html:lang(en) #fz-network .fz-en{display:inline}
+@media(max-width:740px){#fz-network .fz-inner{width:calc(100% - 30px)}#fz-network .fz-sites{display:none}#fz-network .fz-choose{display:block}#fz-network{font-size:14px}}
+@media(max-width:360px){#fz-network .fz-inner{width:calc(100% - 20px)}#fz-network .fz-domain{display:none}}
+
+.fz-doc-links{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem;margin:14px 0}
+.fz-doc-links a{display:inline-flex;align-items:center;min-height:32px;color:#076447;font-weight:600;text-decoration:underline;text-underline-offset:3px;font-size:.94rem}
+body.modal #fz-network{z-index:0}
+.fz-product-faq{margin:1.2rem 0;min-width:0;text-align:start}
+.fz-product-faq h3{font-size:1rem;margin:0 0 .4rem}
+.fz-product-faq details{border-bottom:1px solid #d6e3dc}
+.fz-product-faq summary{cursor:pointer;font-weight:600;padding:.65rem 0;line-height:1.5}
+.fz-product-faq summary:focus-visible{outline:2px solid #08754d;outline-offset:2px}
+.fz-product-faq details p{margin:0 0 .8rem;line-height:1.65}

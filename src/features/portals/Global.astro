@@ -1,0 +1,328 @@
+---
+import type { components } from '@fuzuki/api-client/public';
+import { modelIndex } from './global-index';
+interface Props {
+  product?: components['schemas']['ProductDetail'];
+  locale: 'zh-CN' | 'en';
+  releaseId?: string;
+}
+const { product, locale, releaseId } = Astro.props;
+const en = locale === 'en';
+const index = releaseId ? await modelIndex(releaseId, locale).catch(() => []) : [];
+const inquiry = '/inquiry?' + new URLSearchParams({ locale, ...(releaseId ? { releaseId } : {}) });
+---
+
+<section
+  class="batch"
+  aria-labelledby="batch-title"
+  data-batch
+  data-models={JSON.stringify(index)}
+  data-locale={locale}
+  data-release={releaseId}
+>
+  <header>
+    <h2 id="batch-title">{en ? 'Check your parts list' : '核对采购清单'}</h2>
+    <a href={inquiry} data-inquiry-link data-inquiry-access-link>
+      {en ? 'View enquiry list' : '查看询价清单'} <span aria-hidden="true">→</span>
+    </a>
+  </header>
+  {index.length ? (
+    <div class="workspace">
+      <div class="entry">
+        <label for="batch-lines">{en ? 'Model and quantity' : '型号与数量'}</label>
+        <p id="batch-format">
+          {en
+            ? 'Paste two columns from a spreadsheet, or enter one model and quantity per line.'
+            : '可从表格复制两列，或每行填写一个完整型号和数量，用空格隔开。'}
+        </p>
+        <textarea
+          id="batch-lines"
+          aria-describedby="batch-format batch-limits"
+          rows="4"
+          spellcheck="false"
+          autocapitalize="off"
+          placeholder={'MSDD90401S-CAT5E    10\nMSDD90401S-CAT6A     5'}
+        >{product?.model ? product.model + ' ' : ''}</textarea>
+        <p id="batch-limits">
+          {en
+            ? 'Up to 20 models including your existing list. Quantities for the same model are added together.'
+            : '含原清单最多 20 款。同一型号的数量会与已有数量相加。'}
+        </p>
+      </div>
+      <div class="review">
+        <div class="review-title">
+          <strong>{en ? 'Review' : '核对结果'}</strong>
+          <span role="status" data-summary></span>
+        </div>
+        <div class="results">
+          <p data-empty>
+            {product?.model
+              ? en
+                ? 'Enter a quantity after the selected model.'
+                : '请在已选型号后填写数量。'
+              : en
+                ? 'Matched models and quantities will appear here.'
+                : '输入后，这里会显示匹配的型号和合并后的数量。'}
+          </p>
+          <ol data-rows></ol>
+        </div>
+        <button type="button" disabled data-continue>
+          {en ? 'Add to enquiry list' : '确认加入询价清单'} <span aria-hidden="true">→</span>
+        </button>
+        <small>
+          {en ? 'You can edit the list before sending.' : '下一步可继续修改，确认提交后才会发送。'}
+        </small>
+      </div>
+    </div>
+  ) : (
+    <p role="alert">
+      {en
+        ? 'The model index is unavailable. Try again later or select items from the catalogue.'
+        : '暂时无法核对型号，请稍后重试，或从产品目录选择。'}{' '}
+      <a href={'/products-list?locale=' + locale}>{en ? 'Browse products' : '查看目录'} →</a>
+    </p>
+  )}
+</section>
+
+<script>
+  import { batchChecker } from './global-batch';
+  import { readInquiry, type InquiryItem } from '../catalog/journey-state';
+
+  function mountBatch(root: HTMLElement) {
+    const input = root.querySelector('textarea');
+    const button = root.querySelector('button');
+    const output = root.querySelector('ol');
+    const summary = root.querySelector<HTMLElement>('[data-summary]');
+    const empty = root.querySelector<HTMLElement>('[data-empty]');
+    const { locale, release, models } = root.dataset;
+    if (!input || !button || !summary || !output || !empty || !locale || !release || !models)
+      return;
+    const en = locale === 'en';
+    const check = batchChecker(JSON.parse(models), en);
+    function savedList(): InquiryItem[] {
+      try {
+        return readInquiry(localStorage);
+      } catch {
+        // The inquiry page can also carry the list in its URL.
+        return [];
+      }
+    }
+    let reviewed = '';
+    const render = () => {
+      const saved = savedList();
+      const state = check(input.value === input.defaultValue ? '' : input.value, saved);
+      reviewed = JSON.stringify([saved, input.value]);
+      button.disabled = !state.items.length;
+      empty.hidden = state.rows.length > 0;
+      summary.textContent = state.errors
+        ? en
+          ? state.errors + ' to check'
+          : state.errors + ' 行待核对'
+        : state.additions
+          ? en
+            ? state.items.length + ' / 20 models'
+            : '合并后 ' + state.items.length + ' / 20 款'
+          : '';
+      summary.classList.toggle('invalid', state.errors > 0);
+      output.replaceChildren(
+        ...state.rows.map((row) => {
+          const li = document.createElement('li');
+          li.classList.toggle('invalid', row.error);
+          const number = document.createElement('span');
+          number.textContent = String(row.line).padStart(2, '0');
+          const model = document.createElement('strong');
+          model.textContent = row.name;
+          const result = document.createElement('span');
+          result.textContent = row.result;
+          li.append(number, model, result);
+          return li;
+        }),
+      );
+      return state;
+    };
+    input.addEventListener('input', render);
+    button.addEventListener('click', () => {
+      const previous = reviewed;
+      const { items } = render();
+      if (previous !== reviewed) {
+        summary.textContent = en ? 'List changed. Review again.' : '清单已更新，请重新核对。';
+        return;
+      }
+      if (!items.length) return;
+      const query = new URLSearchParams({
+        locale,
+        releaseId: release,
+        ids: items.map((item) => item.pid).join(','),
+        quantities: items.map((item) => item.quantity).join(','),
+      });
+      // The existing inquiry page persists URL quantities and manages consent.
+      window.location.assign('/inquiry?' + query);
+    });
+    window.addEventListener('pageshow', render);
+    render();
+  }
+  document.querySelectorAll<HTMLElement>('[data-batch]').forEach(mountBatch);
+</script>
+
+<style>
+  .batch {
+    color: #102f4b;
+    padding: clamp(18px, 3vw, 32px);
+    background: #fff;
+    border: 1px solid #d4e1ec;
+    border-radius: 16px;
+  }
+  .batch header,
+  .review-title {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .batch h2 {
+    margin: 0;
+    color: #102f4b;
+    font-size: clamp(21px, 2.25vw, 28px);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+  .batch a {
+    color: #00659a;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .batch a:hover {
+    text-decoration: underline;
+  }
+  .workspace {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 20px;
+  }
+  .entry,
+  .review {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .batch label,
+  .batch strong {
+    font-size: 15px;
+    font-weight: 650;
+  }
+  .batch p,
+  .batch small,
+  .review-title span {
+    margin: 0;
+    color: #51697f;
+    line-height: 1.5;
+    font-size: 14px;
+  }
+  .batch textarea {
+    width: 100%;
+    min-height: 124px;
+    flex: 1;
+    box-sizing: border-box;
+    border-radius: 8px;
+    padding: 13px;
+    border: 1px solid #a6bed1;
+    color: #112f4d;
+    background: white;
+    resize: vertical;
+    font:
+      15px/1.65 ui-monospace,
+      monospace;
+  }
+  .batch textarea::placeholder {
+    color: #677e90;
+  }
+  .batch :is(textarea, button, a):focus-visible {
+    outline: 3px solid #0981c6;
+    outline-offset: 3px;
+  }
+  .review {
+    padding: 16px;
+    border-radius: 10px;
+    background: #f0f6fa;
+  }
+  .results {
+    min-height: 68px;
+    max-height: 232px;
+    overflow: auto;
+    flex: 1;
+  }
+  .results p {
+    padding: 10px 0;
+  }
+  .batch ol {
+    margin: 0;
+    padding: 0;
+  }
+  .batch ol :global(li) {
+    display: grid;
+    grid-template-columns: 22px 1fr minmax(20%, auto);
+    gap: 8px;
+    align-items: baseline;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    padding: 9px 0;
+    border-top: 1px solid #d6e5ee;
+    overflow-wrap: anywhere;
+  }
+  .batch ol :global(li span:first-child) {
+    font-size: 12px;
+    color: #576c7c;
+  }
+  .batch ol :global(li span:last-child) {
+    text-align: right;
+  }
+  .batch :global(.invalid) {
+    color: #a53719;
+  }
+  .batch button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #006794;
+    color: white;
+    padding: 12px 16px;
+    border: 0;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .batch button:disabled {
+    color: #526779;
+    background: #dce7ef;
+    cursor: default;
+  }
+  .batch button:enabled:hover {
+    background: #005478;
+  }
+  .batch small {
+    font-size: 13px;
+  }
+  @media (max-width: 760px) {
+    .workspace {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+    .batch textarea {
+      font-size: 16px;
+    }
+    .batch ol :global(li) {
+      grid-template-columns: 22px minmax(0, 1fr);
+      gap: 3px 6px;
+    }
+    .batch ol :global(li span:last-child) {
+      grid-column: 2;
+      text-align: left;
+    }
+  }
+</style>

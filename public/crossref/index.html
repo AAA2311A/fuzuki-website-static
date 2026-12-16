@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工业品替代选型 · 富崎 FUZUKI</title><meta name="description" content="按穆尔、浩亭、施耐德完整订货号核对原厂规格、富崎替代记录和安装条件，生成工程核对邮件。">
+<link rel="icon" href="assets/logo.webp"><link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="guide.css">
+<script defer src="./product-faq.js"></script><script defer src="./model-links.js"></script><script src="catalogue.js" defer></script><script src="parts.js" defer></script><script src="search.js" defer></script><script src="app.js" defer></script><script src="guide.js" defer></script><link rel="stylesheet" href="./network.css"><script defer src="./network.js"></script>
+</head>
+<body>
+<div id="fz-network" role="navigation" aria-label="富崎网站导航"><div class="fz-inner"><a class="fz-home" data-fz-home href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg><span class="fz-zh">富崎官网</span><span class="fz-en" lang="en">FUZUKI home</span><span class="fz-domain">fuzuki.cn</span></a><div class="fz-sites"><a href="./" aria-current="location"><span class="fz-zh">替代选型</span><span class="fz-en" lang="en">Cross-reference</span></a><a href="/export/"><span class="fz-zh">海外询盘</span><span class="fz-en" lang="en">Export inquiries</span></a><a href="/drawings/"><span class="fz-zh">工程图纸</span><span class="fz-en" lang="en">Engineering drawings</span></a></div><details class="fz-choose"><summary><span class="fz-zh">切换站点</span><span class="fz-en" lang="en">Switch site</span></summary><div class="fz-pop"><a href="./" aria-current="location"><span class="fz-zh">替代选型</span><span class="fz-en" lang="en">Cross-reference</span></a><a href="/export/"><span class="fz-zh">海外询盘</span><span class="fz-en" lang="en">Export inquiries</span></a><a href="/drawings/"><span class="fz-zh">工程图纸</span><span class="fz-en" lang="en">Engineering drawings</span></a></div></details></div></div>
+<header><div class="wrap nav"><a class="mark" data-fz-home aria-label="富崎官网首页" href="/"><img src="assets/logo.webp" alt="富崎标志"><strong>FUZUKI</strong><span>型号对照</span></a>
+<nav><a href="#guide">按接口选型</a><a href="#library">原厂资料</a><a href="#pairs">易混型号</a><button class="outline engineer" type="button">联系工程师</button></nav></div></header>
+<main>
+<section class="hero"><div class="wrap stage">
+<div class="content"><div class="label"><i></i> INDUSTRIAL CROSS-REFERENCE</div>
+<h1>工业品替代选型</h1><p class="intro">查原厂订货号和替代记录，或按接口对比富崎产品。</p>
+<form id="finder"><label class="select"><select id="brand" aria-label="原厂品牌"><option value="">全部品牌</option><option value="穆尔">穆尔</option><option value="浩亭">浩亭</option><option value="施耐德">施耐德</option><option value="其他">其他品牌</option></select></label>
+<input id="input" type="search" maxlength="90" autocapitalize="characters" autocomplete="off" aria-label="原厂订货号、富崎型号或关键词" placeholder="输入型号或关键词" required>
+<button class="primary" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l6 6"/></svg>查询</button></form>
+<div class="examples"><span>试一试</span><button data-code="4000-68000-9040012">4000-68000-9040012</button><button data-code="09330102601">09 33 010 2601</button></div></div>
+<div class="visual" aria-hidden="true"><div class="frame"><i></i><i></i><i></i><i></i><img src="assets/adapter.webp" alt=""><span>RJ45 &nbsp; / &nbsp; 面板安装连接器</span></div></div></div></section>
+<div class="wrap">
+<section id="result" aria-live="polite" tabindex="-1" hidden></section>
+<details id="comparisons"><summary>查看已比对的原厂与富崎型号</summary><ul id="comparison-list"></ul></details>
+<section id="guide">
+<div class="heading"><div><h2>按接口选型</h2><p id="intro"></p></div><button class="outline" id="compareOpen" disabled>已选对比 · 0</button></div>
+<div id="families" role="group" aria-label="富崎产品类别"></div>
+<div id="guideBody">
+<div class="advice"><div><h3 id="topic"></h3><p id="tip"></p></div>
+<label><span>筛选富崎产品</span><input id="partsFilter" type="search" placeholder="搜索全部类别，如 CAT6A" maxlength="70"></label></div>
+<div id="choices" aria-live="polite"></div>
+<div class="bar"><span id="variants"></span><button class="outline" id="more">查看更多规格</button></div>
+<div id="tray" hidden><span id="chosen"></span><button id="showCompare" class="primary">查看对比</button><button id="removeAll">清空</button></div>
+</div>
+</section>
+<section id="library">
+<div class="heading"><div><h2>原厂型号索引</h2><p id="counts"></p></div><div class="tabs" aria-label="筛选原厂品牌"><button type="button" data-brand="" aria-pressed="true">全部</button><button type="button" data-brand="穆尔" aria-pressed="false">穆尔 Murr</button><button type="button" data-brand="浩亭" aria-pressed="false">浩亭 HARTING</button><button type="button" data-brand="施耐德" aria-pressed="false">施耐德</button></div></div>
+<input type="search" id="originFilter" placeholder="按订货号片段或名称查找，如 RJ45、单框、公插芯" aria-label="搜索原厂资料" maxlength="90">
+<div id="rows"></div><div class="bar"><span id="amount"></span><div><button id="prev" class="outline">上一页</button> <button id="next" class="outline">下一页</button></div></div></section>
+<section class="contact"><div><h2>旧件铭牌看不清？</h2><p>准备好铭牌、接口和安装面照片，请工程师核对型号及安装条件。</p></div><button class="outline engineer">准备核对邮件</button></section></div>
+</main>
+<footer><div class="wrap">富崎 FUZUKI &nbsp; · &nbsp; 品牌名称仅用于识别原件。替代前请核对原件版本、开孔、接线和使用环境。 <a style="white-space:nowrap;color:inherit" href="tel:+8613961210199">+86 13961210199</a> </div></footer>
+<dialog id="request" aria-labelledby="contact-title"><button id="close" aria-label="关闭">×</button><h2 id="contact-title">工程核对</h2>
+<form id="mail">
+<label>原厂品牌及订货号<input id="part" maxlength="110" placeholder="填写铭牌上的品牌和型号"></label>
+<div id="review-summary" class="review-summary" hidden></div>
+<label>现场条件（选填）<textarea id="conditions" rows="3" maxlength="500" placeholder="例如板厚、开孔尺寸，也可在邮件中附上铭牌照片或图纸"></textarea></label>
+<p class="mail-recipient">收件人 &nbsp; <b>hongdian@126.com</b></p>
+<div class="actions"><button class="primary">打开邮件草稿</button><button type="button" class="outline" id="copy">复制内容</button></div>
+<p id="note" role="status">由您在邮箱中确认发送。</p><textarea id="manual" rows="5" aria-label="手动复制邮件" hidden readonly></textarea></form></dialog>
+<dialog id="inspect" aria-labelledby="inspectTitle"><div class="top"><h2 id="inspectTitle">富崎规格对比</h2><button id="closeCompare">关闭</button></div><div id="selection"></div>
+<p>以上为富崎公开目录参数。加工前请按对应版本图纸确认公差、板厚和密封条件，跨品牌互换需另行核实。</p>
+<div class="actions"><button id="askSelection" class="primary">带上所选型号核对</button><button class="outline" id="backSelection">继续选型</button></div></dialog>
+</body></html>

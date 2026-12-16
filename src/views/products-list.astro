@@ -1,0 +1,46 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import CatalogContent from '../features/catalog/CatalogContent.astro';
+import { catalogQuery } from '../features/catalog/product-navigation';
+import { publicApi } from '../lib/api';
+const query = catalogQuery(Astro.locals.pageUrl);
+const english = query.locale === 'en';
+const requestedRelease = Astro.locals.pageUrl.searchParams.get('releaseId');
+const publication = requestedRelease ? undefined : await publicApi.GET('/public/publication');
+const releaseId = requestedRelease ?? publication?.data?.releaseId;
+const [listing, filters] = releaseId
+  ? await Promise.all([
+      publicApi.GET('/public/products', { params: { query: { ...query, releaseId } } }),
+      publicApi.GET('/public/product-filters', {
+        params: { query: { releaseId, locale: query.locale } },
+      }),
+    ])
+  : [undefined, undefined];
+const details =
+  releaseId && listing?.data?.items.length
+    ? await publicApi.GET('/public/products/by-ids', {
+        params: {
+          query: {
+            releaseId,
+            locale: query.locale,
+            ids: listing.data.items.map((item) => item.legacyPid ?? item.productId).join(','),
+          },
+        },
+      })
+    : undefined;
+if (!listing?.data) Astro.response.status = listing?.response.status ?? 503;
+---
+
+<SiteLayout
+  title={english ? 'Industrial product catalogue' : '工业产品选型目录'}
+  releaseId={releaseId}
+>
+  <CatalogContent
+    query={query}
+    releaseId={releaseId}
+    listing={listing}
+    details={details?.data?.items}
+    filters={filters}
+    error={publication?.error}
+  />
+</SiteLayout>

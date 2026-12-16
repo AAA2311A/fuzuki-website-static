@@ -1,0 +1,390 @@
+---
+import type { components } from '@fuzuki/api-client/public';
+import { displayTerm, fileDescription } from '../catalog/presentation';
+
+interface Props {
+  product?: components['schemas']['ProductDetail'];
+  locale: 'zh-CN' | 'en';
+  releaseId?: string;
+}
+const { product, locale, releaseId } = Astro.props;
+const en = locale === 'en';
+const t = (zh: string, english: string) => (en ? english : zh);
+const pid = product?.legacyPid ?? product?.productId;
+const model = product?.model.trim();
+const link = (path: string, params: Record<string, string> = {}) =>
+  path + '?' + new URLSearchParams({ locale, ...(releaseId ? { releaseId } : {}), ...params });
+const supportUrl = 'https://work.weixin.qq.com/ca/cawcde4d18610434ac';
+const documents = (product?.resources ?? [])
+  .filter((r) => r.visibility === 'public' && !['image', 'image-variant'].includes(r.relationKind))
+  .sort(
+    (a, b) =>
+      Number(b.associationState === 'confirmed') - Number(a.associationState === 'confirmed'),
+  );
+const spec = product?.specifications;
+const fields: [keyof components['schemas']['Specifications'], string][] = [
+  ['cutout', t('开孔尺寸', 'Panel cutout')],
+  ['cutoutDiameterMm', t('开孔直径', 'Cutout diameter')],
+  ['cutoutWidthMm', t('开孔宽度', 'Cutout width')],
+  ['cutoutHeightMm', t('开孔高度', 'Cutout height')],
+  ['cutoutTolerance', t('开孔公差', 'Cutout tolerance')],
+  ['maxPanelThicknessMm', t('安装板厚上限', 'Max. panel thickness')],
+  ['mounting', t('固定方式', 'Mounting')],
+  ['interfaces', t('接口', 'Interfaces')],
+  ['connection', t('接口公母', 'Connector pairing')],
+  ['orientation', t('接口方向', 'Orientation')],
+  ['cable', t('线长', 'Cable length')],
+  ['includedItems', t('随附配件', 'Included items')],
+];
+const facts = fields.flatMap(([key, label]) => {
+  const fact = spec?.[key];
+  if (!fact) return [];
+  const conflict =
+    fact.verification === 'conflict' ||
+    (key === 'maxPanelThicknessMm' &&
+      model?.toUpperCase() === 'MSDD90401S-CAT5E' &&
+      fact.value !== 6);
+  const raw =
+    fact.value === null
+      ? ''
+      : [fact.value]
+          .flat()
+          .map((v) => displayTerm(String(v), locale))
+          .join(' / ');
+  const value = conflict
+    ? ''
+    : fact.displayLabel?.trim() || (raw && raw + (fact.unit ? ' ' + fact.unit : ''));
+  return [{ label, value, pending: fact.verification === 'unreviewed' }];
+});
+const tools = [
+  {
+    title: t('查开孔图和三维模型', 'Find drawings and 3D models'),
+    caption: t('按型号查找 PDF、DWG、STEP 文件', 'Look up PDF, DWG and STEP files by model'),
+    href: link('/downloads') + '#cad-documents',
+    icon: 'M4 3h11l5 5v13H4z M14 3v6h6 M8 13h8v4H8z',
+  },
+  {
+    title: t('核对安装条件', 'Check installation requirements'),
+    caption: t('告诉选型助手开孔、板厚和接口要求', 'Check cutout, panel thickness and connections'),
+    href: link('/selection'),
+    icon: 'M3 5h18v14H3z M7 5v4 M12 5v6 M17 5v4 M7 15h10',
+  },
+  {
+    title: t('配置组合面板', 'Plan a connector panel'),
+    caption: t('选择接口和数量，生成面板示意图', 'Choose ports and quantities to sketch a layout'),
+    href: link('/configure'),
+    icon: 'M2 4h20v16H2z M6 8h5v8H6z M15 8h3v3h-3z M15 14h3v2h-3z',
+  },
+];
+const questions = en
+  ? [
+      [
+        'How do I check whether a part fits my panel?',
+        'Measure the hole diameter or width and height, then the panel thickness. Check the tolerances and fixing method against the dimensioned drawing before machining.',
+      ],
+      [
+        'Can I use a drawing from the same series?',
+        'Use it for initial comparison. Confirm the complete model suffix, connector orientation and mounting dimensions with the drawing revision before releasing a design.',
+      ],
+      [
+        'What if a drawing is missing?',
+        'Send the full model, a photo of the label and your preferred file format to technical support. For a replacement, include a photo of the mounting side.',
+      ],
+    ]
+  : [
+      [
+        '开孔尺寸相同，就一定能装上吗？',
+        '还要核对安装板厚、开孔公差和固定方式。圆孔量直径，方孔量宽和高，加工前再与该型号的尺寸图逐项核对。',
+      ],
+      [
+        '同系列的图纸可以直接拿来加工吗？',
+        '系列图可用于初选。加工前请对照图纸版本，逐项确认完整型号后缀、接口方向和安装尺寸。',
+      ],
+      [
+        '找不到对应图纸，怎样联系技术人员？',
+        '请发完整型号、产品标签照片和需要的文件格式。替换旧件时，再附一张安装面照片，方便核对。',
+      ],
+    ];
+---
+
+<div class="support">
+  {product && pid ? (
+    <div class="model-help">
+      <section>
+        <h2>{t('安装与接口', 'Mounting and connections')}</h2>
+        <p>{product.displayName}</p>
+        {facts.length ? (
+          <dl>
+            {facts.map(({ label, value, pending }) => (
+              <div>
+                <dt>{label}</dt>
+                <dd>
+                  {value || t('请联系技术确认', 'Check with support')}
+                  {pending && value && <small>{t('待核验', 'Unverified')}</small>}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <p>
+            {t(
+              '本型号暂无公开安装参数，请联系技术人员核对。',
+              'Contact support for the mounting specifications for this model.',
+            )}
+          </p>
+        )}
+        <div class="actions">
+          <a href={link('/products-item', { pid }) + '#product-specifications'}>
+            {t('查看完整参数', 'All specifications')} →
+          </a>
+          <a href={link('/selection', { product: pid })}>
+            {t('智能选型核对本款', 'Check fit with the assistant')} →
+          </a>
+        </div>
+      </section>
+      <section>
+        <h2>{t('图纸与资料', 'Drawings and documents')}</h2>
+        {product.documentBundle && (
+          <a class="bundle" href={product.documentBundle.url} download>
+            {t('下载资料包', 'Download bundle')} ·{' '}
+            {fileDescription('application/zip', product.documentBundle.byteSize, locale)} ↓
+          </a>
+        )}
+        {documents.length ? (
+          <ul>
+            {documents.map((doc) => (
+              <li>
+                <a href={doc.url} download>
+                  {doc.displayName} ↓
+                </a>
+                <span>
+                  {fileDescription(doc.mimeType, doc.byteSize, locale)} ·{' '}
+                  {doc.associationState === 'confirmed'
+                    ? t('本型号资料', 'Model-specific')
+                    : t('参考资料，请核对完整后缀', 'Reference only, check the full suffix')}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          !product.documentBundle && (
+            <p>
+              {t(
+                '暂未关联本型号的公开文件。可查找同系列资料，或联系技术人员索取。',
+                'No public files are linked to this model yet. Browse related drawings or contact support.',
+              )}
+            </p>
+          )
+        )}
+        <div class="actions">
+          <a href={link('/downloads', { q: model || product.displayName })}>
+            {t('查找更多资料', 'Find more files')} →
+          </a>
+        </div>
+      </section>
+    </div>
+  ) : (
+    <nav aria-label={t('工程工具', 'Engineering tools')} class="tools">
+      {tools.map((tool) => (
+        <a href={tool.href}>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+          >
+            <path d={tool.icon} />
+          </svg>
+          <span>
+            <strong>{tool.title}</strong>
+            <small>{tool.caption}</small>
+          </span>
+          <span aria-hidden="true">→</span>
+        </a>
+      ))}
+    </nav>
+  )}
+  <section class="faq">
+    <div>
+      <h2>{t('常见问题', 'Common questions')}</h2>
+      <a href={supportUrl} target="_blank" rel="noreferrer">
+        {t('企业微信咨询技术人员', 'Contact support on WeCom')} ↗
+      </a>
+    </div>
+    <div>
+      {questions.map(([question, answer]) => (
+        <details>
+          <summary>{question}</summary>
+          <p>{answer}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</div>
+<style>
+  .support {
+    --accent: #006e87;
+    color: var(--site-ink, #102a45);
+    font-size: 14px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+  :global(.dark) .support {
+    --accent: #65daee;
+  }
+  .tools,
+  .model-help,
+  .faq {
+    display: grid;
+    gap: 18px;
+  }
+  .tools {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .model-help {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tools a,
+  .model-help section {
+    background: var(--site-surface, white);
+    border: 1px solid var(--site-border, #dbe5ec);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  a {
+    color: var(--accent);
+    font-weight: 650;
+  }
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .tools a {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+  }
+  .tools a:hover {
+    text-decoration: none;
+    border-color: var(--accent);
+  }
+  .tools strong {
+    display: block;
+    color: var(--site-ink, #102a45);
+    font-size: 16px;
+  }
+  .tools small,
+  li span {
+    display: block;
+    color: var(--site-muted, #50667b);
+    font-size: 13px;
+    font-weight: 400;
+    margin-top: 3px;
+  }
+  svg {
+    width: 26px;
+    height: 26px;
+  }
+  h2 {
+    margin: 0;
+    font-size: 21px;
+    line-height: 1.35;
+    font-weight: 700;
+  }
+  p,
+  dt {
+    color: var(--site-muted, #50667b);
+  }
+  p,
+  dl,
+  ul,
+  .actions,
+  .bundle {
+    margin: 12px 0 0;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 20px;
+  }
+  .actions a,
+  .faq a,
+  .bundle {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  dl div,
+  li,
+  details {
+    border-top: 1px solid var(--site-border, #dbe5ec);
+    padding: 10px 0;
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: 40% 1fr;
+    gap: 12px;
+  }
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+  dd small {
+    margin-inline-start: 8px;
+    color: var(--site-muted, #50667b);
+  }
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+  .faq {
+    grid-template-columns: 1fr 2fr;
+    margin-top: 32px;
+  }
+  details {
+    padding: 0;
+  }
+  details p {
+    margin: 0 24px 16px 0;
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-weight: 600;
+    min-height: 52px;
+    cursor: pointer;
+    padding: 8px 0;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: '+';
+    color: var(--accent);
+    font-size: 20px;
+  }
+  details[open] summary::after {
+    content: '−';
+  }
+  @media (max-width: 900px) {
+    .tools,
+    .faq {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+    .tools a,
+    .model-help section {
+      padding: 16px;
+    }
+  }
+  @media (max-width: 680px) {
+    .model-help {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,365 @@
+---
+import './catalog-legacy.css';
+import ProductCard from './ProductCard.astro';
+import './catalog-browser.css';
+import './product-engineering.css';
+import './SeriesChoices.css';
+import { displayTerm } from './presentation';
+import { catalogLink, catalogQuery } from './product-navigation';
+import { apiMessage, type ApiError } from '../../lib/api';
+import type { components, operations } from '@fuzuki/api-client/public';
+interface Props {
+  details?: components['schemas']['ProductDetail'][];
+  query: ReturnType<typeof catalogQuery>;
+  releaseId?: string;
+  listing?: {
+    data?: operations['listProducts']['responses'][200]['content']['application/json'];
+    error?: ApiError;
+  };
+  filters?: {
+    data?: operations['getProductFilters']['responses'][200]['content']['application/json'];
+  };
+  error?: ApiError;
+}
+const { query, releaseId, listing, filters, error, details = [] } = Astro.props;
+const english = query.locale === 'en';
+const categories = [
+  { value: '', label: english ? 'All' : '全部' },
+  { value: 'panel', label: english ? 'Front panel interfaces' : '前置面板接口' },
+  { value: 'adapter', label: english ? 'Panel mount adapters' : '面板安装适配器' },
+  { value: 'wire', label: english ? 'Panel mount cables' : '面板安装线束' },
+  { value: 'other', label: english ? 'Others' : '其他' },
+];
+const totalPages = listing?.data ? Math.ceil(listing.data.total / listing.data.pageSize) : 0;
+const currentPage = listing?.data?.page ?? query.page;
+const itemList = listing?.data
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      numberOfItems: listing.data.items.length,
+      itemListElement: listing.data.items.map((product, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: product.displayName,
+        url: new URL(
+          `/products-item?${new URLSearchParams({ pid: product.legacyPid ?? product.productId, ...(english ? { locale: query.locale } : {}) })}`,
+          Astro.site ?? Astro.locals.pageUrl.origin,
+        ).href,
+      })),
+    }
+  : undefined;
+const filterGroups = [
+  {
+    name: 'categoryId',
+    label: english ? 'Category' : '产品类别',
+    options: filters?.data?.categories ?? [],
+  },
+  { name: 'cutout', label: english ? 'Cutout' : '开孔尺寸', options: filters?.data?.cutouts ?? [] },
+  {
+    name: 'interface',
+    label: english ? 'Interface' : '接口',
+    options: filters?.data?.interfaces ?? [],
+  },
+  {
+    name: 'material',
+    label: english ? 'Material' : '材质',
+    options: filters?.data?.materials ?? [],
+  },
+  {
+    name: 'mounting',
+    label: english ? 'Mounting' : '安装方式',
+    options: filters?.data?.mountings ?? [],
+  },
+] as const;
+---
+
+<div class="product-flow-list catalog-browser">
+  <div class="container">
+    {itemList && (
+      <script
+        type="application/ld+json"
+        set:html={JSON.stringify(itemList).replace(/</g, '\\u003c')}
+      />
+    )}
+    <header class="public-page-heading mb-7">
+      <h1>{english ? 'Industrial product catalogue' : '工业产品选型目录'}</h1>
+      <a
+        class="catalog-assistant"
+        href={`/selection?${new URLSearchParams({
+          locale: query.locale,
+          ...(releaseId && { releaseId }),
+          ...(query.q && { question: query.q }),
+        })}`}
+      >
+        {english ? 'Selection assistant' : '智能选型'} <span aria-hidden="true">→</span>
+      </a>
+    </header>
+    <div class="product-flow-types flex mb-5 flex-wrap gap-2">
+      {categories.map((option) => (
+        <a
+          role="button"
+          aria-pressed={query.categoryId === option.value}
+          href={catalogLink({ ...query, releaseId, categoryId: option.value, page: 1 })}
+        >
+          {option.label}
+        </a>
+      ))}
+    </div>
+    <form
+      action="/products-list"
+      method="get"
+      role="search"
+      class="product-flow-search-panel mb-5"
+      data-catalog-search
+    >
+      <input type="hidden" name="locale" value={query.locale} />
+      <input type="hidden" name="releaseId" value={releaseId} />
+      <input type="hidden" name="categoryId" value={query.categoryId} />
+      <label for="product-search" class="sr-only">
+        {english ? 'Model or keywords' : '型号或关键词'}
+      </label>
+      <div class="catalog-query flex gap-2">
+        <input
+          id="product-search"
+          name="q"
+          type="search"
+          maxlength="500"
+          value={query.q}
+          placeholder={english ? 'Model, port or cutout' : '搜型号、接口或开孔尺寸'}
+        />
+        <button>{english ? 'Search' : '搜索'}</button>
+      </div>
+      <button
+        type="button"
+        class="product-flow-filter-toggle"
+        data-catalog-filter-toggle
+        aria-expanded={!!(query.cutout || query.interface || query.material || query.mounting)}
+        aria-controls="product-flow-cutout-controls"
+      >
+        {english ? 'Parameter filters' : '参数筛选'}
+        {(query.cutout || query.interface || query.material || query.mounting) && (
+          <span>· {english ? 'Applied' : '已应用'}</span>
+        )}
+        <span aria-hidden="true">
+          {query.cutout || query.interface || query.material || query.mounting ? '−' : '+'}
+        </span>
+      </button>
+      <p class="catalog-query-hint">
+        {english ? 'Try “MSDD08” or “30 mm RJ45”.' : '试试“MSDD08”“30mm 网口”或“2个网口1个USB”'}
+      </p>
+      <div
+        class="product-flow-cutout mt-4"
+        id="product-flow-cutout-controls"
+        hidden={!(query.cutout || query.interface || query.material || query.mounting)}
+      >
+        <div class="grid grid-cols-1 min-[440px]:grid-cols-2 md:grid-cols-4 gap-3">
+          {filterGroups
+            .filter((group) => group.name !== 'categoryId')
+            .map((group) => (
+              <label
+                class="block text-sm font-medium text-gray-800 dark:text-gray-200"
+                for={`product-${group.name}`}
+              >
+                {group.label}
+                <select
+                  class="block w-full mt-2 px-3 py-3 rounded-lg border border-gray-300"
+                  id={`product-${group.name}`}
+                  name={group.name}
+                  data-catalog-filter
+                >
+                  <option value="">
+                    {english ? 'All' : group.name === 'cutout' ? '全部开孔尺寸' : '全部'}
+                  </option>
+                  {group.options.map((option) => (
+                    <option value={option.value} selected={query[group.name] === option.value}>
+                      {option.label === option.value
+                        ? displayTerm(option.value, query.locale)
+                        : option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+        </div>
+        <p class="product-search-hint">
+          {english
+            ? 'Filters use explicit specifications. Missing or conflicting values do not establish fit. IP ratings also require the correct cap, mating and installation conditions.'
+            : '筛选只使用已明确的规格；缺失或有冲突的参数不作适配依据。防护等级还需核对盖合、配对与安装条件。'}
+        </p>
+      </div>
+    </form>
+    {(query.q || filterGroups.some((group) => query[group.name])) && (
+      <div class="product-flow-filter-chips">
+        {[
+          { name: 'q', label: query.q },
+          ...filterGroups.map((group) => ({
+            name: group.name,
+            label: query[group.name]
+              ? `${group.label}: ${(group.name === 'categoryId' && categories.find((category) => category.value === query.categoryId)?.label) || displayTerm(query[group.name], query.locale)}`
+              : '',
+          })),
+        ]
+          .filter((chip) => chip.label)
+          .map((chip) => (
+            <a
+              href={catalogLink({ ...query, releaseId, [chip.name]: '', page: 1 })}
+              aria-label={`${english ? 'Remove filter' : '移除条件'}: ${chip.label}`}
+            >
+              {chip.label} <span>×</span>
+            </a>
+          ))}
+      </div>
+    )}
+    {listing?.data ? (
+      <>
+        <div class="product-flow-results-toolbar flex flex-wrap justify-between items-center gap-3 mb-5">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <p role="status" aria-live="polite" class="text-sm text-gray-700 dark:text-gray-200">
+              {english
+                ? `${listing.data.total} products found`
+                : `找到 ${listing.data.total} 个产品`}
+            </p>
+            <small class="text-xs text-gray-500 dark:text-gray-300">
+              {query.q
+                ? english
+                  ? 'Best match first, then frequently used models'
+                  : '匹配程度优先，同等匹配按常用型号排列'
+                : english
+                  ? 'Frequently used models first'
+                  : '常用型号优先'}
+            </small>
+          </div>
+          <div class="product-inquiry-access">
+            <a data-inquiry-link data-inquiry-access-link href="/inquiry">
+              {english ? 'Enquiry list' : '询价清单'} →
+            </a>
+            <span>{english ? 'Saved locally until submitted' : '无需登录 · 提交前保存在本机'}</span>
+          </div>
+          {query.q && (
+            <a
+              class="product-flow-document-link"
+              href={`/downloads?${new URLSearchParams({ model: query.q, locale: query.locale })}`}
+            >
+              {english ? 'Find drawings / files for this search' : '用此关键词找图纸 / 资料'} →
+            </a>
+          )}
+          {(query.q || filterGroups.some((group) => query[group.name])) && (
+            <a class="clear-filters" href={catalogLink({ locale: query.locale, releaseId })}>
+              {english ? 'Clear filters' : '清除筛选'}
+            </a>
+          )}
+        </div>
+        <p class="product-flow-result-hint">
+          {english
+            ? 'Open a product to check its specifications, then continue browsing.'
+            : '点击产品图可查看型号、规格与图纸'}
+        </p>
+        {listing.data.items.length ? (
+          <div class="product-flow-grid grid">
+            {listing.data.items.map((product, index) => (
+              <ProductCard
+                product={product}
+                detail={details.find((detail) => detail.productId === product.productId)}
+                locale={query.locale}
+                releaseId={releaseId ?? ''}
+                priority={index === 0}
+              />
+            ))}
+          </div>
+        ) : (
+          <div class="notice">
+            <h2>{english ? 'No matching products' : '暂无匹配产品'}</h2>
+            <p>
+              {english
+                ? 'Try a different model or relax the selected filters.'
+                : '请尝试其他型号，或选择放宽部分筛选条件。'}
+            </p>
+            {listing.data.recoverySuggestions.map((suggestion) => (
+              <p>
+                <a
+                  href={catalogLink({
+                    ...query,
+                    releaseId,
+                    page: 1,
+                    ...Object.fromEntries(suggestion.clearFilters.map((name) => [name, ''])),
+                  })}
+                >
+                  {english ? 'Clear' : '放宽'}{' '}
+                  {suggestion.clearFilters
+                    .map((name) => filterGroups.find((group) => group.name === name)?.label ?? name)
+                    .join(' / ')}{' '}
+                  ({suggestion.count})
+                </a>
+              </p>
+            ))}
+          </div>
+        )}
+        {listing.data.total > 0 && (
+          <nav
+            class="pagination catalog-pagination"
+            aria-label={english ? 'Product pagination' : '产品分页'}
+          >
+            <a
+              aria-disabled={currentPage === 1}
+              rel="prev"
+              href={catalogLink({ ...query, releaseId, page: Math.max(1, currentPage - 1) })}
+            >
+              {english ? 'Previous' : '上一页'}
+            </a>
+            {Array.from({ length: totalPages }, (_, i) => i + 1)
+              .filter(
+                (page) => page === 1 || page === totalPages || Math.abs(page - currentPage) <= 2,
+              )
+              .map((page, index, pages) => (
+                <>
+                  {index > 0 && page - (pages[index - 1] ?? page) > 1 && <span>…</span>}
+                  <a
+                    aria-current={page === currentPage ? 'page' : undefined}
+                    href={catalogLink({ ...query, releaseId, page })}
+                  >
+                    {page}
+                  </a>
+                </>
+              ))}
+            <a
+              aria-disabled={currentPage === totalPages}
+              rel="next"
+              href={catalogLink({
+                ...query,
+                releaseId,
+                page: Math.min(totalPages, currentPage + 1),
+              })}
+            >
+              {english ? 'Next' : '下一页'}
+            </a>
+            <p>
+              {english
+                ? `Page ${currentPage} / ${totalPages}`
+                : `第 ${currentPage} / ${totalPages} 页`}
+            </p>
+          </nav>
+        )}
+      </>
+    ) : (
+      <div class="notice error" role="alert">
+        <h2>{english ? 'Catalogue unavailable' : '暂时无法读取产品目录'}</h2>
+        <p>{apiMessage(listing?.error ?? error)}</p>
+        <a href={`/products-list?locale=${query.locale}`}>
+          {english ? 'Reload current release' : '重新读取当前发布版本'}
+        </a>
+      </div>
+    )}
+  </div>
+</div>
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-catalog-filter-toggle]');
+  toggle?.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(open));
+    document.getElementById('product-flow-cutout-controls')?.toggleAttribute('hidden', !open);
+    toggle.lastElementChild!.textContent = open ? '−' : '+';
+  });
+  document
+    .querySelectorAll<HTMLSelectElement>('[data-catalog-filter]')
+    .forEach((select) => select.addEventListener('change', () => select.form?.requestSubmit()));
+</script>

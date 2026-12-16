@@ -1,0 +1,11 @@
+---
+import {getIndex} from '../../lib/local-request';
+import ProductCard from '../../features/catalog/ProductCard.astro';
+export function getStaticPaths() {
+  return [{params:{locale:'zh-CN'}},{params:{locale:'en'}}];
+}
+const locale = Astro.params.locale === 'en' ? 'en':'zh-CN';
+const {rows,releaseId} = await getIndex(locale);
+---
+<!doctype html><html lang={locale}><head><meta name="robots" content="noindex, nofollow" /><title>FUZUKI</title></head>
+<body>{rows.map(({product})=><template data-id={product.legacyPid}><ProductCard product={product} detail={product} locale={locale} releaseId={releaseId}/></template>)}</body></html>

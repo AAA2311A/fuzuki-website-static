@@ -1,0 +1,196 @@
+import { customerSelectionZh } from './customerSelection';
+import { customerDetailZh } from './customerDetail';
+import { catalogDownloadsZh } from './catalogDownloads';
+import { selectionAssistantZh } from './selectionAssistant';
+import { mobileExperienceZh } from './mobileExperience';
+
+export default {
+  'sites.label': '专业服务',
+  'sites.crossref': '替代选型',
+  'sites.crossref.description': '输入穆尔、浩亭完整订货号，核对后缀、接口和替代记录。',
+  'sites.export': '海外询盘',
+  'sites.export.description': '用英文提交型号、数量和目的地，联系富崎报价。',
+  'sites.drawings': '工程图纸',
+  'sites.drawings.description': '按完整型号查开孔尺寸、尺寸图和 STEP 三维模型。',
+  'portal.help': '技术支持',
+  'portal.buy': '官方购买',
+  'portal.global': '批量询价',
+  'navbar.configure': '组合面板需求',
+  ...customerSelectionZh,
+  ...customerDetailZh,
+  ...catalogDownloadsZh,
+  ...selectionAssistantZh,
+  ...mobileExperienceZh,
+  'navbar.downloads': '资料下载',
+  'customer.imageUnavailable': '图片暂未提供，请联系我们获取',
+  'customer.contactWechat': '企业微信咨询 / 获取资料',
+  'customer.callPhone': '拨打 {phone}',
+  'customer.homeSearch': '输入型号或需求，查找产品',
+  'customer.startSelection': '开始产品选型',
+  'navbar.about': '关于我们',
+  'navbar.products': '产品',
+  'navbar.features': '功能',
+  'navbar.services': '服务',
+  'navbar.faq': '常见问题',
+  'navbar.showcase': '商品展示',
+  'navbar.orderNow': '企业微信咨询',
+  'navbar.menu': '菜单',
+  'navbar.home': '首页',
+  'navbar.center': '产品中心',
+  'navbar.list': '所有产品',
+  'navbar.downloadCatalog': '综合产品一览',
+
+  'hero.headline': '高品质、高性能的工业连接解决方案',
+  'hero.description': '欢迎来到富崎Fuzuki，我们专注于工业连接器及转接头的研发、生产与销售。',
+  'hero.cta.learnMore': '了解更多',
+  'hero.cta.contact': '联系我们',
+  'hero.card.description': '专注于工业连接器及转接头的研发、生产与销售',
+  'hero.card.sold': '已售产品',
+  'hero.card.satisfaction': '客户满意度',
+
+  'products.title': '按产品类别查找',
+  'products.subtitle': '从接口、组合面板或连接线缆开始，查看型号、价格与图纸。',
+  'products.adapter': '面板安装连接器',
+  'products.panel': '前置面板接口',
+  'products.wire': '面板安装线束',
+  'products.other': '其他',
+  'products.learnMore': '了解更多',
+
+  'modal.cancel': '取消',
+  'modal.confirm': '确认下载',
+  'modal.title': '综合产品一览',
+  'modal.description':
+    '点击"确认下载"获取我们的综合产品样本PDF，了解更多富崎的产品信息和技术规格。',
+
+  'about.title': '关于我们',
+  'about.subtitle': '了解我们的故事和使命',
+  'about.philosophy.title': '我们的理念',
+  'about.philosophy.desc1': '欢迎来到富崎电子，我们专注于工业连接器及转接头的研发、生产与销售。',
+  'about.philosophy.desc2':
+    '自成立以来，我们始终秉持着“品质至上、客户为先”的经营理念，致力于为全球客户提供高品质、高性能的工业连接解决方案。',
+  'about.values.innovation': '创新思维',
+  'about.values.team': '专业团队',
+  'about.values.reliability': '可靠保障',
+  'about.history.title': '我们的历程',
+  'about.history.1995.year': '1995年',
+  'about.history.1995.desc': '公司成立，开始提供基础服务',
+  'about.history.2015.year': '2015年至今',
+  'about.history.2015.desc': '业务拓展，开始服务全国客户',
+  'about.experience.years': '30+ 年',
+  'about.experience.label': '行业经验',
+
+  'features.title': '工业连接应用',
+  'features.subtitle': '了解接口在数据传输、设备外接与安装防护中的用途。',
+  'features.item1.title': '数据传输',
+  'features.item1.desc':
+    'USB母座连接器、网口转接头等产品，支持高速稳定的数据传输，满足U盘、网络设备等的连接需求',
+  'features.item2.title': '接口扩展',
+  'features.item2.desc':
+    '前置面板接口组合插座、机床设备调试接口盒等，提供多种接口扩展，方便设备连接外设。',
+  'features.item3.title': '防水防护',
+  'features.item3.desc': '防水连接器、防水网线对接连接器等，具备防水、防尘功能，适应恶劣环境。',
+  'features.item4.title': '工业级品质',
+  'features.item4.desc':
+    '产品主要面向工业应用，具有较高的耐用性和稳定性。适用于各种工业设备和环境。',
+  'features.item5.title': '高速连接',
+  'features.item5.desc':
+    'CAT6A网线对插接头、千兆连接器等产品，支持高速网络连接，保证数据传输的效率和稳定性。',
+  'features.item6.title': '信号屏蔽',
+  'features.item6.desc': '部分产品采用金属屏蔽设计，有效减少电磁干扰，保障信号传输稳定。',
+
+  'services.title': '我们的服务',
+  'services.subtitle': '从选型、订货到使用，找到对应的支持。',
+  'services.pre.title': '售前服务',
+  'services.pre.desc':
+    '我们的客服团队和销售工程师随时为您解答疑问，提供详细的产品信息、技术参数和选型建议，帮助您快速找到最适合的产品。',
+  'services.pre.feature1': '专业咨询',
+  'services.pre.feature2': '方案定制',
+  'services.mid.title': '售中服务',
+  'services.mid.desc':
+    '我们拥有完善的订单处理系统，能够快速响应您的订单需求，确保产品及时准确地发货，让您尽快收到所需产品。',
+  'services.mid.feature1': '快速响应',
+  'services.mid.feature2': '物流跟踪',
+  'services.post.title': '售后服务',
+  'services.post.desc':
+    '在产品使用过程中，如果您遇到任何技术问题，我们的专业技术人员将为您提供及时、有效的技术支持，通过线上、电话、邮件等方式，帮助您快速解决问题。',
+  'services.post.feature1': '技术支持',
+  'services.post.feature2': '质量保障',
+
+  'faq.title': '常见问题',
+  'faq.subtitle': '对我们服务的一些常见疑问解答',
+  'faq.q1': '产品是否有质量保证？',
+  'faq.a1':
+    '我们对产品质量严格把控，所有产品均经过严格的质量检测，符合相关行业标准。同时，我们提供完善的售后服务，包括一年质保。如果您在使用过程中遇到任何质量问题，我们将及时为您解决。',
+  'faq.q2': '产品支持定制吗？',
+  'faq.a2':
+    '是的，我们支持定制服务。如果您有特殊需求，如特定的接口类型、尺寸、颜色等，可以与我们的销售工程师联系，我们将根据您的需求为您提供定制化的解决方案。',
+  'faq.q3': '发货时间是多久？',
+  'faq.a3':
+    '对于现货产品，我们会在收到订单后的24小时内安排发货。对于非现货产品，我们会根据生产进度与您协商具体的发货时间，并及时通知您订单的进展情况。',
+  'faq.q4': '产品安装需要专业人员吗？',
+  'faq.a4':
+    '大部分产品安装较为简单，普通用户按照说明书即可自行完成安装。对于一些复杂的安装需求，我们建议您联系专业的技术人员进行安装，以确保安装的正确性和安全性。如果您在安装过程中遇到任何问题，也可以随时联系我们的客服人员，我们将为您提供技术支持和指导。',
+  'faq.contactPrompt': '还有其他问题？请直接联系我们',
+
+  slogan: '富崎提供工业接口转接器、前置组合面板与连接线缆，并提供选型和产品资料支持。',
+  company: '公司',
+  about: '关于我们',
+  products: '产品',
+  features: '功能',
+  services: '服务',
+  faq: '常见问题',
+  more: '更多',
+  shops: '店铺',
+  taobao: '富崎淘宝店',
+  'shop.buy': '官方购买',
+  'shop.hint': '进入富崎淘宝店选购产品',
+  douyin: '抖音账号',
+  tianmao: '天猫店铺',
+  '1688': '1688店铺',
+  pdd: '拼多多店铺',
+  jd: '京东店铺',
+  showcase: '商品展示',
+  contact: '联系我们',
+  address: '江苏省常州市天宁区博爱路121号金桥大厦1202室',
+  phone: '+86 13961210199',
+  email: 'hongdian@126.com',
+  wechat: '企业微信',
+  copyright: '© 2026 Fuzuki. 保留所有权利',
+
+  'productsShow.title': '常用产品展示',
+  'productsShow.moreLink': '更多内容详见淘宝店铺',
+  'productsShow.item1.title': '工业级面板接口',
+  'productsShow.item1.desc':
+    '面板接口，作为电子设备连接的桥梁，其核心特征在于多功能性、标准化、耐用性与模块化。FUZUKI富崎中经典的A828面板接口集成了万用电源插座、RJ45网口、USB接口及SUB-D9串口，在工业应用中脱颖而出，特别适用于机床、自动化设备等场景。KJ118款全金属面板更具有抗碰撞、耐腐蚀、免干扰等特性。',
+  'productsShow.item2.title': 'USB转接器',
+  'productsShow.item2.desc':
+    'MSDD90341F是FUZUKI富崎推出的一款面板安装型USB转接器，支持USB 2.0和USB 3.0标准。该转接器采用氟橡胶防水密封圈，具有良好的耐油性和耐老化性能，同时配备黑色防尘盖，不仅美观大方，还能有效防止灰尘进入。此外，其内部采用STP带屏蔽设计，抗干扰性能优异。该产品广泛应用于机床设备、流水线等工业场景，方便用户通过U盘读取数据，实现高效的数据传输。',
+  'productsShow.item3.title': '网络转接头',
+  'productsShow.item3.desc':
+    'MSDD90401S是一款FUZUKI富崎出品的面板安装型网络转接器，专为工业环境设计，提供稳定可靠的高速网络连接。该转接器支持CAT5E和CAT6A标准，能够轻松满足千兆传输需求。此外，MSDD90401S还具备以下特点：\n1. 氟橡胶防水密封圈，耐油耐老化；\n2. 黑色防尘盖，美观大方；\n3. STP带屏蔽，抗干扰性能优异。适用于机床设备、流水线、电信移动局域网等多种工业场景。',
+  'productsShow.item4.title': '面板式全金属网口',
+  'productsShow.item4.desc':
+    'MSDD08系列和MSDD228M系列是FUZUKI富崎的工业级金属面板网口，具备即插即用、全金属屏蔽、千兆网速、CAT5E/CAT6A标准，适用于机床、流水线等场景。该系列采用高品质金属材料，有效隔离电磁干扰，确保数据传输的稳定性和可靠性。',
+  'productsShow.item5.title': 'CES电缆引入安全系统',
+  'productsShow.item5.desc':
+    'CES-BES系列线缆穿墙毛刷框架是FUZUKI富崎专为工业环境设计的线缆管理解决方案。该产品采用模块化设计，安装便捷高效，能有效减少电缆开孔数量，提高柜体密封等级。框架采用优质阻燃材料，安全可靠，并配置M5X20内六角304不锈钢螺丝，确保安装稳固。该系列产品使用无卤无硅优质毛刷，适用于各种线缆穿墙需求，广泛应用于包装机械、光纤电缆、机床、自动化流水线等多个领域。',
+  'productsShow.item6.title': '延长线',
+  'productsShow.item6.desc':
+    '这款FUZUKI富崎MSDD90341系列USB延长线，提供了丰富的规格选择，涵盖USB 2.0和USB 3.0两种标准，以及从0.3米到5米不等的多种长度，并有直头和带防尘盖两种款式，满足不同场景下的数据传输需求。',
+
+  'productsList.title': '产品中心',
+  'productsList.searchPlaceholder': '搜索产品...',
+  'productsList.type.all': '全部',
+  'productsList.type.adapter': '面板安装适配器',
+  'productsList.type.panel': '前置面板接口',
+  'productsList.type.wire': '面板安装线束',
+  'productsList.type.other': '其他',
+  'productsList.pagination.prev': '上一页',
+  'productsList.pagination.next': '下一页',
+
+  'productsItem.notFound': '商品未找到',
+  'productsItem.taobaoLink': '淘宝链接',
+  'productsItem.specsTitle': '详细参数：',
+  'productsItem.downloadTitle': '附件下载列表：',
+  'productsItem.attachment': '附件 {index}：{name}',
+};

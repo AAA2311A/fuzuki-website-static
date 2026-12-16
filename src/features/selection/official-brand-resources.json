@@ -1,0 +1,68 @@
+{
+  "reviewedAt": "2026-10-15",
+  "groups": [
+    {
+      "id": "murr",
+      "nameZh": "Murr 穆尔",
+      "nameEn": "Murrelektronik",
+      "descriptionZh": "前面板先区分套装、框架与插芯；电缆核对两端接口，I/O 模块核对协议和角色。",
+      "descriptionEn": "Separate panel sets, frames and inserts. Check both cable ends, and the protocol and role of I/O devices.",
+      "links": [
+        {
+          "titleZh": "前面板接口：套装 / 框架 / 插芯",
+          "titleEn": "Front-panel sets, frames & inserts",
+          "url": "https://shop.murrelektronik.com.cn/en/Interfaces/Front-Panel-Interfaces/"
+        },
+        {
+          "titleZh": "连接电缆：信号 / 电源 / 数据",
+          "titleEn": "Signal, power & data cables",
+          "url": "https://shop.murrelektronik.com.cn/en/Connection-Technology/Connection-cables/"
+        },
+        {
+          "titleZh": "I/O 系统与模块",
+          "titleEn": "I/O systems & modules",
+          "url": "https://shop.murrelektronik.com.cn/en/I-O-Systems/"
+        }
+      ]
+    },
+    {
+      "id": "patlite",
+      "nameZh": "PATLITE 派特莱",
+      "nameEn": "PATLITE",
+      "descriptionZh": "先分清普通接线、USB、IO-Link 与网络通知；灯体直径、安装孔与安装方式分别核对。",
+      "descriptionEn": "Distinguish conventional wiring, USB, IO-Link and network notification. Verify body diameter, mounting holes and mounting method separately.",
+      "links": [
+        {
+          "titleZh": "官方全部产品目录",
+          "titleEn": "All official product catalogues",
+          "url": "https://www.patlite.cn/support/download.html"
+        },
+        {
+          "titleZh": "2026 精选产品目录 · PDF",
+          "titleEn": "2026 selected products · PDF",
+          "url": "https://www.patlite.cn/_inc_data/webcatalog_file/DC2026_CN_20260216.pdf"
+        },
+        {
+          "titleZh": "LR 系列信号灯 · PDF",
+          "titleEn": "LR signal towers · PDF",
+          "url": "https://www.patlite.cn/_inc_data/webcatalog_file/obe10_cn.pdf"
+        },
+        {
+          "titleZh": "USB 产品目录 · PDF",
+          "titleEn": "USB products · PDF",
+          "url": "https://www.patlite.cn/_inc_data/webcatalog_file/O-BC05_CN.pdf"
+        },
+        {
+          "titleZh": "LB6-IL 一体式 IO-Link 警示灯 · PDF",
+          "titleEn": "LB6-IL IO-Link tower · PDF",
+          "url": "https://www.patlite.cn/_inc_data/webcatalog_file/obc04_cn.pdf"
+        },
+        {
+          "titleZh": "LR5-LAN 网络警示灯 · PDF",
+          "titleEn": "LR5-LAN network towers · PDF",
+          "url": "https://www.patlite.cn/_inc_data/webcatalog_file/EtherNet_IP_CN.pdf"
+        }
+      ]
+    }
+  ]
+}

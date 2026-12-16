@@ -1,0 +1,36 @@
+export const mobileExperienceZh = {
+  'mobile.navigation': '快捷操作',
+  'mobile.products': '产品',
+  'mobile.selection': '选型',
+  'mobile.downloads': '资料',
+  'mobile.contact': '联系',
+  'mobile.close': '关闭，返回原页面',
+  'mobile.selectionTitle': '产品选型助手',
+  'mobile.downloadsTitle': '产品资料',
+  'mobile.contactTitle': '联系富崎',
+  'mobile.contactHeading': '把型号或需求发给我们',
+  'mobile.contactDescription': '选型确认、产品资料与报价，可以直接联系企业微信或拨打电话。',
+  'mobile.wechat': '企业微信沟通',
+  'mobile.wechatHint': '产品资料 · 选型确认 · 报价',
+  'mobile.phone': '电话联系',
+  'mobile.keepPlace': '关闭后回到刚才浏览的位置',
+};
+
+export const mobileExperienceEn = {
+  'mobile.navigation': 'Quick actions',
+  'mobile.products': 'Products',
+  'mobile.selection': 'Assistant',
+  'mobile.downloads': 'Resources',
+  'mobile.contact': 'Contact',
+  'mobile.close': 'Close and return to the page',
+  'mobile.selectionTitle': 'Product selection assistant',
+  'mobile.downloadsTitle': 'Product resources',
+  'mobile.contactTitle': 'Contact FUZUKI',
+  'mobile.contactHeading': 'Send us your model or requirements',
+  'mobile.contactDescription':
+    'Contact us on WeCom or by phone for product selection, resources and a quote.',
+  'mobile.wechat': 'Chat on WeCom',
+  'mobile.wechatHint': 'Resources · Product selection · Quotes',
+  'mobile.phone': 'Call us',
+  'mobile.keepPlace': 'Close to return to your browsing position',
+};

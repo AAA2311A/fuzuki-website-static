@@ -33,7 +33,12 @@ case "$OPERATION" in
       "https://api.github.com/repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_REF_NAME" | jq -er .object.sha)"
     unset SOURCE_TOKEN
     if [[ "$head_sha" != "$GITHUB_SHA" ]]; then echo 'Stale deployment blocked' >&2; exit 1; fi
-    tar -czf "$work/site.tgz" -C dist index.html robots.txt
+    if [[ "$GITHUB_REF" == refs/heads/staging ]]; then
+      (cd dist && find . -type f ! -name .gitkeep -printf '%P\0' | LC_ALL=C sort -z |
+        tar --null --no-recursion -T - -cf - | gzip -2 > "$work/site.tgz")
+    else
+      tar -czf "$work/site.tgz" -C dist index.html robots.txt
+    fi
     digest="$(sha256sum "$work/site.tgz" | cut -d' ' -f1)"
     receipt="$(ssh "${ssh_args[@]}" "fuzuki-deploy@$SSH_HOST" \
       "$OPERATION $FUZUKI_RELEASE_ID $digest" < "$work/site.tgz")" || {

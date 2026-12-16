@@ -1,0 +1,111 @@
+---
+import type { components } from '@fuzuki/api-client/public';
+interface Props {
+  price?: components['schemas']['PublicPrice'];
+  locale: string;
+  pid: string;
+  compact?: boolean;
+}
+const { price, locale, pid, compact = false } = Astro.props;
+const english = locale === 'en';
+const dual = price?.ordinaryAmount && price.specialAmount;
+---
+
+<section
+  data-product-price={pid}
+  data-price-status={price ? 'quoted' : 'inquiry'}
+  class:list={[
+    compact
+      ? 'mt-3 border-t border-[var(--site-border)] pt-3'
+      : 'mt-5 rounded-xl border border-[var(--site-border)] bg-[var(--site-soft)] p-4 sm:p-5',
+  ]}
+  aria-label={english ? 'Product unit prices' : '产品单价'}
+>
+  {dual ? (
+    <>
+      {!compact && (
+        <p class="text-xs font-medium text-[var(--site-muted)]">{english ? 'CNY' : '人民币'}</p>
+      )}
+      <dl
+        class:list={[
+          compact
+            ? 'space-y-1.5 text-xs leading-5'
+            : 'mt-3 grid grid-cols-1 gap-4 min-[380px]:grid-cols-2',
+        ]}
+      >
+        {[
+          { label: english ? 'Ordinary invoice' : '普票单价', amount: price.ordinaryAmount },
+          { label: english ? 'Special VAT invoice' : '专票单价', amount: price.specialAmount },
+        ].map((row) => (
+          <div
+            class:list={[
+              compact ? 'flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1' : 'min-w-0',
+            ]}
+          >
+            <dt
+              class:list={[
+                compact
+                  ? 'min-w-0 flex-1 text-[var(--site-muted)]'
+                  : 'text-sm text-[var(--site-muted)]',
+              ]}
+            >
+              {row.label}
+            </dt>
+            <dd
+              class:list={[
+                compact
+                  ? 'shrink-0 whitespace-nowrap font-semibold tabular-nums text-[var(--site-accent)]'
+                  : 'mt-1 break-words text-2xl font-bold tabular-nums text-[var(--site-accent)]',
+              ]}
+            >
+              ¥{row.amount}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {compact ? (
+        <p class="mt-1 text-xs leading-5 text-[var(--site-muted)]">{english ? 'CNY' : '人民币'}</p>
+      ) : (
+        <>
+          <p class="mt-3 text-xs leading-6 text-[var(--site-muted)]">
+            {english ? 'Price reference checked: ' : '资料核对：'}
+            <time datetime={price.sourceDate}>{price.sourceDate}</time>
+          </p>
+          <p class="text-xs leading-6 text-[var(--site-muted)]">
+            {english
+              ? 'Confirm the full model, quantity and invoice type before ordering. Promotions and shipping charges are subject to the final order.'
+              : '下单前请确认完整型号、数量及发票类型；活动价及运费以实际订单为准。'}
+          </p>
+        </>
+      )}
+    </>
+  ) : price ? (
+    <>
+      <p class="text-base font-semibold text-[var(--site-ink)]">
+        {english ? 'Published reference price' : '公开参考价'}：{price.amount} {price.currency}
+      </p>
+      {!compact && (
+        <p class="mt-2 text-xs leading-6 text-[var(--site-muted)]">{price.sourceLabel}</p>
+      )}
+    </>
+  ) : (
+    <>
+      <p
+        class:list={[
+          compact
+            ? 'text-xs font-medium leading-5 text-[var(--site-muted)]'
+            : 'text-base font-semibold text-[var(--site-ink)]',
+        ]}
+      >
+        {english ? 'Contact us for pricing' : '价格请咨询'}
+      </p>
+      {!compact && (
+        <p class="mt-2 text-xs leading-6 text-[var(--site-muted)]">
+          {english
+            ? 'Provide the full model, quantity and invoice type to confirm your order price.'
+            : '请提供完整型号、数量及发票类型，确认本次订单价格。'}
+        </p>
+      )}
+    </>
+  )}
+</section>

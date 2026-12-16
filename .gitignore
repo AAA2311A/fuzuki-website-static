@@ -17,3 +17,10 @@ dist/
 __pycache__/
 cc_task/
 snapshots/
+
+public/indexes/
+*.pdf
+*.zip
+*.step
+*.stp
+*.dwg

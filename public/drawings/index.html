@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>富崎工程图纸库 · 开孔图、尺寸图与 STEP 三维模型</title>
+<meta name="description" content="按富崎 FUZUKI 产品完整型号查找安装开孔图、二维尺寸图与 STEP、STP 机械模型。在线旋转、放大预览，下载原始工程文件。">
+<link rel="icon" href="./logo.webp"><link rel="stylesheet" href="./library.css">
+<script defer src="./product-faq.js"></script><script defer src="./model-links.js"></script><script defer src="./catalog.js"></script><script defer src="./supplement.js"></script><script defer src="./assembly.js"></script><script defer src="./mesh.js"></script><script defer src="./dimensions.js"></script>
+<script defer src="./packs.js"></script><script defer src="./step-zips.js"></script>
+<script defer src="./drawing-review.js"></script>
+<script defer src="./drawing-search.js"></script>
+<script defer src="./part-numbers.js"></script>
+<script defer src="./part-browser.js"></script>
+<script defer src="./library.js"></script>
+<link rel="stylesheet" href="./workbench.css">
+<link rel="stylesheet" href="./network.css"><script defer src="./network.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7zM14 2v6h5M8 12h7m-7 4h5"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.3c-1.5 1-2 1.1-2 2.4M12 17h.01"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><path d="m9 15 6-6m-5-2 2-2a5 5 0 0 1 7 7l-2 2m-3 3-2 2a5 5 0 0 1-7-7l2-2"/></symbol>
+</defs></svg>
+<div id="fz-network" role="navigation" aria-label="富崎网站导航"><div class="fz-inner"><a class="fz-home" data-fz-home href="/"><img src="./logo.webp" alt="" width="30" height="30"><b>FUZUKI</b><span class="fz-zh">富崎官网</span><span class="fz-en" lang="en">Home</span></a><div class="fz-sites"><a href="/crossref/"><span class="fz-zh">替代选型</span><span class="fz-en" lang="en">Cross-reference</span></a><a href="/export/"><span class="fz-zh">海外询盘</span><span class="fz-en" lang="en">Export inquiries</span></a><a href="./" aria-current="location"><span class="fz-zh">工程图纸</span><span class="fz-en" lang="en">Engineering drawings</span></a></div><div class="nav"><button id="guide"><svg><use href="#help"/></svg>看图指南</button><a href="mailto:hongdian@126.com?subject=富崎工程图纸咨询">联系工程师</a></div><details class="fz-choose"><summary><span class="fz-zh">切换站点</span><span class="fz-en" lang="en">Switch site</span></summary><div class="fz-pop"><a href="/crossref/"><span class="fz-zh">替代选型</span><span class="fz-en" lang="en">Cross-reference</span></a><a href="/export/"><span class="fz-zh">海外询盘</span><span class="fz-en" lang="en">Export inquiries</span></a><a href="./" aria-current="location"><span class="fz-zh">工程图纸</span><span class="fz-en" lang="en">Engineering drawings</span></a></div></details></div></div>
+<main class="wrap">
+<section class="head">
+<div class="libraryTitle"><h1>工程图纸库</h1><a class="dimLink" href="#dimensions">开孔速查 ↓</a><p id="stats"></p></div>
+<form id="search" role="search">
+<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+<input id="q" maxlength="100" type="search" autocomplete="off" aria-label="按型号、文件名或开孔尺寸搜索" placeholder="型号、接口或开孔尺寸">
+<button class="primary" type="submit">搜索</button>
+</form>
+<button type="button" id="allModels" aria-haspopup="dialog"><svg><use href="#cube"/></svg>查全部规格 <b id="partCount"></b></button>
+</section>
+<div class="shortcuts"><nav id="quick" aria-label="常用系列"></nav><span id="searchTip">试搜　<button id="searchExample">MSDD90325 Ø24 PDF</button></span></div>
+<div class="layout">
+<section class="library" aria-label="文件目录">
+<nav id="filters" aria-label="筛选图纸格式">
+<button data-mode="all">全部</button><button data-mode="pdf">PDF</button><button data-mode="dwg">DWG</button><button data-mode="hole">开孔图</button><button data-mode="3d">三维</button>
+</nav>
+<div class="listHead"><span id="count" role="status"></span><button id="clear" hidden>清除筛选</button></div>
+<button type="button" id="matchedParts" hidden aria-haspopup="dialog"></button>
+<div id="list"></div>
+</section>
+<section id="detail" aria-label="图纸预览">
+<div class="detailTop">
+<div class="detailIdentity">
+<button id="productPhoto" type="button" aria-haspopup="dialog" hidden><img alt=""><svg aria-hidden="true"><use href="#expand"/></svg></button>
+<div><div id="category"></div><h2 id="model"></h2></div>
+</div>
+<div class="actions"><button id="copy" title="复制本文件链接" aria-label="复制本文件链接"><svg><use href="#share"/></svg></button><a class="primary" id="save" download><svg><use href="#download"/></svg>下载原件</a></div>
+</div>
+<nav id="variants" aria-label="同型号资料" hidden></nav>
+<div id="priorityNote" hidden></div>
+<div id="measures" hidden></div>
+<div id="viewport" tabindex="0" aria-label="图纸查看器">
+<img id="sheet" alt="" draggable="false" hidden><canvas id="surface" hidden></canvas>
+<div class="tools">
+<span id="fullName"></span>
+<button id="minus" aria-label="缩小">−</button><button id="reset" title="重置视图">100%</button><button id="plus" aria-label="放大">＋</button>
+<button id="wide" title="全屏查看" aria-label="全屏查看"><svg><use href="#expand"/></svg></button>
+</div>
+<div id="viewTools" hidden><button id="flip" type="button" title="绕竖轴旋转 180°，查看另一面">翻面 180°</button><button id="turnBack" type="button" title="恢复默认角度与缩放">复位</button></div>
+<span id="hint"></span>
+</div>
+<section id="drawingReview" aria-label="图纸版本核对">
+  <p id="revisionNote"></p>
+  <dl>
+    <div><dt>适用范围</dt><dd id="scope"></dd></div>
+    <div><dt>图号</dt><dd id="drawingNo"></dd></div>
+    <div><dt>版本</dt><dd id="revision"></dd></div>
+  </dl>
+  <div class="requestTools">
+    <input type="text" id="fullModel" aria-label="索图的完整型号" placeholder="填写完整型号及后缀" maxlength="100" hidden>
+    <button id="requestDrawing">复制加工图申请</button>
+    <a id="pack" download hidden></a>
+  </div>
+</section>
+<div id="note"></div><div id="related" hidden></div><div id="drawing-faq"></div>
+</section>
+<section id="empty" hidden>
+  <svg><use href="#file"/></svg>
+  <h2>暂未收录对应文件</h2>
+  <div id="missingPart" hidden></div>
+  <div id="emptyOpening" hidden></div>
+  <p id="missingNote"></p>
+  <div class="requestTools">
+    <button id="copyMissing">复制索图文字</button>
+    <a id="ask" class="primary">邮件索取图纸</a>
+  </div>
+</section>
+</div>
+<section id="dimensions" aria-labelledby="dimTitle">
+<div class="dimTop"><h2 id="dimTitle">开孔尺寸速查</h2><span>单位 mm</span></div>
+<p>按圆孔直径或矩形开孔筛选，点击「定位图面」查看原图标注。孔径相同的产品，止转面、螺纹和后缀仍需分别核对。</p>
+<nav id="sizeFilters" aria-label="按图纸开孔尺寸筛选"></nav>
+<div class="dimGrid dimTitles"><span>完整型号</span><span>开孔 / 公差</span><span>止转 / 安装</span><span>图面参数</span><span>PDF</span></div>
+<div id="sizeList" aria-live="polite"></div>
+<p>MSDD08 全系列采用通用开孔图，其他尺寸摘自对应型号的二维图纸。未单列公差的尺寸请查阅原图及技术要求，勿按预览图比例测量。</p>
+</section>
+<footer>富崎 FUZUKI · 工程资料 <a href="mailto:hongdian@126.com">hongdian@126.com</a> <a style="white-space:nowrap;color:inherit" href="tel:+8613961210199">+86 13961210199</a> </footer>
+<noscript>请启用 JavaScript 查看工程图纸，或发送型号至 hongdian@126.com 索取文件。</noscript>
+</main>
+<dialog id="partBrowser" aria-labelledby="browserTitle">
+  <div class="browserTop">
+    <div><h2 id="browserTitle">按产品规格找图纸</h2><p id="coverage"></p></div>
+    <button type="button" id="closeParts" aria-label="关闭规格目录">×</button>
+  </div>
+  <nav id="partGroups" aria-label="目录范围">
+    <button id="showProductParts" type="button">产品规格</button>
+    <button id="showDrawingParts" type="button">图纸型号</button>
+  </nav>
+  <div class="browserFilters">
+    <input type="search" aria-label="在全部产品规格中搜索" placeholder="搜完整型号或系列，如 HD0043" id="partQuery" maxlength="100">
+    <select id="partCategory" aria-label="产品类别"><option value="">全部类别</option></select>
+    <select id="partStatus" aria-label="图纸收录情况"><option value="">全部规格</option><option value="file">已有文件</option><option value="request">可索图</option></select>
+  </div>
+  <div id="partSummary"><span id="partResults" role="status"></span><button type="button" id="resetParts">查看全部</button></div>
+  <div id="partList"></div>
+  <p class="browserFoot">产品图片供选型参考。加工前请按完整型号、后缀和供货批次核对技术图纸。</p>
+</dialog>
+<dialog id="panel08" aria-labelledby="panelTitle">
+  <form method="dialog"><h2 id="panelTitle">MSDD08 全系列</h2><a class="primary" href="./cad/MSDD08-panel-cutout.pdf" download>下载 PDF</a><button autofocus aria-label="关闭开孔图">×</button></form>
+  <img loading="lazy" src="./previews/MSDD08-panel-cutout.png" alt="MSDD08 系列通用开孔图。矩形宽 18.3、高 22.9，上下各一个直径 4 的安装孔，孔中心距 29，单位毫米。">
+</dialog>
+<dialog id="photoViewer" aria-labelledby="photoTitle">
+  <form method="dialog"><h2 id="photoTitle"></h2><button aria-label="关闭产品图" autofocus>×</button></form>
+  <img id="photoLarge" alt="">
+  <p>官网产品图仅供外观核对，尺寸请以对应版次的工程图为准。</p>
+  <a id="photoSource" rel="noopener noreferrer" target="_blank">查看官网产品详情 ↗</a>
+</dialog>
+<dialog id="info"><h2>看图指南</h2><h3>先核对完整型号</h3><p>核对接口、后缀和供货版本。系列模型仅用于查看外形，请勿用相似型号的图纸代替实际安装尺寸。</p><h3>二维尺寸与开孔</h3><p>选择「开孔图」可筛出带安装孔位的资料。MSDD08 全系列请查看通用开孔图，各款外形和装配尺寸仍需分别核对。滚轮或加减按钮可缩放，拖动画布可平移。加工时请查看 PDF 原件中的尺寸及公差。</p><h3>DWG 图层</h3><p>DWG 显示内嵌缩略图，完整图层请在 CAD 中查看。</p><h3>三维机械参考</h3><p>拖动旋转，按住 Shift 拖动平移。双击放大，点击缩放百分比复位。网页预览经过轻量化处理，精确装配请下载 STEP 或 STP 原件，在 CAD 软件中核对。</p><form method="dialog"><button class="primary">知道了</button></form></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

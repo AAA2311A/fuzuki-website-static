@@ -1,0 +1,8 @@
+---
+import { loadPortal } from '../features/portals/load-portal';
+import Portal from '../features/portals/Portal.astro';
+const data = await loadPortal(Astro.locals.pageUrl);
+Astro.response.status = data.status;
+---
+
+<Portal {data} kind="buy" />

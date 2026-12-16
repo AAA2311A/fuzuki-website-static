@@ -1,0 +1,190 @@
+---
+import '../features/catalog/legacy-journey.css';
+import '../features/catalog/legacy-inquiry.css';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import InquirySubmit from '../features/catalog/InquirySubmit.astro';
+import { publicApi, apiMessage } from '../lib/api';
+import { localeOf, productLink } from '../features/catalog/product-navigation';
+import { cleanIds, validQuantity } from '../features/catalog/journey-state';
+// Public selections contain only URL-specified products; browser caching preserves quick return visits.
+Astro.response.headers.set('Cache-Control', 'private, max-age=30');
+const locale = localeOf(Astro.locals.pageUrl);
+const english = locale === 'en';
+const ids = cleanIds((Astro.locals.pageUrl.searchParams.get('ids') ?? '').split(','), 20);
+const quantities = (Astro.locals.pageUrl.searchParams.get('quantities') ?? '').split(',');
+const publication = await publicApi.GET('/public/publication');
+const releaseId = Astro.locals.pageUrl.searchParams.get('releaseId') ?? publication.data?.releaseId;
+const result =
+  ids.length && releaseId
+    ? await publicApi.GET('/public/products/by-ids', {
+        params: { query: { releaseId, locale, ids: ids.join(',') } },
+      })
+    : undefined;
+if (result && !result.data) Astro.response.status = result.response.status;
+const products = result?.data?.items ?? [];
+---
+
+<SiteLayout title={english ? 'Product enquiry' : '询价清单'} releaseId={releaseId}>
+  <div class="journey-page" data-journey-page="inquiry">
+    <div class="container">
+      <a
+        href={`/products-list?locale=${locale}`}
+        class="inline-flex min-h-[44px] items-center text-sm underline"
+      >
+        ← {english ? 'Continue browsing' : '继续选产品'}
+      </a>
+      <p class="journey-eyebrow mt-6">FUZUKI · ENQUIRY</p>
+      <h1>{english ? 'Enquire about multiple models' : '一次说明多个型号与数量'}</h1>
+      <p class="journey-lead">
+        {english
+          ? 'Check the models and quantities, then send your enquiry here or copy the list for WeCom. No sign-in required.'
+          : '核对型号和数量后，可直接提交询价，也可以复制清单发给企业微信。无需登录。'}
+      </p>
+      {result?.error && (
+        <p class="journey-error" role="alert">
+          {apiMessage(result.error)}
+        </p>
+      )}
+      {products.length < ids.length && (
+        <p class="journey-error">
+          {english
+            ? 'Some product IDs are unavailable in this release.'
+            : '链接中部分产品在本次发布中不可用，原链接身份保留待核对。'}
+        </p>
+      )}
+      {products.length ? (
+        <>
+          <p class="text-sm journey-muted">
+            {english
+              ? `${products.length} / 20 models; confirm quantity units with our team.`
+              : `已选 ${products.length} / 20 款；数量单位请与技术人员确认。`}
+          </p>
+          <div class="product-inquiry-list">
+            {products.map((product) => {
+              const id =
+                product.legacyPid && ids.includes(product.legacyPid)
+                  ? product.legacyPid
+                  : product.productId;
+              const index = ids.indexOf(id);
+              const label = product.displayName.toUpperCase().includes(product.model.toUpperCase())
+                ? product.displayName
+                : [product.model, product.displayName].filter(Boolean).join(' · ');
+              return (
+                <article class="product-inquiry-row">
+                  <div class="product-inquiry-image">
+                    {product.thumbnail && (
+                      <img
+                        src={product.thumbnail.variants[0]?.url ?? product.thumbnail.url}
+                        alt={product.displayName}
+                        style="width:100%;height:100%;object-fit:contain"
+                      />
+                    )}
+                  </div>
+                  <a href={productLink(id, locale, releaseId ?? '')}>{label}</a>
+                  <label for={`inquiry-${id}`}>
+                    {english ? 'Quantity' : '数量'}
+                    <input
+                      id={`inquiry-${id}`}
+                      type="text"
+                      inputmode="numeric"
+                      maxlength="6"
+                      value={validQuantity(quantities[index] ?? '') ?? 1}
+                      data-inquiry-quantity={id}
+                      data-inquiry-model={product.model}
+                      data-product-name={label}
+                      data-product-url={productLink(id, locale, releaseId ?? '')}
+                    />
+                    <p class="product-inquiry-error" data-quantity-error hidden>
+                      {english ? 'Enter a whole number from 1 to 100000' : '请输入1–100000的整数'}
+                    </p>
+                  </label>
+                  <a
+                    aria-label={`${english ? 'Remove' : '移除'} ${product.displayName}`}
+                    href={`/inquiry?${new URLSearchParams({ locale, releaseId: releaseId ?? '', ids: ids.filter((value) => value !== id).join(',') })}`}
+                    data-remove-product={id}
+                  >
+                    {english ? 'Remove' : '移除'}
+                  </a>
+                </article>
+              );
+            })}
+          </div>
+          <div class="journey-actions">
+            <a href={`/products-list?locale=${locale}`} class="btn btn-outline">
+              {english ? 'Add more models' : '继续添加型号'}
+            </a>
+            <button type="button" class="min-h-[44px] underline" data-clear-journey>
+              {english ? 'Clear list' : '清空清单'}
+            </button>
+            <button type="button" class="min-h-[44px] underline" data-confirm-clear-journey hidden>
+              {english ? 'Confirm clearing all' : '确认清空全部'}
+            </button>
+            <button type="button" class="min-h-[44px] underline" data-cancel-clear-journey hidden>
+              {english ? 'Cancel' : '取消'}
+            </button>
+          </div>
+          {products.length === ids.length && <InquirySubmit english={english} />}
+          <section class="journey-summary">
+            <h2>{english ? 'Copy the list and contact us' : '复制清单后联系企业微信'}</h2>
+            <p>
+              {english
+                ? 'If you already have a receipt, quote its reference when contacting us. Copying the list does not send it.'
+                : '已收到询价编号可凭编号跟进，无需重复发送。复制清单不会自动提交询价。'}
+            </p>
+            <p role="alert" class="journey-error" data-invalid-inquiry hidden>
+              {english
+                ? 'Correct the quantities above before generating the list.'
+                : '请先修正上方数量，再生成清单。'}
+            </p>
+            <textarea
+              readonly
+              rows="10"
+              data-summary
+              aria-label={english ? 'Enquiry list for copying' : '可复制的多型号询价清单'}
+            ></textarea>
+            <div class="journey-actions">
+              <button type="button" class="btn disabled:opacity-40" data-copy-summary>
+                {english ? 'Copy enquiry list' : '复制询价清单'}
+              </button>
+              {products.length === ids.length && (
+                <button
+                  type="button"
+                  class="btn btn-outline disabled:opacity-40"
+                  data-export-summary
+                  disabled
+                >
+                  {english ? 'Download list (.txt)' : '下载清单（TXT）'}
+                </button>
+              )}
+              <a
+                class="btn btn-outline"
+                href="https://work.weixin.qq.com/ca/cawcde4d18610434ac"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {english ? 'Open WeCom' : '打开企业微信'} ↗
+              </a>
+            </div>
+            <p role="status" data-journey-status>
+              {english
+                ? 'Copy first, then paste and send it in WeCom.'
+                : '先复制，再在企业微信粘贴发送。'}
+            </p>
+          </section>
+        </>
+      ) : (
+        <section class="journey-summary">
+          <h2>{english ? 'Your list is empty' : '清单还是空的'}</h2>
+          <p>
+            {english
+              ? 'Choose Add to enquiry on product cards or details. A list can contain up to 20 models.'
+              : '在产品卡片或详情中点击“加入询价清单”，可整理最多20个型号。'}
+          </p>
+          <a href={`/products-list?locale=${locale}`} class="btn mt-4">
+            {english ? 'Browse products' : '去选产品'}
+          </a>
+        </section>
+      )}
+    </div>
+  </div>
+</SiteLayout>

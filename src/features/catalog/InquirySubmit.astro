@@ -1,0 +1,116 @@
+---
+interface Props {
+  english: boolean;
+}
+const { english } = Astro.props;
+const t = (zh: string, en: string) => (english ? en : zh);
+---
+
+<section
+  class="journey-summary intake"
+  data-catalog-intake
+  data-preview={import.meta.env.PUBLIC_PREVIEW === '1' ? 'true' : undefined}
+  data-locale={english ? 'en' : 'zh-CN'}
+>
+  <h2>{t('在线询价', 'Request a quote')}</h2>
+  <p>
+    {import.meta.env.PUBLIC_PREVIEW === '1'
+      ? t(
+          '测试站仅供核对，无法向销售提交询价。',
+          'Staging preview only. No enquiry will be sent to sales.',
+        )
+      : t(
+          '提交后会收到询价编号，销售人员将确认价格、交期和适配条件。询价不产生订单。',
+          'You’ll receive a reference for follow-up on price, delivery and compatibility. This does not place an order.',
+        )}
+  </p>
+  <form autocomplete="off">
+    <label>
+      {t('电话或邮箱', 'Phone or email')}
+      <input type="text" data-contact required maxlength="120" dir="auto" />
+    </label>
+    <label>
+      {t('补充需求（选填）', 'Additional requirements (optional)')}
+      <textarea
+        data-note
+        rows="3"
+        maxlength="500"
+        placeholder={t(
+          '例如交期、收货城市或安装要求',
+          'For example, delivery date, destination or installation requirements',
+        )}
+      ></textarea>
+    </label>
+    <label class="consent">
+      <input type="checkbox" required data-consent />
+      {t(
+        '同意将以上型号、数量、联系方式及补充需求交给弘电销售团队，仅用于本次询价。',
+        'Share the models, quantities, contact details and notes with Hongdian sales for this enquiry only.',
+      )}
+    </label>
+    <div class="journey-error" role="alert" hidden></div>
+    <button type="submit" class="btn disabled:opacity-40" disabled>
+      {t('确认提交询价', 'Send enquiry')}
+    </button>
+  </form>
+  <strong role="status" hidden></strong>
+  <button type="button" data-restart class="min-h-[44px] underline" hidden>
+    {t('另发询价', 'New enquiry')}
+  </button>
+  <noscript>
+    {t('请启用 JavaScript 或通过下方企业微信联系销售。', 'Enable JavaScript or use WeCom below.')}
+  </noscript>
+</section>
+<script>
+  import { setupInquiry } from './inquiry-submit';
+  document.querySelectorAll<HTMLElement>('[data-catalog-intake]').forEach(setupInquiry);
+</script>
+<style>
+  .intake form:not([hidden]) {
+    display: grid;
+    gap: 14px;
+    margin-top: 18px;
+  }
+  .intake label {
+    display: grid;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .intake textarea,
+  .intake input[type='text'] {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px;
+    border: 1px solid var(--site-border, #dde1e5);
+    border-radius: 9px;
+    color: inherit;
+    background: var(--site-soft, #f5f6f7);
+    font-size: 16px;
+    font-weight: 400;
+  }
+  .intake textarea {
+    min-height: 92px;
+  }
+  .intake .consent {
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    gap: 10px;
+    line-height: 1.6;
+    font-weight: 400;
+  }
+  .intake input[type='checkbox'] {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    accent-color: var(--site-accent);
+  }
+  .intake button {
+    justify-self: start;
+  }
+  .intake [role='status']:not([hidden]) {
+    display: block;
+    overflow-wrap: anywhere;
+    margin-top: 16px;
+  }
+</style>

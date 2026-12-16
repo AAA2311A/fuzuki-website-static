@@ -1,0 +1,13 @@
+---
+import { loadPortal } from '../features/portals/load-portal';
+import Portal from '../features/portals/Portal.astro';
+if (!Astro.locals.pageUrl.searchParams.has('locale')) {
+  const target = new URL(Astro.locals.pageUrl);
+  target.searchParams.set('locale', 'en');
+  return Astro.redirect(target.pathname + target.search, 302);
+}
+const data = await loadPortal(Astro.locals.pageUrl);
+Astro.response.status = data.status;
+---
+
+<Portal {data} kind="global" />

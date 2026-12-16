@@ -1,0 +1,298 @@
+---
+import type { components } from '@fuzuki/api-client/public';
+import references from '../../data/site-references.json';
+import { storefronts } from '../catalog/contact-links';
+
+interface Props {
+  product?: components['schemas']['ProductDetail'];
+  locale: components['schemas']['Locale'];
+  releaseId?: string;
+}
+const { product, locale, releaseId } = Astro.props;
+const en = locale === 'en';
+const pid = product?.legacyPid ?? product?.productId;
+const model = product?.model.trim();
+const name = product?.displayName ?? '';
+const description =
+  model && name.toUpperCase().startsWith(model.toUpperCase())
+    ? name.slice(model.length).trim()
+    : name;
+const photo =
+  product?.resources.find(
+    (asset) => asset.relationKind === 'image' && asset.visibility === 'public',
+  ) ?? product?.thumbnail;
+const params = { locale, ...(releaseId ? { releaseId } : {}) };
+const detail = `/products-item?${new URLSearchParams({ ...params, pid: pid ?? '' })}`;
+
+// The release and the reviewed shop mapping must still point to the same listing and option.
+const targets: Record<
+  string,
+  (typeof references.purchaseTargets)[keyof typeof references.purchaseTargets]
+> = references.purchaseTargets;
+const reviewed = product?.legacyPid ? targets[product.legacyPid] : undefined;
+const purchase = reviewed && reviewed.url === product?.purchaseUrl ? reviewed : undefined;
+const option = purchase?.kind === 'option' ? purchase.optionLabel : null;
+---
+
+<div class="buy">
+  {product && pid && (
+    <section class:list={['match', { illustrated: photo }]} data-purchase-summary>
+      {photo && (
+        <a class="photo" href={detail}>
+          <img src={photo.url} alt={name} width="320" height="320" decoding="async" />
+        </a>
+      )}
+      <div class="summary">
+        <p class="kind">{en ? 'Selected model' : '当前型号'}</p>
+        <h2>{model || name}</h2>
+        {model && description && <p>{description}</p>}
+        <a class="specs" href={detail + '#product-specifications'}>
+          {en ? 'Check specifications and drawings' : '查看参数与图纸'} →
+        </a>
+        {option && (
+          <p class="option">
+            <span>{en ? 'Taobao option' : '淘宝对应规格'}</span>
+            <strong>{en ? option.en : option.zh}</strong>
+          </p>
+        )}
+        <p class="hint">
+          {option
+            ? en
+              ? 'Check the selected option, accessories and quantity on Taobao before ordering.'
+              : '打开淘宝后，请核对选中的规格、配件和数量再下单。'
+            : purchase
+              ? en
+                ? 'This listing has no verified option for this model. Select the full model, including its suffix, or ask us to confirm.'
+                : '此链接只对应商品页。请按完整型号和后缀选规格，找不到时可先询价确认。'
+              : en
+                ? 'No verified purchase link for this model yet. Add it to your enquiry to confirm the exact option and lead time.'
+                : '此型号暂未核实购买链接。可加入询价清单，向销售确认规格和交期。'}
+        </p>
+        <div class="actions">
+          {purchase && (
+            <a class="primary" href={purchase.url} target="_blank" rel="noopener noreferrer">
+              {option
+                ? en
+                  ? 'Open Taobao option'
+                  : '查看淘宝对应规格'
+                : en
+                  ? 'Choose an option on Taobao'
+                  : '去淘宝商品页选规格'}{' '}
+              ↗
+            </a>
+          )}
+          <button
+            type="button"
+            class:list={[{ primary: !purchase }]}
+            disabled
+            data-add-inquiry={pid}
+          >
+            {en ? '+ Add to enquiry' : '+ 加入询价清单'}
+          </button>
+          <a
+            data-inquiry-link
+            data-inquiry-access-link
+            href={`/inquiry?${new URLSearchParams(params)}`}
+          >
+            {en ? 'Enquiry list' : '询价清单'} →
+          </a>
+        </div>
+        <p role="status" data-journey-status></p>
+      </div>
+    </section>
+  )}
+  <section aria-labelledby="stores-title">
+    <h2 id="stores-title">{en ? 'Official channels' : '官方渠道'}</h2>
+    <p class="hint">
+      {en
+        ? 'These links open storefronts or a social profile. Search the store for the full model, including the suffix.'
+        : '以下链接打开店铺或官方账号。请在店内搜索完整型号，保留后缀。'}
+    </p>
+    <ul class="stores">
+      {storefronts.map((store) => (
+        <li>
+          <a href={store.url} target="_blank" rel="noopener noreferrer">
+            <strong>{en ? store.en : store.en === 'Taobao' ? '淘宝' : store.zh}</strong>
+            <span>
+              {store.en === 'Douyin'
+                ? en
+                  ? 'View profile'
+                  : '查看账号'
+                : en
+                  ? 'Visit store'
+                  : '进入店铺'}
+              <span aria-hidden="true"> ↗</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</div>
+
+<style>
+  .buy {
+    --ink: var(--portal-ink);
+    --link: var(--portal-accent);
+    --tint: #edf8fa;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .buy p,
+  .buy h2,
+  .buy ul {
+    margin: 0;
+  }
+  .buy h2 {
+    color: var(--ink);
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .buy a {
+    text-decoration: none;
+    color: var(--link);
+  }
+  .buy a:hover {
+    text-decoration: underline;
+  }
+  .match {
+    display: grid;
+    align-items: center;
+    gap: clamp(16px, 3vw, 40px);
+    margin-bottom: 32px;
+    padding: clamp(16px, 2.5vw, 32px);
+    border: 1px solid var(--portal-rule);
+    background: white;
+    border-radius: 12px;
+  }
+  .illustrated {
+    grid-template-columns: minmax(170px, 30%) minmax(0, 1fr);
+  }
+  .photo {
+    display: block;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .photo img {
+    display: block;
+    width: 100%;
+    height: clamp(180px, 26vw, 310px);
+    object-fit: contain;
+  }
+  .summary .kind {
+    color: var(--link);
+    font-size: 0.825rem;
+    font-weight: 600;
+  }
+  .summary h2 {
+    font-size: clamp(1.3rem, 2.5vw, 1.9rem);
+    margin: 4px 0;
+  }
+  .specs,
+  .actions > * {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .buy .option {
+    background: var(--tint);
+    border-left: 3px solid var(--link);
+    padding: 10px 14px;
+    margin: 6px 0 12px;
+  }
+  .option span {
+    display: block;
+    color: var(--link);
+    font-size: 0.8rem;
+  }
+  .buy .hint,
+  .summary [role='status'] {
+    margin-top: 6px;
+    color: #4e6479;
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+  .summary [role='status']:empty {
+    margin: 0;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin-top: 18px;
+  }
+  .actions button,
+  .actions .primary {
+    border: 1px solid var(--portal-rule);
+    border-radius: 6px;
+    color: var(--ink);
+    background: transparent;
+    padding: 9px 16px;
+    justify-content: center;
+  }
+  .actions .primary {
+    background: #066c85;
+    border-color: #066c85;
+    color: white;
+  }
+  .actions .primary:hover {
+    background: #095368;
+    text-decoration: none;
+  }
+  .actions button:hover {
+    border-color: var(--link);
+  }
+  .actions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .buy .stores {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 28px;
+    margin-top: 16px;
+    padding: 0;
+    list-style: none;
+  }
+  .stores a {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid var(--portal-rule);
+    padding: 16px 4px;
+  }
+  .stores strong {
+    color: var(--ink);
+  }
+  .stores a > span {
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+  .stores a:hover {
+    background: var(--tint);
+    text-decoration: none;
+  }
+  @media (max-width: 850px) {
+    .buy .stores {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 620px) {
+    .illustrated,
+    .buy .stores {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .actions > * {
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+    .actions .primary {
+      flex-basis: 100%;
+    }
+  }
+</style>

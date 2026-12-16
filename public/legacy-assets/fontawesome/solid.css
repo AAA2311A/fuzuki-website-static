@@ -1,0 +1,71 @@
+/*! Font Awesome Free 5.15.4 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Fonts: SIL OFL 1.1, CSS: MIT) Copyright 2021 Fonticons, Inc. Subset of original public glyphs; outlines and metrics unchanged. */
+@font-face {
+  font-family: 'Font Awesome 5 Free';
+  font-style: normal;
+  font-weight: 900;
+  font-display: block;
+  src: url('./solid.woff2') format('woff2');
+}
+.fas {
+  font-family: 'Font Awesome 5 Free';
+  font-weight: 900;
+  display: inline-block;
+  font-style: normal;
+  font-variant: normal;
+  text-rendering: auto;
+  line-height: 1;
+}
+.fa-award:before {
+  content: '\f559';
+}
+.fa-bolt:before {
+  content: '\f0e7';
+}
+.fa-building:before {
+  content: '\f1ad';
+}
+.fa-check:before {
+  content: '\f00c';
+}
+.fa-comments:before {
+  content: '\f086';
+}
+.fa-envelope:before {
+  content: '\f0e0';
+}
+.fa-headset:before {
+  content: '\f590';
+}
+.fa-industry:before {
+  content: '\f275';
+}
+.fa-lightbulb:before {
+  content: '\f0eb';
+}
+.fa-map-marker-alt:before {
+  content: '\f3c5';
+}
+.fa-minus:before {
+  content: '\f068';
+}
+.fa-money-check-alt:before {
+  content: '\f53d';
+}
+.fa-plug:before {
+  content: '\f1e6';
+}
+.fa-plus:before {
+  content: '\f067';
+}
+.fa-rocket:before {
+  content: '\f135';
+}
+.fa-shield-alt:before {
+  content: '\f3ed';
+}
+.fa-tint:before {
+  content: '\f043';
+}
+.fa-users:before {
+  content: '\f0c0';
+}

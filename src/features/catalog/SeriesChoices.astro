@@ -1,0 +1,77 @@
+---
+import type { components } from '@fuzuki/api-client/public';
+import { seriesChoices } from './SeriesChoices';
+import './SeriesChoices.css';
+interface Props {
+  product: components['schemas']['ProductDetail'];
+  locale: string;
+  releaseId?: string;
+}
+const { product, locale, releaseId } = Astro.props;
+const english = locale === 'en';
+const items = releaseId
+  ? await seriesChoices(product, english ? 'en' : 'zh-CN', releaseId).catch(() => [])
+  : [];
+const source = Astro.locals.pageUrl.searchParams.get('from');
+const href = (link: string) => {
+  if (!source || !source.startsWith('/products-list?')) return link;
+  return link + '&' + new URLSearchParams({ from: source });
+};
+---
+
+{items.length > 1 && (
+  <section
+    class="series-choices"
+    aria-label={english ? 'Series options' : '同系列规格'}
+    data-series-choices
+  >
+    <div class="series-heading">
+      <strong>{english ? 'Series options' : '同系列规格'}</strong>
+      <span>
+        {english
+          ? `${items.length} options · Check each model’s specifications`
+          : `共 ${items.length} 款 · 请按所选型号核对参数`}
+      </span>
+    </div>
+    <div class="series-options">
+      {items.slice(0, 5).map((item) =>
+        item.current ? (
+          <span class="series-option" aria-current="page" title={item.title}>
+            <span aria-hidden="true">✓</span>
+            {item.label}
+          </span>
+        ) : (
+          <a class="series-option" href={href(item.href)} title={item.title}>
+            {item.label}
+          </a>
+        ),
+      )}
+    </div>
+    {items.length > 5 && (
+      <details>
+        <summary>
+          {english ? `${items.length - 5} more options` : `其他 ${items.length - 5} 款规格`}
+        </summary>
+        <div class="series-options">
+          {items.slice(5).map((item) => (
+            <a class="series-option" href={href(item.href)} title={item.title}>
+              {item.label}
+            </a>
+          ))}
+        </div>
+      </details>
+    )}
+  </section>
+)}
+
+<script>
+  // A prerendered detail page cannot know which search brought the visitor here.
+  const from = new URLSearchParams(location.search).get('from');
+  if (from?.startsWith('/products-list?')) {
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-series-choices] a')) {
+      const url = new URL(link.href);
+      url.searchParams.set('from', from);
+      link.href = url.pathname + url.search;
+    }
+  }
+</script>

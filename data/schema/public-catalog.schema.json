@@ -2,23 +2,53 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "FuzukiPublicCatalog",
   "type": "object",
-  "required": ["schemaVersion", "publishedAt", "publishedBy", "categories", "products", "catalogs"],
+  "required": [
+    "schemaVersion",
+    "publishedAt",
+    "publishedBy",
+    "categories",
+    "products",
+    "catalogs",
+    "releaseId",
+    "filters"
+  ],
   "additionalProperties": false,
   "properties": {
-    "schemaVersion": { "const": "1.0" },
-    "publishedAt": { "type": "string", "format": "date-time" },
-    "publishedBy": { "type": "string", "minLength": 1 },
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "publishedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "publishedBy": {
+      "type": "string",
+      "minLength": 1
+    },
     "categories": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "slug", "name", "sortOrder"],
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "sortOrder"
+        ],
         "additionalProperties": false,
         "properties": {
-          "id": { "type": "string" },
-          "slug": { "type": "string" },
-          "name": { "type": "string" },
-          "sortOrder": { "type": "integer" }
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "integer"
+          }
         }
       }
     },
@@ -26,20 +56,74 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "sku", "name", "categoryId", "isPublic"],
+        "required": [
+          "id",
+          "sku",
+          "name",
+          "categoryId",
+          "isPublic",
+          "locales"
+        ],
         "additionalProperties": false,
         "properties": {
-          "id": { "type": "string" },
-          "sku": { "type": "string" },
-          "name": { "type": "string" },
-          "categoryId": { "type": "string" },
-          "summary": { "type": "string" },
-          "specs": { "type": "object" },
-          "publicPrice": { "type": ["number", "null"] },
-          "priceUnit": { "type": "string" },
-          "images": { "type": "array", "items": { "type": "string" } },
-          "catalogIds": { "type": "array", "items": { "type": "string" } },
-          "isPublic": { "const": true }
+          "id": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "categoryId": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "specs": {
+            "type": "object"
+          },
+          "publicPrice": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "priceUnit": {
+            "type": "string"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "catalogIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isPublic": {
+            "const": true
+          },
+          "locales": {
+            "type": "object",
+            "required": [
+              "zh-CN",
+              "en"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "zh-CN": {
+                "type": "object"
+              },
+              "en": {
+                "type": "object"
+              }
+            }
+          }
         }
       }
     },
@@ -47,17 +131,47 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "title", "filename", "sha256", "sizeBytes", "updatedAt"],
+        "required": [
+          "id",
+          "title",
+          "filename",
+          "sha256",
+          "sizeBytes",
+          "updatedAt"
+        ],
         "additionalProperties": false,
         "properties": {
-          "id": { "type": "string" },
-          "title": { "type": "string" },
-          "filename": { "type": "string", "pattern": "^[a-zA-Z0-9._-]+\\.pdf$" },
-          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
-          "sizeBytes": { "type": "integer", "minimum": 1 },
-          "updatedAt": { "type": "string", "format": "date-time" }
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9._-]+\\.pdf$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
         }
       }
+    },
+    "releaseId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "filters": {
+      "type": "object"
     }
   }
 }

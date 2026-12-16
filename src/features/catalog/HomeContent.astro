@@ -1,0 +1,42 @@
+---
+import Home from './legacy-home/Home';
+import { customerSelectionZh, customerSelectionEn } from './legacy-home/locales/customerSelection';
+interface Props {
+  locale: string;
+  releaseId: string;
+  listing?: unknown;
+  error?: unknown;
+}
+const { locale } = Astro.props;
+---
+
+<Home locale={locale} />
+<script
+  type="application/json"
+  id="home-search-copy"
+  set:html={JSON.stringify(
+    Object.fromEntries(
+      Object.entries(locale === 'en' ? customerSelectionEn : customerSelectionZh).filter(([key]) =>
+        key.startsWith('homeSearch.'),
+      ),
+    ),
+  ).replace(/</g, '\\u003c')}
+/>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-faq-toggle]').forEach((button) =>
+    button.addEventListener('click', () => {
+      const open = button.getAttribute('aria-expanded') === 'true';
+      document.querySelectorAll<HTMLButtonElement>('[data-faq-toggle]').forEach((item) => {
+        const active = item === button && !open;
+        item.setAttribute('aria-expanded', String(active));
+        document
+          .getElementById(item.getAttribute('aria-controls')!)
+          ?.setAttribute('aria-hidden', String(!active));
+        item.querySelector('i')!.className = active
+          ? 'fas fa-minus text-secondary dark:text-gray-300'
+          : 'fas fa-plus text-primary dark:text-gray-400';
+      });
+    }),
+  );
+  import './home-search';
+</script>

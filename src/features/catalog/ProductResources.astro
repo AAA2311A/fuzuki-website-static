@@ -1,0 +1,214 @@
+---
+import type { components } from '@fuzuki/api-client/public';
+import { fileDescription } from './presentation';
+interface Props {
+  product: components['schemas']['ProductDetail'];
+  locale: string;
+}
+const { product, locale } = Astro.props;
+const en = locale === 'en';
+const docs = product.resources.filter((r) => !['image', 'image-variant'].includes(r.relationKind));
+const format = (r: (typeof docs)[number]) =>
+  r.mimeType.includes('pdf')
+    ? 'PDF'
+    : /\.(stp|step)/i.test(r.displayName)
+      ? 'STEP'
+      : /\.(dwg|dxf)/i.test(r.displayName)
+        ? r.displayName.split('.').pop()!.toUpperCase()
+        : r.mimeType.startsWith('image/')
+          ? 'IMAGE'
+          : 'LINK';
+const purpose = (r: (typeof docs)[number]) =>
+  format(r) === 'STEP'
+    ? en
+      ? '3D model · assembly reference'
+      : '三维模型 · 装配参考'
+    : format(r) === 'PDF'
+      ? en
+        ? '2D drawing · dimension review'
+        : '二维图纸 · 尺寸核对'
+      : ['DWG', 'DXF'].includes(format(r))
+        ? en
+          ? 'CAD drawing · engineering reference'
+          : 'CAD 图纸 · 工程参考'
+        : en
+          ? 'Product document · specification reference'
+          : '产品资料 · 参数参考';
+const scope = (r: (typeof docs)[number]) =>
+  r.associationState === 'confirmed'
+    ? en
+      ? 'Full-model document · check stated applicability'
+      : '完整型号资料 · 按文件说明核对适用性'
+    : r.relationKind === 'series-cad'
+      ? en
+        ? 'Series reference · confirm the complete model and suffix'
+        : '系列资料 · 需核对完整型号与后缀'
+      : en
+        ? 'Reference document · complete ordering suffix and configuration unconfirmed'
+        : '参考资料 · 完整订货后缀与配置适用性待核对';
+---
+
+<section
+  class="mt-10 rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-900 md:p-7"
+  aria-labelledby="product-attachments"
+  data-product-documents
+>
+  <h2
+    id="product-attachments"
+    class="scroll-mt-24 text-2xl font-bold text-gray-900 dark:text-white"
+  >
+    {en ? 'Drawings and product documents' : '图纸与产品资料'}
+  </h2>
+  <p class="mt-2 break-words text-sm font-semibold text-gray-900 dark:text-white">
+    {en ? 'Current product: ' : '当前产品：'}
+    {product.displayName}
+  </p>
+  <p class="mb-5 mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">
+    {en
+      ? 'For assembly design, download a STEP / STP model. For dimensions, check the corresponding 2D drawing. Choose by the applicability shown below; series references require suffix, dimension and interface checks. Copy document links to share with your engineering colleague.'
+      : '做装配设计，可下载 STEP / STP 三维模型；核对尺寸，可查看对应二维图纸。请按下方适用范围选择，系列资料需核对后缀、尺寸和接口。资料链接可直接复制给技术同事。'}
+  </p>
+  <div
+    class="product-document-coverage"
+    aria-label={en ? 'Public document availability for this model' : '本型号公开资料可用情况'}
+  >
+    <h3 class="font-bold text-sm">{en ? 'Public documents at a glance' : '本型号公开资料一览'}</h3>
+    <ul>
+      {[
+        ['PDF', en ? '2D dimension drawing' : '二维尺寸图'],
+        ['STEP', en ? 'STEP / STP model' : 'STEP / STP 三维图'],
+        ['CAD', en ? 'DWG / DXF drawing' : 'DWG / DXF 图纸'],
+        ['LINK', en ? 'Catalogue and other references' : '目录与其他参考'],
+      ].map(([key, label]) => {
+        const files = docs.filter((r) =>
+          key === 'CAD' ? ['DWG', 'DXF'].includes(format(r)) : format(r) === key,
+        );
+        const exact = files.filter((r) => r.associationState === 'confirmed').length;
+        return (
+          <li>
+            <strong>{label}</strong>
+            {exact
+              ? en
+                ? `${exact} full-model file(s) · check the stated applicability`
+                : `完整型号文件 ${exact} 份 · 适用性仍按文件说明核对`
+              : files.length
+                ? en
+                  ? `${files.length} reference(s) only · exact-model applicability unconfirmed`
+                  : `仅有参考 ${files.length} 份 · 本型号适用性待核对`
+                : en
+                  ? 'No public file linked yet'
+                  : '暂未关联公开文件'}
+          </li>
+        );
+      })}
+    </ul>
+    <p>
+      {en
+        ? 'Series files and catalogue pages remain references; check the exact model and revision.'
+        : '系列资料及目录页另作参考，请核对本型号图纸与适用版本。'}
+    </p>
+  </div>
+  {product.documentBundle ? (
+    <div class="mb-5 rounded-xl border border-[var(--site-border)] bg-[var(--site-soft)] p-4">
+      <h3 class="text-base font-bold text-gray-900 dark:text-white">
+        {en ? 'Documents for this model' : '本型号资料包'}
+      </h3>
+      <p class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-200">
+        {product.documentBundle.fileCount} {en ? 'source files' : '份原文件'} ·{' '}
+        {fileDescription('application/zip', product.documentBundle.byteSize, locale)}，
+        {en
+          ? 'with model, specification summary, sources and applicability.'
+          : '附型号、参数摘要、来源和适用范围。'}
+      </p>
+      <p class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-200">
+        {en
+          ? 'Series, catalogue and mechanical references retain their stated scope; full-suffix configuration applicability is not established.'
+          : '系列参考和目录页按适用范围分别标明；机械参考的完整订货后缀与配置尚未独立核对。'}
+      </p>
+      <div class="mt-3 flex flex-wrap items-center gap-3">
+        <a
+          class="inline-flex min-h-[44px] items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white"
+          href={product.documentBundle.url}
+          download
+        >
+          {en ? 'Download ZIP bundle' : '一键下载资料包 ZIP'}
+        </a>
+        <button
+          type="button"
+          data-copy-public-link={product.documentBundle.url}
+          data-copy-public-name={product.displayName}
+          class="min-h-[44px] rounded-lg border border-[var(--site-border)] px-4 py-2 text-sm font-semibold"
+        >
+          {en ? 'Copy bundle link' : '复制资料包链接'}
+        </button>
+      </div>
+      <p class="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">
+        {en
+          ? 'Download on mobile or desktop, then extract the original files.'
+          : '手机或电脑均可下载；下载后解压查看原文件。'}
+      </p>
+    </div>
+  ) : (
+    <p class="mb-5 rounded-xl bg-gray-50 px-4 py-3 text-sm leading-6 text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+      {en
+        ? 'A drawing or catalogue bundle is not available for this model yet.'
+        : '该型号暂未整理可打包的图纸或目录页。已有单份资料仍可在下方查看，缺少的文件可带完整型号联系技术人员获取。'}
+    </p>
+  )}
+  <div data-document-preview-panel hidden></div>
+  <ul class="grid gap-3 md:grid-cols-2" data-document-list>
+    {docs.map((doc) => (
+      <li
+        class="rounded-xl border border-gray-200 p-4 dark:border-gray-700"
+        data-document-title={doc.displayName}
+        data-document-format={format(doc)}
+        data-document-url={doc.url}
+        data-document-scope={scope(doc)}
+        data-source-verification-scope={doc.associationState}
+      >
+        <p class="text-sm font-semibold text-gray-900 dark:text-white">{purpose(doc)}</p>
+        <span class="text-xs text-gray-500 dark:text-gray-400">
+          {format(doc)} · {fileDescription(doc.mimeType, doc.byteSize, locale)}
+        </span>
+        <p class="text-sm font-semibold break-words mt-1">{doc.displayName}</p>
+        <div
+          class="mt-3 rounded-lg border border-[var(--site-border)] bg-[var(--site-soft)] px-3 py-2 text-sm leading-6 text-[var(--site-ink)] border-l-2"
+          data-document-scope-copy
+        >
+          <p class="font-semibold">{scope(doc)}</p>
+          {doc.associationEvidence && <p class="mt-1 break-words">{doc.associationEvidence}</p>}
+        </div>
+        {format(doc) === 'STEP' && (
+          <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">
+            {en ? 'Download and open in CAD software.' : '下载后用 CAD 软件打开。'}
+          </p>
+        )}
+        <div class="mt-3 flex flex-wrap gap-4 text-sm text-[var(--site-ink)] underline underline-offset-4">
+          {['PDF', 'IMAGE'].includes(format(doc)) && (
+            <button type="button" data-document-preview class="min-h-[44px] font-semibold">
+              {en ? 'Preview here' : '原地预览'}
+            </button>
+          )}
+          <a class="inline-flex min-h-[44px] items-center" href={doc.url} download>
+            {en ? 'Download' : '下载'} {format(doc)}
+          </a>
+        </div>
+        <div class="mt-2">
+          <button
+            type="button"
+            data-copy-public-link={doc.url}
+            data-copy-public-name={
+              doc.displayName +
+              '\n' +
+              scope(doc) +
+              (doc.associationEvidence ? '\n' + doc.associationEvidence : '')
+            }
+            class="min-h-[44px] text-sm font-semibold underline underline-offset-4"
+          >
+            {en ? 'Copy document link' : '复制资料链接'}
+          </button>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>

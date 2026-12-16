@@ -1,0 +1,28 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import HomeContent from '../features/catalog/HomeContent.astro';
+import { publicApi } from '../lib/api';
+import { localeOf } from '../features/catalog/product-navigation';
+const locale = localeOf(Astro.locals.pageUrl);
+const english = locale === 'en';
+const publication = await publicApi.GET('/public/publication');
+const releaseId = publication.data?.releaseId;
+const listing = releaseId
+  ? await publicApi.GET('/public/products', {
+      params: { query: { releaseId, locale, page: 1, pageSize: 6 } },
+    })
+  : undefined;
+if (!listing?.data) Astro.response.status = 503;
+---
+
+<SiteLayout
+  title={english ? 'Industrial connection solutions' : '工业连接解决方案'}
+  releaseId={releaseId}
+>
+  <HomeContent
+    locale={locale}
+    releaseId={releaseId ?? ''}
+    listing={listing}
+    error={listing?.error ?? publication.error}
+  />
+</SiteLayout>

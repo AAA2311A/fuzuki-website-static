@@ -1,0 +1,304 @@
+---
+import '../features/catalog/legacy-journey.css';
+import '../features/catalog/legacy-inquiry.css';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { publicApi, apiMessage } from '../lib/api';
+import { localeOf, productLink } from '../features/catalog/product-navigation';
+import { cleanIds } from '../features/catalog/journey-state';
+import {
+  comparisonFields,
+  comparisonState,
+  specificationLabel,
+  specificationValue,
+} from '../features/catalog/specification-view';
+// Public selections contain only URL-specified products; browser caching preserves quick return visits.
+Astro.response.headers.set('Cache-Control', 'private, max-age=30');
+const locale = localeOf(Astro.locals.pageUrl);
+const english = locale === 'en';
+const ids = cleanIds((Astro.locals.pageUrl.searchParams.get('ids') ?? '').split(','), 3);
+const requestedRelease = Astro.locals.pageUrl.searchParams.get('releaseId');
+const publication = requestedRelease ? undefined : await publicApi.GET('/public/publication');
+const releaseId = requestedRelease ?? publication?.data?.releaseId;
+const result =
+  releaseId && ids.length
+    ? await publicApi.GET('/public/products/by-ids', {
+        params: { query: { releaseId, locale, ids: ids.join(',') } },
+      })
+    : undefined;
+if (result && !result.data) Astro.response.status = result.response.status;
+const products = result?.data?.items ?? [];
+const rows = comparisonFields
+  .filter((field) => !['cutoutWidthMm', 'cutoutHeightMm', 'cutoutDiameterMm'].includes(field))
+  .map((field) => ({
+    field,
+    label:
+      field === 'cutout'
+        ? english
+          ? 'Cutout'
+          : '开孔尺寸'
+        : field === 'orientation'
+          ? english
+            ? 'Orientation'
+            : '接口方向'
+          : field === 'cable'
+            ? english
+              ? 'Cable length'
+              : '线长'
+            : specificationLabel(field, locale),
+    facts: products.map((product) => product.specifications[field]),
+    state: comparisonState(products.map((product) => product.specifications[field])),
+  }));
+const summary = [
+  english ? 'FUZUKI product comparison' : '富崎 FUZUKI · 产品对比',
+  ...products.map((product, index) =>
+    [
+      product.displayName,
+      ...rows.map((row) => `${row.label}: ${specificationValue(row.facts[index], locale)}`),
+      new URL(
+        productLink(product.legacyPid ?? product.productId, locale, releaseId ?? ''),
+        Astro.site ?? Astro.locals.pageUrl.origin,
+      ).href,
+    ].join('\n'),
+  ),
+  english
+    ? 'Confirm actual cutout, panel thickness, connector suffix, mounting space and protection conditions. Similar specifications do not establish interchangeability.'
+    : '待确认：实际开孔、板厚、接口后缀、安装空间与防护成立条件。参数接近不代表可互换。',
+].join('\n\n');
+const removeLink = (id: string) =>
+  `/compare?${new URLSearchParams({ locale, releaseId: releaseId ?? '', ids: ids.filter((value) => value !== id).join(',') })}`;
+---
+
+<SiteLayout title={english ? 'Compare products' : '产品对比'} releaseId={releaseId}>
+  <div class="journey-page" data-journey-page="compare">
+    <div class="container">
+      <a class="text-sm underline" href={`/products-list?locale=${locale}`}>
+        ← {english ? 'Continue browsing' : '继续选产品'}
+      </a>
+      <p class="journey-eyebrow mt-6">FUZUKI · COMPARE</p>
+      <h1>{english ? 'Compare the details that matter' : '把关键区别放在一起看'}</h1>
+      <p class="journey-lead">
+        {english
+          ? 'Compare up to three products using explicitly documented specifications. Missing fields remain unconfirmed; check IP ratings in the complete installed configuration.'
+          : '最多对比3款。这里展示资料中明确标注的参数，缺少的项目保留待确认；防护等级需结合完整安装状态核对。'}
+      </p>
+      <div class="product-inquiry-access">
+        <a href={`/inquiry?locale=${locale}`} data-inquiry-link data-inquiry-access-link>
+          {english ? 'Enquiry list' : '询价清单'} →
+        </a>
+        <span>
+          {english ? 'No sign-in · saved in this browser' : '无需登录 · 仅保存在本机浏览器'}
+        </span>
+      </div>
+      {result?.error && (
+        <p class="journey-error" role="alert">
+          {apiMessage(result.error)}
+        </p>
+      )}
+      {products.length < ids.length && (
+        <p class="journey-error">
+          {english
+            ? 'Some linked products are unavailable in this release.'
+            : '部分链接产品在本次发布中不可用，没有使用相邻型号替代。'}
+        </p>
+      )}
+      {products.length ? (
+        <>
+          <div class="journey-difference-controls">
+            <label>
+              <input type="checkbox" data-only-differences disabled={products.length < 2} />
+              {english ? 'Only differences and unconfirmed fields' : '只看不同与待确认项'}
+            </label>
+            <span class="journey-muted">
+              {english
+                ? 'Different stated values are highlighted. Missing fields remain visible and do not establish interchangeability.'
+                : '有差异的参数已标色；缺少参数始终保留，不能据此认定可互换。'}
+            </span>
+          </div>
+          <p role="status" class="journey-muted" data-difference-count hidden></p>
+          <div
+            class="journey-table-scroll"
+            tabindex="0"
+            role="region"
+            aria-label={
+              english
+                ? 'Product comparison table, horizontally scrollable'
+                : '产品参数对比表，可横向滚动'
+            }
+          >
+            <table class="journey-compare-table">
+              <caption class="sr-only">
+                {english ? 'Product specification comparison' : '产品参数对比'}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">{english ? 'Specification' : '对比项目'}</th>
+                  {products.map((product) => (
+                    <th scope="col">
+                      <div class="journey-compare-image">
+                        {product.thumbnail && (
+                          <img
+                            src={product.thumbnail.variants[0]?.url ?? product.thumbnail.url}
+                            alt={product.displayName}
+                            loading="lazy"
+                            style="width:100%;height:100%;object-fit:contain"
+                          />
+                        )}
+                      </div>
+                      <a
+                        href={productLink(
+                          product.legacyPid ?? product.productId,
+                          locale,
+                          releaseId ?? '',
+                        )}
+                      >
+                        {product.displayName}
+                      </a>
+                      <div>
+                        <a
+                          class="journey-muted underline min-h-[44px] inline-flex items-center"
+                          href={removeLink(product.legacyPid ?? product.productId)}
+                          data-remove-product={product.legacyPid ?? product.productId}
+                        >
+                          {english ? 'Remove' : '移出对比'}
+                        </a>
+                      </div>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr
+                    data-comparison-state={row.state}
+                    class={row.state === 'different' ? 'journey-spec-different' : undefined}
+                  >
+                    <th scope="row">
+                      {row.label}
+                      {row.state === 'different' && (
+                        <span class="journey-spec-label">{english ? 'Different' : '有差异'}</span>
+                      )}
+                      {row.state === 'unconfirmed' && (
+                        <span class="journey-muted block">
+                          {english ? 'Unconfirmed' : '有待确认项'}
+                        </span>
+                      )}
+                    </th>
+                    {row.facts.map((fact) => (
+                      <td>{specificationValue(fact, locale)}</td>
+                    ))}
+                  </tr>
+                ))}
+                <tr>
+                  <th scope="row">{english ? 'Source documents' : '资料出处'}</th>
+                  {products.map((product) => (
+                    <td>
+                      {product.evidence?.length ? (
+                        product.evidence.map((source) => (
+                          <div>
+                            <a href={source.url} target="_blank" rel="noopener noreferrer">
+                              {source.title} ↗
+                            </a>
+                          </div>
+                        ))
+                      ) : (
+                        <a
+                          href={productLink(
+                            product.legacyPid ?? product.productId,
+                            locale,
+                            releaseId ?? '',
+                          )}
+                        >
+                          {english ? 'Original product description' : '查看产品原始说明'}
+                        </a>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <th scope="row">{english ? 'Continue' : '继续咨询'}</th>
+                  {products.map((product) => (
+                    <td>
+                      <button
+                        class="product-inquiry-toggle"
+                        type="button"
+                        disabled
+                        data-add-inquiry={product.legacyPid ?? product.productId}
+                      >
+                        {english ? '+ Add to enquiry' : '+ 加入询价清单'}
+                      </button>
+                      <a
+                        class="inline-flex min-h-[44px] items-center mt-2"
+                        href={`/selection?${new URLSearchParams({ product: product.legacyPid ?? product.productId, locale })}`}
+                      >
+                        {english ? 'Ask about this model' : '咨询这款'} →
+                      </a>
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <section class="journey-summary">
+            <h2>{english ? 'Send this comparison to our team' : '把对比结果发给技术人员'}</h2>
+            <p>
+              {english
+                ? 'Copy this summary, then paste and send it in WeCom.'
+                : '复制以下摘要，打开企业微信后粘贴发送。'}
+            </p>
+            <textarea
+              id="comparison-summary"
+              rows="7"
+              readonly
+              data-summary
+              aria-label={english ? 'Requirement summary' : '可复制的需求摘要'}
+            >{summary}</textarea>
+            <div class="journey-actions">
+              <button class="btn" type="button" data-copy-summary>
+                {english ? 'Copy summary' : '复制摘要'}
+              </button>
+              <a
+                class="btn btn-outline"
+                href="https://work.weixin.qq.com/ca/cawcde4d18610434ac"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {english ? 'Contact via WeCom' : '联系企业微信'} ↗
+              </a>
+            </div>
+            <p role="status" data-journey-status></p>
+          </section>
+        </>
+      ) : (
+        <section class="journey-summary">
+          <h2>{english ? 'Choose products to compare' : '先加入想比较的产品'}</h2>
+          <p>
+            {english
+              ? 'Select Compare on a product card or detail page, then return to see the differences.'
+              : '在产品卡片或详情页点击“加入对比”，再回来查看区别。'}
+          </p>
+          <a href={`/products-list?locale=${locale}`} class="btn mt-4">
+            {english ? 'Browse products' : '浏览产品'}
+          </a>
+        </section>
+      )}
+    </div>
+  </div>
+  <script>
+    function enableDifferences(){
+    const toggle = document.querySelector<HTMLInputElement>('[data-only-differences]');
+    const count = document.querySelector<HTMLElement>('[data-difference-count]');
+    toggle?.addEventListener('change', () => {
+      const rows = [...document.querySelectorAll<HTMLElement>('[data-comparison-state]')];
+      if (!count) return;
+      count.hidden = !toggle.checked;
+      const visible = rows.filter((row) => row.dataset.comparisonState !== 'same').length;
+      count.textContent =
+        document.documentElement.lang === 'en'
+          ? `Showing ${visible} / ${rows.length} specification rows; sources and enquiry actions remain visible.`
+          : `显示 ${visible} / ${rows.length} 项参数；资料出处与咨询入口保留。`;
+    });
+    }
+    enableDifferences();
+    window.addEventListener('comparison-ready',enableDifferences);
+  </script>
+</SiteLayout>

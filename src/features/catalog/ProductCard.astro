@@ -1,0 +1,165 @@
+---
+import './legacy-journey.css';
+import './legacy-inquiry.css';
+import type { components } from '@fuzuki/api-client/public';
+import PublicPrice from './PublicPrice.astro';
+import { displayTerm } from './presentation';
+import { productLink } from './product-navigation';
+interface Props {
+  detail?: components['schemas']['ProductDetail'];
+  product: components['schemas']['ProductListItem'];
+  locale: string;
+  releaseId: string;
+  priority?: boolean;
+}
+const { product, locale, releaseId, priority = false, detail } = Astro.props;
+const english = locale === 'en';
+const model = product.model.trim();
+const name = product.displayName;
+const modelInName = model && name.toUpperCase().startsWith(model.toUpperCase());
+const specs = detail?.specifications;
+const cutout = specs?.cutout;
+const diameter = specs?.cutoutDiameterMm;
+const width = specs?.cutoutWidthMm;
+const height = specs?.cutoutHeightMm;
+const cutoutConflict = [cutout, diameter, width, height].some(
+  (fact) => fact?.verification === 'conflict',
+);
+const cutoutLabel = cutout?.value
+  ? (cutout.displayLabel ?? cutout.value.replace(/x/g, ' × ').replace(/\s*mm$/, ' mm'))
+  : diameter?.verification === 'reviewed' && diameter.value != null
+    ? `Ø${diameter.value} mm`
+    : width?.verification === 'reviewed' &&
+        width.value != null &&
+        height?.verification === 'reviewed' &&
+        height.value != null
+      ? `${width.value} × ${height.value} mm`
+      : '';
+const panel = specs?.maxPanelThicknessMm;
+const facts = [
+  specs?.interfaces,
+  specs?.connection,
+  specs?.orientation,
+  specs?.material,
+  specs?.mounting,
+];
+const pairings: Record<string, string> = {
+  母对母: 'Female to female',
+  公对公: 'Male to male',
+  公对母: 'Male to female',
+  母对公: 'Female to male',
+};
+const descriptors = [
+  ...new Set(
+    facts.flatMap((fact) => {
+      if (!fact?.value || fact.verification === 'conflict') return [];
+      const values = fact.displayLabel ? [fact.displayLabel] : [fact.value].flat();
+      return values
+        .filter((value) => value && value !== 'unmarked')
+        .map((value) => (english && pairings[value]) || displayTerm(value, locale));
+    }),
+  ),
+];
+// The 2026-12-03 correction applies to this exact model only. Do not promote
+// the old catalogue limit to the card while the published data still differs.
+const outdatedLimit =
+  model.toUpperCase() === 'MSDD90401S-CAT5E' && panel?.value != null && panel.value !== 6;
+const review =
+  outdatedLimit ||
+  cutoutConflict ||
+  [panel, ...facts].some((fact) => fact?.verification === 'conflict');
+---
+
+<article class="card product-flow-card">
+  <a href={productLink(product.legacyPid ?? product.productId, locale, releaseId)}>
+    <div class="product-flow-card-image">
+      {product.thumbnail ? (
+        <img
+          src={product.thumbnail.url}
+          srcset={product.thumbnail.variants
+            .map((variant) => `${variant.url} ${variant.width}w`)
+            .join(', ')}
+          sizes="(max-width: 560px) 38vw, (max-width: 767px) 50vw, (max-width: 1152px) 33vw, 374px"
+          alt={product.displayName}
+          width={product.thumbnail.width ?? 400}
+          height={product.thumbnail.height ?? 300}
+          loading={priority ? 'eager' : 'lazy'}
+          fetchpriority={priority ? 'high' : 'auto'}
+          decoding="async"
+        />
+      ) : (
+        <div class="image-unavailable">{english ? 'Image not yet provided' : '图片暂未提供'}</div>
+      )}
+    </div>
+    <div class="product-flow-card-copy">
+      <h2>
+        {modelInName ? (
+          <>
+            <strong>{name.slice(0, model.length)}</strong>
+            {name.slice(model.length)}
+          </>
+        ) : (
+          <>
+            {model && !name.toUpperCase().includes(model.toUpperCase()) && (
+              <strong>{model} </strong>
+            )}
+            {name}
+          </>
+        )}
+      </h2>
+      <p class="summary">{product.summary}</p>
+      {specs && (
+        <div class="catalog-card-specs">
+          {cutoutLabel && !cutoutConflict && (
+            <p class="card-cutout">
+              {english ? 'Cutout: ' : '开孔：'}
+              {cutoutLabel}
+            </p>
+          )}
+          {!outdatedLimit && panel?.verification === 'reviewed' && panel.value != null && (
+            <p class="card-cutout">
+              {english ? 'Max. panel thickness ' : '板厚上限 '}
+              {panel.value} mm
+            </p>
+          )}
+          {descriptors.length > 0 && <p class="card-facets">{descriptors.join(' · ')}</p>}
+          {review && (
+            <p class="card-facets">
+              {english ? 'Some specifications need confirmation' : '部分参数有冲突，请核对'}
+            </p>
+          )}
+        </div>
+      )}
+      <PublicPrice
+        price={detail?.publicPrice}
+        locale={locale}
+        pid={product.legacyPid ?? product.productId}
+        compact
+      />
+    </div>
+  </a>
+  <div class="product-actions">
+    <a
+      class="product-flow-document-link"
+      href={`${productLink(product.legacyPid ?? product.productId, locale, releaseId)}#product-attachments`}
+    >
+      {english ? 'Drawings & documents' : '图纸与资料'} <span>→</span>
+    </a>
+    <button
+      class="journey-compare-toggle"
+      type="button"
+      disabled
+      data-add-compare={product.legacyPid ?? product.productId}
+    >
+      {english ? '+ Compare' : '+ 加入对比'}
+    </button>
+    <button
+      class="product-inquiry-toggle"
+      type="button"
+      disabled
+      data-add-inquiry={product.legacyPid ?? product.productId}
+    >
+      {english ? '+ Add to enquiry' : '+ 加入询价'}
+    </button>
+  </div>
+</article>

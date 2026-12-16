@@ -1,0 +1,206 @@
+---
+import type { loadPortal } from './load-portal';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import Support from './Support.astro';
+import Buy from './Buy.astro';
+import Global from './Global.astro';
+import './portals.css';
+interface Props {
+  data: Awaited<ReturnType<typeof loadPortal>>;
+  kind: 'support' | 'buy' | 'global';
+}
+const { kind } = Astro.props;
+const { locale, pid, q, page, product, listing, releaseId, failure } = Astro.props.data;
+const en = locale === 'en';
+const T = (zh: string, english: string) => (en ? english : zh);
+const portals = {
+  support: {
+    title: T('产品技术支持', 'Product support'),
+    link: T('技术支持', 'Support'),
+    eyebrow: 'TECHNICAL SUPPORT',
+    image: 'MSDD90401S-home.0c9b74bb0f58.webp',
+    note: T(
+      '查找开孔尺寸、安装方式和图纸，先核对完整型号。',
+      'Find mounting instructions, cutout dimensions and drawings by model.',
+    ),
+  },
+  buy: {
+    title: T('官方购买渠道', 'Where to buy'),
+    link: T('官方购买', 'Where to buy'),
+    eyebrow: 'OFFICIAL STORES',
+    image: 'panel-home.4f8231c88413.webp',
+    note: T(
+      '先选型号，再查看对应商品和店铺。批量采购可直接询价。',
+      'Choose a model to check the listing and store, or request a volume quote.',
+    ),
+  },
+  global: {
+    title: T('批量询价', 'Bulk quotation'),
+    link: T('批量询价', 'Bulk RFQ'),
+    eyebrow: 'INTERNATIONAL SALES',
+    image: 'MSDD90341F-home.07106c2d9ff1.webp',
+    note: T(
+      '粘贴采购清单，逐行核对型号和数量。',
+      'Paste your parts list below or look up a single model to start a quote.',
+    ),
+  },
+};
+const info = portals[kind];
+const href = (route: string, values: Record<string, string> = {}) =>
+  '/' + route + '?' + new URLSearchParams({ locale, ...values });
+const context: Record<string, string> | undefined =
+  pid && product ? { pid } : q ? { q } : undefined;
+const tabs = ['support', 'buy', 'global'] as const;
+const showHero = !pid && !q;
+const selectLabel = T('选择型号', 'Select a model');
+const title = product ? product.model + ' · ' + info.title : info.title;
+---
+
+<SiteLayout title={title} description={info.note} locale={locale} releaseId={releaseId}>
+  <div class="fz-portal" data-portal={kind}>
+    <nav class="portal-nav" aria-label={T('产品服务', 'Product services')}>
+      <div class="portal-width">
+        {tabs.map((tab) => (
+          <a href={href(tab, context)} aria-current={tab === kind ? 'page' : undefined}>
+            {portals[tab].link}
+          </a>
+        ))}
+        <a data-inquiry-link data-inquiry-access-link href={href('inquiry')}>
+          {T('询价清单', 'Enquiry list')} →
+        </a>
+      </div>
+    </nav>
+    <header class:list={['portal-hero', { 'portal-hero-compact': !showHero }]}>
+      <div class="portal-width">
+        <div class="portal-intro">
+          {showHero && <span class="portal-kicker">{info.eyebrow}</span>}
+          <h1>{info.title}</h1>
+          {showHero && <p>{info.note}</p>}
+          <form class="portal-search" role="search" action={'/' + kind} method="get">
+            <input type="hidden" name="locale" value={locale} />
+            <svg
+              viewBox="0 0 24 24"
+              width="21"
+              height="21"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <circle cx="10" cy="10" r="7" />
+              <path d="m15 15 6 6" />
+            </svg>
+            <input
+              type="search"
+              name="q"
+              aria-label={T('搜索产品型号', 'Search by model')}
+              placeholder={T('输入型号，例如 MSDD08', 'Model, e.g. MSDD08')}
+              maxlength="120"
+              value={product?.model ?? q}
+              required
+            />
+            <button type="submit">{T('查型号', 'Search')}</button>
+          </form>
+          {showHero && (
+            <div class="portal-hints">
+              <span>{T('常用系列', 'Popular')}</span>
+              {['MSDD08', 'MSDD90401S', 'MSDD90341'].map((term) => (
+                <a href={href(kind, { q: term })}>{term}</a>
+              ))}
+            </div>
+          )}
+        </div>
+        {showHero && (
+          <div class="portal-illustration" aria-hidden="true">
+            <img
+              alt=""
+              width="640"
+              height="640"
+              src={'/assets/' + info.image}
+              fetchpriority="high"
+            />
+          </div>
+        )}
+      </div>
+    </header>
+    <div class="portal-width portal-content">
+      {!showHero && (
+        <div class="portal-back">
+          <a href={href(kind)}>
+            ← {T('返回', 'Back to ')}
+            {info.link}
+          </a>
+          {product && (
+            <a href={href('products-item', { pid })}>{T('查看产品详情', 'View product')} →</a>
+          )}
+        </div>
+      )}
+      {failure && (
+        <p class="portal-state" role="alert">
+          {failure}
+        </p>
+      )}
+      {listing && (
+        <section aria-label={selectLabel} class="portal-results">
+          <h2>
+            {selectLabel}{' '}
+            <span>{T('共 ' + listing.total + ' 款', listing.total + ' results')}</span>
+          </h2>
+          {!listing.items.length && (
+            <div class="portal-state">
+              <p>
+                {T(
+                  '没有找到匹配型号。试试缩短型号或检查数字 0 和字母 O。',
+                  'No match. Try a shorter part number or check 0 and O.',
+                )}
+              </p>
+              <a href={href('selection')}>{T('打开选型助手', 'Open selection assistant')} →</a>
+            </div>
+          )}
+          <div class="portal-grid">
+            {listing.items.map((item) => (
+              <a class="portal-model" href={href(kind, { pid: item.legacyPid ?? item.productId })}>
+                {item.thumbnail ? (
+                  <img src={item.thumbnail.url} alt="" width="84" height="84" />
+                ) : (
+                  <span class="portal-no-photo">{T('暂无图', 'No photo')}</span>
+                )}
+                <span>
+                  <strong>{item.model || item.displayName}</strong>
+                  {item.model && (
+                    <small>
+                      {item.displayName.toLowerCase().startsWith(item.model.toLowerCase())
+                        ? item.displayName.slice(item.model.length).trim()
+                        : item.displayName}
+                    </small>
+                  )}
+                </span>
+                <span aria-hidden="true">→</span>
+              </a>
+            ))}
+          </div>
+          {listing.total > listing.pageSize && (
+            <nav class="portal-pages" aria-label={T('搜索分页', 'Search pages')}>
+              {page > 1 && (
+                <a href={href(kind, { q, page: String(page - 1) })}>← {T('上一页', 'Previous')}</a>
+              )}
+              {page} / {Math.ceil(listing.total / listing.pageSize)}
+              {listing.total > page * listing.pageSize && (
+                <a href={href(kind, { q, page: String(page + 1) })}>{T('下一页', 'Next')} →</a>
+              )}
+            </nav>
+          )}
+        </section>
+      )}
+      {!listing &&
+        (!failure || (showHero && kind !== 'global')) &&
+        (kind === 'support' ? (
+          <Support {product} {locale} {releaseId} />
+        ) : kind === 'buy' ? (
+          <Buy {product} {locale} {releaseId} />
+        ) : (
+          <Global {product} {locale} {releaseId} />
+        ))}
+    </div>
+  </div>
+</SiteLayout>

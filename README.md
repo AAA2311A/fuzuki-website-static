@@ -1,20 +1,12 @@
-# Fuzuki 静态站发布演练
+# FUZUKI 静态官网 · Staging
 
-此仓库的 Phase 1 仅构建单页占位符。构建产物没有服务端渲染、Node 常驻进程或数据库依赖。使用 Node 24、npm 和 Python 3，在 Linux 上执行 `bash scripts/check.sh`。Windows 可分步执行。
+使用 Astro 静态构建和 React 交互组件。产品、选型证据与价格只取自已发布的公开数据。构建时生成中文和英文索引，浏览器本地完成检索、条件筛选、规则匹配和清单整理。测试站禁止提交真实询价。
 
-```powershell
-npm.cmd ci --ignore-scripts --no-audit --no-fund
-npm.cmd run ci
-python -B -m unittest discover -s tests -p 'test_*.py' -v
-```
+## 构建
 
-CI 校验数据契约、类型、静态页面、发布标识和禁收录策略。仅允许空演练数据，打包范围限于 index.html 和 robots.txt。构建版本来自 package.json。构建编号由 Actions 生成。Windows 测试仅在测试夹具内适配目录链接，原子替换由 Linux 验证。
+需要 Node 24 和 npm。使用 `npm ci --ignore-scripts --no-audit --no-fund` 安装锁文件指定的依赖，再执行 `npm run ci`。Linux 上可执行 `bash scripts/check.sh` 复核完整流程。设置 `PUBLIC_PREVIEW=1` 开启预览标识和提交限制。
 
-| 工作流 | 入口 | 目标 |
-|---|---|---|
-| ci.yml | PR 与 push | 检查和本机回归 |
-| deploy-staging.yml | staging 分支 push | 受保护的演练站 |
-| deploy-prod.yml | main 分支 push，或手动运行 | 经过 production 环境审批的独立回环站 |
-| rollback-prod.yml | main 手动选择 previous 或已验证编号 | 同一隔离站，不重新构建 |
-
-生产演练目录仅供本机验证。发布前必须先配置独立目标、分环境 SSH 强制命令、主机指纹和 GitHub 环境审批。未配置好审批时不要向 main 推送。不得将旧站路由或工作台服务接入演练目录。
+- `data/public-catalog.json` 为本次发布的公开产品、规格和价格快照。`data/catalog-sha256.json` 列出图册文件名、字节数和摘要。
+- `src/views` 和 `src/pages` 负责中英文静态构建。`src/features` 提供页面、目录与选型交互。`public/crossref`、`public/export`、`public/drawings` 是独立专题。
+- `dist/` 仅为静态产物。图册 PDF、公开产品媒体和下载包由独立只读存储提供，均通过同站 URL 访问。完整预览依赖该挂载和查询参数到静态文件的路由配置。
+- `staging` 推送后自动构建并校验测试站。此分支未获得正式官网切流授权，生产演练工作流仍限定 main，禁止把本分支直接用于生产。
