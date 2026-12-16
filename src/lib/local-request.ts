@@ -69,13 +69,14 @@ export async function localRequest(input:Request|string|URL, init?:RequestInit):
     return fetch('/api/v1/public/selection/inquiry',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(inquiryBody(await req.json())),signal:req.signal,redirect:'error'});
   }
   if(path==='selection/status') return Response.json({mode:'rules',model:null});
-  if(path==='publication') return Response.json({releaseId:'02e7b390-494f-4136-a645-266a60b83492'});
+
   if(path==='selection/chat' && req.method==='POST') {
     const body = await req.json();
     return Response.json(await selectLocal(await getIndex(body.locale==='en'?'en':'zh-CN'),body));
   }
   const catalog=await getIndex(params.get('locale')==='en'?'en':'zh-CN');
   const {releaseId,rows,filters}=catalog;
+  if(path==='publication') return Response.json({releaseId});
   const lookup = (id:string) => rows.find(({product:p})=>p.productId===id || p.legacyPid===id)?.product;
   if(path==='product-filters')return Response.json({...filters,releaseId});
   if(path==='products') {

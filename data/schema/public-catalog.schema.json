@@ -23,8 +23,7 @@
       "format": "date-time"
     },
     "publishedBy": {
-      "type": "string",
-      "minLength": 1
+      "const": "public-catalog"
     },
     "categories": {
       "type": "array",
@@ -51,7 +50,9 @@
             "type": "integer"
           }
         }
-      }
+      },
+      "minItems": 4,
+      "maxItems": 4
     },
     "products": {
       "type": "array",
@@ -83,12 +84,42 @@
             "type": "string"
           },
           "specs": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "cutout": {
+                "type": "string"
+              },
+              "interfaces": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "material": {
+                "type": "string"
+              },
+              "mounting": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "cutout",
+              "interfaces",
+              "material",
+              "mounting"
+            ]
           },
           "publicPrice": {
-            "type": [
-              "number",
-              "null"
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 99999999.99
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "priceUnit": {
@@ -111,22 +142,1688 @@
           },
           "locales": {
             "type": "object",
-            "required": [
-              "zh-CN",
-              "en"
-            ],
             "additionalProperties": false,
             "properties": {
-              "zh-CN": {
-                "type": "object"
-              },
               "en": {
-                "type": "object"
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "brandKey": {
+                    "type": "string"
+                  },
+                  "categoryId": {
+                    "type": "string"
+                  },
+                  "configurationState": {
+                    "type": "string"
+                  },
+                  "configurations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "configurationId": {
+                          "type": "string"
+                        },
+                        "configurationKey": {
+                          "type": "string"
+                        },
+                        "interfaceConfiguration": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "counts": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "button": {
+                                  "type": "number"
+                                },
+                                "ethernet": {
+                                  "type": "number"
+                                },
+                                "power": {
+                                  "type": "number"
+                                },
+                                "serial": {
+                                  "type": "number"
+                                },
+                                "switch": {
+                                  "type": "number"
+                                },
+                                "usb": {
+                                  "type": "number"
+                                },
+                                "video": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": []
+                            },
+                            "evidenceRefs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "options": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "db15": {
+                                  "type": "number"
+                                },
+                                "db9": {
+                                  "type": "number"
+                                },
+                                "db9FemaleSolder": {
+                                  "type": "number"
+                                },
+                                "db9MaleSolder": {
+                                  "type": "number"
+                                },
+                                "displayport": {
+                                  "type": "number"
+                                },
+                                "dvi": {
+                                  "type": "number"
+                                },
+                                "hdmi": {
+                                  "type": "number"
+                                },
+                                "powerIec": {
+                                  "type": "number"
+                                },
+                                "vga": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": []
+                            },
+                            "verification": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "counts",
+                            "evidenceRefs",
+                            "options",
+                            "verification"
+                          ]
+                        },
+                        "revision": {
+                          "type": "number"
+                        },
+                        "specifications": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "interfaces": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "evidenceRefs": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "unit": {
+                                  "type": "null"
+                                },
+                                "value": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "verification": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "evidenceRefs",
+                                "unit",
+                                "value",
+                                "verification"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "interfaces"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "configurationId",
+                        "configurationKey",
+                        "interfaceConfiguration",
+                        "revision",
+                        "specifications"
+                      ]
+                    }
+                  },
+                  "displayName": {
+                    "type": "string"
+                  },
+                  "documentBundle": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "byteSize": {
+                        "type": "number"
+                      },
+                      "catalogueCount": {
+                        "type": "number"
+                      },
+                      "exactCount": {
+                        "type": "number"
+                      },
+                      "fileCount": {
+                        "type": "number"
+                      },
+                      "mechanicalCount": {
+                        "type": "number"
+                      },
+                      "seriesCount": {
+                        "type": "number"
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "byteSize",
+                      "catalogueCount",
+                      "exactCount",
+                      "fileCount",
+                      "seriesCount",
+                      "url"
+                    ]
+                  },
+                  "evidence": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "evidenceId": {
+                          "type": "string"
+                        },
+                        "excerpt": {
+                          "type": "string"
+                        },
+                        "kind": {
+                          "type": "string"
+                        },
+                        "page": {
+                          "type": "number"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "evidenceId",
+                        "excerpt",
+                        "kind",
+                        "title",
+                        "url",
+                        "verification"
+                      ]
+                    }
+                  },
+                  "legacyPid": {
+                    "type": "string"
+                  },
+                  "model": {
+                    "type": "string"
+                  },
+                  "productId": {
+                    "type": "string"
+                  },
+                  "publicPrice": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "amount": {
+                        "type": "string"
+                      },
+                      "currency": {
+                        "type": "string"
+                      },
+                      "ordinaryAmount": {
+                        "type": "string"
+                      },
+                      "sourceDate": {
+                        "type": "string"
+                      },
+                      "sourceLabel": {
+                        "type": "string"
+                      },
+                      "specialAmount": {
+                        "type": "string"
+                      },
+                      "taxBasis": {
+                        "type": "string"
+                      },
+                      "unit": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "amount",
+                      "currency",
+                      "ordinaryAmount",
+                      "sourceDate",
+                      "sourceLabel",
+                      "specialAmount",
+                      "taxBasis",
+                      "unit"
+                    ]
+                  },
+                  "purchaseUrl": {
+                    "type": "string"
+                  },
+                  "resources": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "assetId": {
+                          "type": "string"
+                        },
+                        "associationEvidence": {
+                          "type": "string"
+                        },
+                        "associationState": {
+                          "type": "string"
+                        },
+                        "byteSize": {
+                          "type": "number"
+                        },
+                        "digest": {
+                          "type": "string"
+                        },
+                        "displayName": {
+                          "type": "string"
+                        },
+                        "fileVersionId": {
+                          "type": "string"
+                        },
+                        "mimeType": {
+                          "type": "string"
+                        },
+                        "relationKind": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "visibility": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "assetId",
+                        "associationEvidence",
+                        "associationState",
+                        "byteSize",
+                        "digest",
+                        "displayName",
+                        "fileVersionId",
+                        "mimeType",
+                        "relationKind",
+                        "url",
+                        "visibility"
+                      ]
+                    }
+                  },
+                  "revision": {
+                    "type": "number"
+                  },
+                  "skus": {
+                    "type": "array",
+                    "items": false
+                  },
+                  "sourceDescription": {
+                    "type": "string"
+                  },
+                  "specifications": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "brand": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "displayLabel": {
+                            "type": "string"
+                          },
+                          "evidenceRefs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "unit": {
+                            "type": "null"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "verification": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "displayLabel",
+                          "evidenceRefs",
+                          "unit",
+                          "value",
+                          "verification"
+                        ]
+                      },
+                      "cable": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "displayLabel": {
+                            "type": "string"
+                          },
+                          "evidenceRefs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "unit": {
+                            "type": "null"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "verification": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "displayLabel",
+                          "evidenceRefs",
+                          "unit",
+                          "value",
+                          "verification"
+                        ]
+                      },
+                      "connection": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "displayLabel": {
+                            "type": "string"
+                          },
+                          "evidenceRefs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "unit": {
+                            "type": "null"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "verification": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "displayLabel",
+                          "evidenceRefs",
+                          "unit",
+                          "value",
+                          "verification"
+                        ]
+                      },
+                      "cutout": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "displayLabel": {
+                            "type": "string"
+                          },
+                          "evidenceRefs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "unit": {
+                            "type": "null"
+                          },
+                          "value": {
+                            "anyOf": [
+                              {
+                                "type": "null"
+                              },
+                              {
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "verification": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "evidenceRefs",
+                          "unit",
+                          "value",
+                          "verification"
+                        ]
+                      },
+                      "cutoutTolerance": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "displayLabel": {
+                            "type": "string"
+                          },
+                          "evidenceRefs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "unit": {
+                            "type": "null"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "verification": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "displayLabel",
+                          "evidenceRefs",
+                          "unit",
+                          "value",
+                          "verification"
+                        ]
+                      },
+                      "includedItems": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "displayLabel": {
+                            "type": "string"
+                          },
+                          "evidenceRefs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "unit": {
+                            "type": "null"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "verification": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "displayLabel",
+                          "evidenceRefs",
+                          "unit",
+                          "value",
+                          "verification"
+                        ]
+                      },
+                      "interfaces": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "displayLabel": {
+                            "type": "string"
+                          },
+                          "evidenceRefs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "unit": {
+                            "type": "null"
+                          },
+                          "value": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "verification": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "displayLabel",
+                          "evidenceRefs",
+                          "unit",
+                          "value",
+                          "verification"
+                        ]
+                      },
+                      "ipRating": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "displayLabel": {
+                            "type": "string"
+                          },
+                          "evidenceRefs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "unit": {
+                            "type": "null"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "verification": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "displayLabel",
+                          "evidenceRefs",
+                          "unit",
+                          "value",
+                          "verification"
+                        ]
+                      },
+                      "material": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "displayLabel": {
+                            "type": "string"
+                          },
+                          "evidenceRefs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "unit": {
+                            "type": "null"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "verification": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "displayLabel",
+                          "evidenceRefs",
+                          "unit",
+                          "value",
+                          "verification"
+                        ]
+                      },
+                      "maxPanelThicknessMm": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "displayLabel": {
+                            "type": "string"
+                          },
+                          "evidenceRefs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "unit": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "number"
+                          },
+                          "verification": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "evidenceRefs",
+                          "unit",
+                          "value",
+                          "verification"
+                        ]
+                      },
+                      "mounting": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "displayLabel": {
+                            "type": "string"
+                          },
+                          "evidenceRefs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "unit": {
+                            "type": "null"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "verification": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "displayLabel",
+                          "evidenceRefs",
+                          "unit",
+                          "value",
+                          "verification"
+                        ]
+                      },
+                      "orientation": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "displayLabel": {
+                            "type": "string"
+                          },
+                          "evidenceRefs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "unit": {
+                            "type": "null"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "verification": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "displayLabel",
+                          "evidenceRefs",
+                          "unit",
+                          "value",
+                          "verification"
+                        ]
+                      },
+                      "outsideDimensions": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "displayLabel": {
+                            "type": "string"
+                          },
+                          "evidenceRefs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "unit": {
+                            "type": "null"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "verification": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "displayLabel",
+                          "evidenceRefs",
+                          "unit",
+                          "value",
+                          "verification"
+                        ]
+                      }
+                    },
+                    "required": []
+                  },
+                  "summary": {
+                    "type": "string"
+                  },
+                  "thumbnail": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "assetId": {
+                            "type": "string"
+                          },
+                          "fileVersionId": {
+                            "type": "string"
+                          },
+                          "height": {
+                            "type": "number"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "variants": {
+                            "type": "array",
+                            "items": false
+                          },
+                          "width": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "assetId",
+                          "fileVersionId",
+                          "height",
+                          "url",
+                          "variants",
+                          "width"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "brandKey",
+                  "categoryId",
+                  "configurationState",
+                  "configurations",
+                  "displayName",
+                  "evidence",
+                  "legacyPid",
+                  "model",
+                  "productId",
+                  "purchaseUrl",
+                  "resources",
+                  "revision",
+                  "skus",
+                  "sourceDescription",
+                  "specifications",
+                  "summary",
+                  "thumbnail"
+                ]
+              },
+              "zh-CN": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "brandKey": {
+                    "type": "string"
+                  },
+                  "categoryId": {
+                    "type": "string"
+                  },
+                  "configurationState": {
+                    "type": "string"
+                  },
+                  "configurations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "configurationId": {
+                          "type": "string"
+                        },
+                        "configurationKey": {
+                          "type": "string"
+                        },
+                        "interfaceConfiguration": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "counts": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "button": {
+                                  "type": "number"
+                                },
+                                "ethernet": {
+                                  "type": "number"
+                                },
+                                "power": {
+                                  "type": "number"
+                                },
+                                "serial": {
+                                  "type": "number"
+                                },
+                                "switch": {
+                                  "type": "number"
+                                },
+                                "usb": {
+                                  "type": "number"
+                                },
+                                "video": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": []
+                            },
+                            "evidenceRefs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "options": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "db15": {
+                                  "type": "number"
+                                },
+                                "db9": {
+                                  "type": "number"
+                                },
+                                "db9FemaleSolder": {
+                                  "type": "number"
+                                },
+                                "db9MaleSolder": {
+                                  "type": "number"
+                                },
+                                "displayport": {
+                                  "type": "number"
+                                },
+                                "dvi": {
+                                  "type": "number"
+                                },
+                                "hdmi": {
+                                  "type": "number"
+                                },
+                                "powerIec": {
+                                  "type": "number"
+                                },
+                                "vga": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": []
+                            },
+                            "verification": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "counts",
+                            "evidenceRefs",
+                            "options",
+                            "verification"
+                          ]
+                        },
+                        "revision": {
+                          "type": "number"
+                        },
+                        "specifications": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "interfaces": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "evidenceRefs": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "unit": {
+                                  "type": "null"
+                                },
+                                "value": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "verification": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "evidenceRefs",
+                                "unit",
+                                "value",
+                                "verification"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "interfaces"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "configurationId",
+                        "configurationKey",
+                        "interfaceConfiguration",
+                        "revision",
+                        "specifications"
+                      ]
+                    }
+                  },
+                  "displayName": {
+                    "type": "string"
+                  },
+                  "documentBundle": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "byteSize": {
+                        "type": "number"
+                      },
+                      "catalogueCount": {
+                        "type": "number"
+                      },
+                      "exactCount": {
+                        "type": "number"
+                      },
+                      "fileCount": {
+                        "type": "number"
+                      },
+                      "mechanicalCount": {
+                        "type": "number"
+                      },
+                      "seriesCount": {
+                        "type": "number"
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "byteSize",
+                      "catalogueCount",
+                      "exactCount",
+                      "fileCount",
+                      "seriesCount",
+                      "url"
+                    ]
+                  },
+                  "evidence": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "evidenceId": {
+                          "type": "string"
+                        },
+                        "excerpt": {
+                          "type": "string"
+                        },
+                        "kind": {
+                          "type": "string"
+                        },
+                        "page": {
+                          "type": "number"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "evidenceId",
+                        "excerpt",
+                        "kind",
+                        "title",
+                        "url",
+                        "verification"
+                      ]
+                    }
+                  },
+                  "legacyPid": {
+                    "type": "string"
+                  },
+                  "model": {
+                    "type": "string"
+                  },
+                  "productId": {
+                    "type": "string"
+                  },
+                  "publicPrice": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "amount": {
+                        "type": "string"
+                      },
+                      "currency": {
+                        "type": "string"
+                      },
+                      "ordinaryAmount": {
+                        "type": "string"
+                      },
+                      "sourceDate": {
+                        "type": "string"
+                      },
+                      "sourceLabel": {
+                        "type": "string"
+                      },
+                      "specialAmount": {
+                        "type": "string"
+                      },
+                      "taxBasis": {
+                        "type": "string"
+                      },
+                      "unit": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "amount",
+                      "currency",
+                      "ordinaryAmount",
+                      "sourceDate",
+                      "sourceLabel",
+                      "specialAmount",
+                      "taxBasis",
+                      "unit"
+                    ]
+                  },
+                  "purchaseUrl": {
+                    "type": "string"
+                  },
+                  "resources": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "assetId": {
+                          "type": "string"
+                        },
+                        "associationEvidence": {
+                          "type": "string"
+                        },
+                        "associationState": {
+                          "type": "string"
+                        },
+                        "byteSize": {
+                          "type": "number"
+                        },
+                        "digest": {
+                          "type": "string"
+                        },
+                        "displayName": {
+                          "type": "string"
+                        },
+                        "fileVersionId": {
+                          "type": "string"
+                        },
+                        "mimeType": {
+                          "type": "string"
+                        },
+                        "relationKind": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "visibility": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "assetId",
+                        "associationEvidence",
+                        "associationState",
+                        "byteSize",
+                        "digest",
+                        "displayName",
+                        "fileVersionId",
+                        "mimeType",
+                        "relationKind",
+                        "url",
+                        "visibility"
+                      ]
+                    }
+                  },
+                  "revision": {
+                    "type": "number"
+                  },
+                  "skus": {
+                    "type": "array",
+                    "items": false
+                  },
+                  "sourceDescription": {
+                    "type": "string"
+                  },
+                  "specifications": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "brand": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "displayLabel": {
+                            "type": "string"
+                          },
+                          "evidenceRefs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "unit": {
+                            "type": "null"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "verification": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "displayLabel",
+                          "evidenceRefs",
+                          "unit",
+                          "value",
+                          "verification"
+                        ]
+                      },
+                      "cable": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "displayLabel": {
+                            "type": "string"
+                          },
+                          "evidenceRefs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "unit": {
+                            "type": "null"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "verification": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "displayLabel",
+                          "evidenceRefs",
+                          "unit",
+                          "value",
+                          "verification"
+                        ]
+                      },
+                      "connection": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "displayLabel": {
+                            "type": "string"
+                          },
+                          "evidenceRefs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "unit": {
+                            "type": "null"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "verification": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "displayLabel",
+                          "evidenceRefs",
+                          "unit",
+                          "value",
+                          "verification"
+                        ]
+                      },
+                      "cutout": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "displayLabel": {
+                            "type": "string"
+                          },
+                          "evidenceRefs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "unit": {
+                            "type": "null"
+                          },
+                          "value": {
+                            "anyOf": [
+                              {
+                                "type": "null"
+                              },
+                              {
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "verification": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "evidenceRefs",
+                          "unit",
+                          "value",
+                          "verification"
+                        ]
+                      },
+                      "cutoutTolerance": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "displayLabel": {
+                            "type": "string"
+                          },
+                          "evidenceRefs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "unit": {
+                            "type": "null"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "verification": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "displayLabel",
+                          "evidenceRefs",
+                          "unit",
+                          "value",
+                          "verification"
+                        ]
+                      },
+                      "includedItems": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "displayLabel": {
+                            "type": "string"
+                          },
+                          "evidenceRefs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "unit": {
+                            "type": "null"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "verification": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "displayLabel",
+                          "evidenceRefs",
+                          "unit",
+                          "value",
+                          "verification"
+                        ]
+                      },
+                      "interfaces": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "displayLabel": {
+                            "type": "string"
+                          },
+                          "evidenceRefs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "unit": {
+                            "type": "null"
+                          },
+                          "value": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "verification": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "displayLabel",
+                          "evidenceRefs",
+                          "unit",
+                          "value",
+                          "verification"
+                        ]
+                      },
+                      "ipRating": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "displayLabel": {
+                            "type": "string"
+                          },
+                          "evidenceRefs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "unit": {
+                            "type": "null"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "verification": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "displayLabel",
+                          "evidenceRefs",
+                          "unit",
+                          "value",
+                          "verification"
+                        ]
+                      },
+                      "material": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "displayLabel": {
+                            "type": "string"
+                          },
+                          "evidenceRefs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "unit": {
+                            "type": "null"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "verification": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "displayLabel",
+                          "evidenceRefs",
+                          "unit",
+                          "value",
+                          "verification"
+                        ]
+                      },
+                      "maxPanelThicknessMm": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "displayLabel": {
+                            "type": "string"
+                          },
+                          "evidenceRefs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "unit": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "number"
+                          },
+                          "verification": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "evidenceRefs",
+                          "unit",
+                          "value",
+                          "verification"
+                        ]
+                      },
+                      "mounting": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "displayLabel": {
+                            "type": "string"
+                          },
+                          "evidenceRefs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "unit": {
+                            "type": "null"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "verification": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "displayLabel",
+                          "evidenceRefs",
+                          "unit",
+                          "value",
+                          "verification"
+                        ]
+                      },
+                      "orientation": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "displayLabel": {
+                            "type": "string"
+                          },
+                          "evidenceRefs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "unit": {
+                            "type": "null"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "verification": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "displayLabel",
+                          "evidenceRefs",
+                          "unit",
+                          "value",
+                          "verification"
+                        ]
+                      },
+                      "outsideDimensions": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "displayLabel": {
+                            "type": "string"
+                          },
+                          "evidenceRefs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "unit": {
+                            "type": "null"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "verification": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "displayLabel",
+                          "evidenceRefs",
+                          "unit",
+                          "value",
+                          "verification"
+                        ]
+                      }
+                    },
+                    "required": []
+                  },
+                  "summary": {
+                    "type": "string"
+                  },
+                  "thumbnail": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "assetId": {
+                            "type": "string"
+                          },
+                          "fileVersionId": {
+                            "type": "string"
+                          },
+                          "height": {
+                            "type": "number"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "variants": {
+                            "type": "array",
+                            "items": false
+                          },
+                          "width": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "assetId",
+                          "fileVersionId",
+                          "height",
+                          "url",
+                          "variants",
+                          "width"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "brandKey",
+                  "categoryId",
+                  "configurationState",
+                  "configurations",
+                  "displayName",
+                  "evidence",
+                  "legacyPid",
+                  "model",
+                  "productId",
+                  "purchaseUrl",
+                  "resources",
+                  "revision",
+                  "skus",
+                  "sourceDescription",
+                  "specifications",
+                  "summary",
+                  "thumbnail"
+                ]
               }
-            }
+            },
+            "required": [
+              "en",
+              "zh-CN"
+            ]
           }
         }
-      }
+      },
+      "minItems": 414,
+      "maxItems": 414
     },
     "catalogs": {
       "type": "array",
@@ -165,24 +1862,401 @@
             "format": "date-time"
           }
         }
-      }
+      },
+      "minItems": 35,
+      "maxItems": 35
     },
     "releaseId": {
       "type": "string",
       "format": "uuid"
     },
     "filters": {
-      "type": "object"
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "label",
+              "value"
+            ]
+          }
+        },
+        "cutouts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "label",
+              "value"
+            ]
+          }
+        },
+        "interfaces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "label",
+              "value"
+            ]
+          }
+        },
+        "materials": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "label",
+              "value"
+            ]
+          }
+        },
+        "mountings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "label",
+              "value"
+            ]
+          }
+        }
+      },
+      "required": [
+        "categories",
+        "cutouts",
+        "interfaces",
+        "materials",
+        "mountings"
+      ]
     },
     "publicOrder": {
       "type": "object",
-      "additionalProperties": {
-        "type": "array",
-        "items": {
-          "type": "string",
-          "pattern": "^[a-f0-9]{32}$"
+      "additionalProperties": false,
+      "properties": {
+        "en|MSDD08||": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "en|MSDD90341F|adapter|": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "en|MSDD90341F|other|": {
+          "type": "array",
+          "items": false
+        },
+        "en|MSDD90341F|panel|": {
+          "type": "array",
+          "items": false
+        },
+        "en|MSDD90341F|wire|": {
+          "type": "array",
+          "items": false
+        },
+        "en|MSDD90341F||": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "en|MSDD90341||": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "en|MSDD90401S|adapter|": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "en|MSDD90401S|other|": {
+          "type": "array",
+          "items": false
+        },
+        "en|MSDD90401S|panel|": {
+          "type": "array",
+          "items": false
+        },
+        "en|MSDD90401S|wire|": {
+          "type": "array",
+          "items": false
+        },
+        "en|MSDD90401S||": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "en||adapter|": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "en||adapter|30mm": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "en||other|": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "en||other|30mm": {
+          "type": "array",
+          "items": false
+        },
+        "en||panel|": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "en||panel|30mm": {
+          "type": "array",
+          "items": false
+        },
+        "en||wire|": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "en||wire|30mm": {
+          "type": "array",
+          "items": false
+        },
+        "en|||": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "en|||30mm": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "zh-CN|MSDD08||": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "zh-CN|MSDD90341F|adapter|": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "zh-CN|MSDD90341F|other|": {
+          "type": "array",
+          "items": false
+        },
+        "zh-CN|MSDD90341F|panel|": {
+          "type": "array",
+          "items": false
+        },
+        "zh-CN|MSDD90341F|wire|": {
+          "type": "array",
+          "items": false
+        },
+        "zh-CN|MSDD90341F||": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "zh-CN|MSDD90341||": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "zh-CN|MSDD90401S|adapter|": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "zh-CN|MSDD90401S|other|": {
+          "type": "array",
+          "items": false
+        },
+        "zh-CN|MSDD90401S|panel|": {
+          "type": "array",
+          "items": false
+        },
+        "zh-CN|MSDD90401S|wire|": {
+          "type": "array",
+          "items": false
+        },
+        "zh-CN|MSDD90401S||": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "zh-CN||adapter|": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "zh-CN||adapter|30mm": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "zh-CN||other|": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "zh-CN||other|30mm": {
+          "type": "array",
+          "items": false
+        },
+        "zh-CN||panel|": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "zh-CN||panel|30mm": {
+          "type": "array",
+          "items": false
+        },
+        "zh-CN||wire|": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "zh-CN||wire|30mm": {
+          "type": "array",
+          "items": false
+        },
+        "zh-CN|||": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "zh-CN|||30mm": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
-      }
+      },
+      "required": [
+        "en|MSDD08||",
+        "en|MSDD90341F|adapter|",
+        "en|MSDD90341F|other|",
+        "en|MSDD90341F|panel|",
+        "en|MSDD90341F|wire|",
+        "en|MSDD90341F||",
+        "en|MSDD90341||",
+        "en|MSDD90401S|adapter|",
+        "en|MSDD90401S|other|",
+        "en|MSDD90401S|panel|",
+        "en|MSDD90401S|wire|",
+        "en|MSDD90401S||",
+        "en||adapter|",
+        "en||adapter|30mm",
+        "en||other|",
+        "en||other|30mm",
+        "en||panel|",
+        "en||panel|30mm",
+        "en||wire|",
+        "en||wire|30mm",
+        "en|||",
+        "en|||30mm",
+        "zh-CN|MSDD08||",
+        "zh-CN|MSDD90341F|adapter|",
+        "zh-CN|MSDD90341F|other|",
+        "zh-CN|MSDD90341F|panel|",
+        "zh-CN|MSDD90341F|wire|",
+        "zh-CN|MSDD90341F||",
+        "zh-CN|MSDD90341||",
+        "zh-CN|MSDD90401S|adapter|",
+        "zh-CN|MSDD90401S|other|",
+        "zh-CN|MSDD90401S|panel|",
+        "zh-CN|MSDD90401S|wire|",
+        "zh-CN|MSDD90401S||",
+        "zh-CN||adapter|",
+        "zh-CN||adapter|30mm",
+        "zh-CN||other|",
+        "zh-CN||other|30mm",
+        "zh-CN||panel|",
+        "zh-CN||panel|30mm",
+        "zh-CN||wire|",
+        "zh-CN||wire|30mm",
+        "zh-CN|||",
+        "zh-CN|||30mm"
+      ]
     }
   }
 }

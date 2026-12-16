@@ -14,12 +14,12 @@ const blocked = /"(?:cost(?:price)?|internal\w*|customer\w*|profit\w*|supplier\w
 const allowed = new Set('productId legacyPid model displayName summary categoryId thumbnail configurationState resources publicPrice configurations specifications skus sourceDescription evidence brandKey purchaseUrl revision documentBundle'.split(' '));
 const priceFields = new Set('amount unit currency taxBasis sourceDate sourceLabel specialAmount ordinaryAmount'.split(' '));
 
-export function validateData(data) {
+export function validateData(data, list=manifest, references=refs) {
   if (!validate(data)) throw new Error(ajv.errorsText(validate.errors));
-  if (blocked.test(JSON.stringify(data)) || blocked.test(JSON.stringify(refs))) throw new Error('Non-public content');
+  if (blocked.test(JSON.stringify(data)) || blocked.test(JSON.stringify(references))) throw new Error('Non-public content');
   const ids = new Set(data.products.map(p=>p.id));
   if (ids.size!==414 || ids.size!==data.products.length) throw new Error('Incorrect public product set');
-  if (data.catalogs.length!==35 || JSON.stringify(data.catalogs)!==JSON.stringify(manifest)) throw new Error('Catalog manifest mismatch');
+  if (data.catalogs.length!==35 || JSON.stringify(data.catalogs)!==JSON.stringify(list)) throw new Error('Catalog manifest mismatch');
   const categories = new Set(data.categories.map(c=>c.id));
   for(const row of Object.values(data.publicOrder)) {
     if(row.some(id=>!ids.has(id)))throw new Error('Order references unpublished product');
@@ -38,7 +38,7 @@ export function validateData(data) {
     }
   }
   for (const c of data.catalogs) {
-    const ref=refs.catalogs.find(x=>x.slug===c.id);
+    const ref=references.catalogs.find(x=>x.slug===c.id);
     if(ref?.url!=='/catalogs/'+c.filename || ref.sha256!==c.sha256 || ref.bytes!==c.sizeBytes) throw new Error('Stale PDF reference');
   }
 }
