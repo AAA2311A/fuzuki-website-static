@@ -1,0 +1,23 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+(drill) {
+	header X-Robots-Tag "noindex, nofollow"
+	header Cache-Control "no-store"
+	file_server
+}
+
+http://127.0.0.1:18717 {
+	bind 127.0.0.1
+	root * /srv/fuzuki/website/staging/current
+	import drill
+}
+
+http://127.0.0.1:18718 {
+	bind 127.0.0.1
+	root * /srv/fuzuki/website/prod/current
+	import drill
+}

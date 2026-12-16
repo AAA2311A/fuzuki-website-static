@@ -1,0 +1,47 @@
+name: Deploy staging
+on:
+  push:
+    branches: [staging]
+
+permissions:
+  contents: read
+concurrency:
+  group: website-staging
+  cancel-in-progress: false
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+
+jobs:
+  deploy:
+    if: github.repository == 'AAA2311A/fuzuki-website-static' && github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment:
+      name: staging
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Build and test the drill
+        run: |
+          export FUZUKI_RELEASE_ID="$(date -u +%Y%m%d-%H%M%S)-${GITHUB_SHA:0:12}"
+          echo "FUZUKI_RELEASE_ID=$FUZUKI_RELEASE_ID" >> "$GITHUB_ENV"
+          bash scripts/check.sh
+      - name: Check branch head and transfer the static bundle
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SOURCE_TOKEN: ${{ github.token }}
+          OPERATION: deploy
+        run: bash scripts/send.sh
+      - name: Check HTTPS, access control and robots
+        env:
+          STAGING_URL: ${{ secrets.STAGING_URL }}
+          STAGING_AUTH_USER: ${{ secrets.STAGING_AUTH_USER }}
+          STAGING_AUTH_PASSWORD: ${{ secrets.STAGING_AUTH_PASSWORD }}
+        run: node scripts/smoke-check.mjs --staging

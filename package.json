@@ -1,0 +1,31 @@
+{
+  "name": "fuzuki-website-static",
+  "version": "0.1.0-drill",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1",
+    "lint": "eslint scripts tests astro.config.mjs eslint.config.mjs",
+    "typecheck": "astro check",
+    "validate": "node scripts/validate-data.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "build": "astro build",
+    "smoke": "node scripts/smoke-check.mjs",
+    "ci": "npm run lint && npm run typecheck && npm run validate && npm test && npm run build && npm run smoke"
+  },
+  "dependencies": {
+    "astro": "7.5.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.5",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "eslint": "10.17.0",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,41 @@
+---
+import pkg from '../../package.json';
+const version = 'v' + pkg.version;
+const release = process.env.FUZUKI_RELEASE_ID ?? 'local';
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="fuzuki-release" content={version} />
+    <meta name="fuzuki-build" content={release} />
+    <title>Fuzuki · 静态发布演练 · {version}</title>
+  </head>
+  <body>
+    <main>
+      <header><b>FUZUKI</b><span>发布演练</span></header>
+      <section>
+        <p>静态站点版本</p>
+        <h1>{version}</h1>
+        <small>此页面仅用于验证部署和回滚。</small>
+      </section>
+      <footer>构建编号 <code>{release}</code></footer>
+    </main>
+  </body>
+</html>
+<style>
+  :global(*) { box-sizing: border-box; }
+  body { margin: 0; color: #16304b; background: #f5f7f9; font: 1rem/1.6 system-ui, sans-serif; }
+  main { width: min(90%, 52rem); min-height: 100svh; margin: auto; display: grid; grid-template-rows: auto 1fr auto; }
+  header, footer { padding: 1.5rem 0; display: flex; align-items: center; gap: 1rem; }
+  header { border-bottom: 1px solid #cbd6df; justify-content: space-between; }
+  b { letter-spacing: .12em; font-size: 1.25rem; }
+  section { align-self: center; padding: 3rem 0; }
+  p { margin: 0; color: #21685f; font-weight: 650; }
+  h1 { font: 600 clamp(1.8rem, 9vw, 4.8rem)/1.2 ui-monospace, monospace; letter-spacing: -.06em; margin: .5rem 0 1rem; }
+  small, footer, span { color: #49627a; font-size: .9rem; }
+  footer { border-top: 1px solid #cbd6df; flex-wrap: wrap; }
+  code { overflow-wrap: anywhere; }
+</style>
