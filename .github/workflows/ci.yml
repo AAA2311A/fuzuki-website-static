@@ -22,8 +22,8 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - name: Check and build the static site
+      - name: Check source and the public contract
         run: |
           export FUZUKI_RELEASE_ID="$(date -u +%Y%m%d-%H%M%S)-${GITHUB_SHA:0:12}"
           echo "FUZUKI_RELEASE_ID=$FUZUKI_RELEASE_ID" >> "$GITHUB_ENV"
-          bash scripts/check.sh
+          bash scripts/check.sh preview checks-only

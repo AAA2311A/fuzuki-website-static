@@ -14,7 +14,7 @@ function allowedLabel(s){
   return s.length>0&&s.length<=140&&!/[<>@\p{Cc}]|成本|底价|客户|合同|财务|报价|库存|内部|利润|cost|supplier|customer|contract|private|token|password|https?:/iu.test(s.normalize('NFKC'));
 }
 
-export function acceptPreview(record,seed,refs){
+export function acceptPreview(record,seed,refs,target='staging'){
   const next=JSON.parse(JSON.stringify(refs));
   requireMatch(record.releaseId!==seed.releaseId&&record.catalogs.length===seed.catalogs.length);
   for(const [i,doc] of record.catalogs.entries()){
@@ -27,12 +27,14 @@ export function acceptPreview(record,seed,refs){
       requireMatch(doc.filename===doc.sha256+'.pdf'&&doc.sizeBytes<=67108864);
     }
     if(original.title!==doc.title)ref.nameZh=ref.nameEn=ref.nativeName=doc.title;
-    ref.url='/catalogs/'+doc.filename;
+    const prefix=target==='prod'&&doc.filename===doc.sha256+'.pdf'?'editions/':'';
+    ref.url='/catalogs/'+prefix+doc.filename;
     ref.downloadUrl=ref.url+'?download=1';
     ref.bytes=doc.sizeBytes;
     ref.sha256=doc.sha256;
   }
-  validateData(record,record.catalogs,next);
+  validateData(record,record.catalogs,next,target);
+  if(target==='prod')requireMatch(!/staging|测试站|预览专用/i.test(JSON.stringify([record.catalogs,...record.products.map(p=>p.name)])));
   const expected=JSON.parse(JSON.stringify(seed));
   expected.catalogs=record.catalogs;
   expected.releaseId=record.releaseId;
@@ -56,7 +58,7 @@ export function acceptPreview(record,seed,refs){
       requireMatch(price.amount===price.ordinaryAmount&&Number(price.amount)===p.publicPrice);
       d.publicPrice={amount:price.amount,ordinaryAmount:price.amount,specialAmount:price.specialAmount,
         currency:'CNY',unit:p.priceUnit,taxBasis:d.publicPrice?.taxBasis??'unknown',sourceDate:record.publishedAt.slice(0,10),
-        sourceLabel:lang==='en'?'Staging catalog preview':'测试站公开价格预览'};
+        sourceLabel:target==='prod'?(lang==='en'?'Published price':'已审核公开价格'):(lang==='en'?'Staging catalog preview':'测试站公开价格预览')};
     }
   }
   requireMatch(isDeepStrictEqual(record,expected));

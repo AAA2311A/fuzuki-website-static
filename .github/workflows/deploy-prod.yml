@@ -3,6 +3,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      catalog_version:
+        description: 'Requested reviewed workbench UUID, or active to retain the published catalog'
+        type: string
+        required: true
+        default: active
 
 permissions:
   contents: read
@@ -10,6 +16,7 @@ concurrency:
   group: website-production
   cancel-in-progress: false
 env:
+  CATALOG_VERSION: ${{ inputs.catalog_version || 'active' }}
   ASTRO_TELEMETRY_DISABLED: '1'
 
 jobs:
@@ -27,7 +34,14 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - name: Build and verify the public static site
+      - name: Resolve reviewed data from the pinned deployment environment
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          OPERATION: snapshot
+        run: bash scripts/send.sh
+      - name: Build current code with reviewed catalog
         run: |
           export FUZUKI_RELEASE_ID="$(date -u +%Y%m%d-%H%M%S)-${GITHUB_SHA:0:12}"
           echo "FUZUKI_RELEASE_ID=$FUZUKI_RELEASE_ID" >> "$GITHUB_ENV"

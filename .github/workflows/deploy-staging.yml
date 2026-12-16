@@ -26,7 +26,14 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - name: Check and build the static site
+      - name: Resolve reviewed data from the pinned deployment environment
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          OPERATION: snapshot
+        run: bash scripts/send.sh
+      - name: Build current code with reviewed catalog
         run: |
           export FUZUKI_RELEASE_ID="$(date -u +%Y%m%d-%H%M%S)-${GITHUB_SHA:0:12}"
           echo "FUZUKI_RELEASE_ID=$FUZUKI_RELEASE_ID" >> "$GITHUB_ENV"

@@ -7,7 +7,7 @@ if [[ "$GITHUB_REPOSITORY" != AAA2311A/fuzuki-website-static || ! "$SSH_HOST" =~
   exit 64
 fi
 work="$(mktemp -d "$RUNNER_TEMP/website.XXXXXXXX")"
-trap 'rm -f -- "$work/id" "$work/hosts" "$work/site.tgz"; rmdir "$work"' EXIT
+trap 'rm -f -- "$work/id" "$work/hosts" "$work/site.tgz" "$work/template.tgz"; rmdir "$work"' EXIT
 printf '%s\n' "$SSH_KNOWN_HOSTS" > "$work/hosts"
 printf '%s\n' "$SSH_PRIVATE_KEY" > "$work/id"
 unset SSH_PRIVATE_KEY SSH_KNOWN_HOSTS
@@ -16,7 +16,18 @@ ssh_args=(-F /dev/null -T -p 22 -i "$work/id" -o BatchMode=yes -o ConnectTimeout
   -o IdentitiesOnly=yes -o IdentityAgent=none -o UpdateHostKeys=no -o ClearAllForwardings=yes
   -o ForwardAgent=no -o ForwardX11=no -o ServerAliveInterval=10 -o ServerAliveCountMax=2)
 start=$SECONDS
+selection="${CATALOG_VERSION:-active}"
+[[ "$selection" == active || "$selection" =~ ^[a-f0-9]{8}-([a-f0-9]{4}-){3}[a-f0-9]{12}$ ]]
 case "$OPERATION" in
+  snapshot)
+    [[ "$GITHUB_REF" == refs/heads/main || "$GITHUB_REF" == refs/heads/staging ]]
+    if [[ "$selection" != active ]]; then
+      [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_EVENT_NAME" == workflow_dispatch ]]
+    fi
+    ssh "${ssh_args[@]}" "fuzuki-deploy@$SSH_HOST" "snapshot $selection" </dev/null > "$RUNNER_TEMP/catalog.snapshot"
+    test -s "$RUNNER_TEMP/catalog.snapshot"
+    exit 0
+    ;;
   rollback)
     [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_EVENT_NAME" == workflow_dispatch ]]
     [[ "$TARGET" == previous || "$TARGET" =~ ^[0-9]{8}-[0-9]{6}-[0-9a-f]{12}$ ]]
@@ -25,6 +36,14 @@ case "$OPERATION" in
   deploy)
     [[ "$GITHUB_REF" == refs/heads/main || "$GITHUB_REF" == refs/heads/staging ]]
     [[ "$FUZUKI_RELEASE_ID" =~ ^[0-9]{8}-[0-9]{6}-[0-9a-f]{12}$ ]]
+    read -r previous snapshot < "$RUNNER_TEMP/catalog.pin"
+    [[ "$previous" =~ ^[0-9]{8}-[0-9]{6}-[0-9a-f]{12}$ && "$snapshot" =~ ^[a-f0-9]{64}$ ]]
+    template=-
+    if [[ "$GITHUB_REF" == refs/heads/staging ]]; then
+      git archive --format=tar "$GITHUB_SHA" -- src public scripts data package.json package-lock.json tsconfig.json astro.config.mjs | gzip -2 > "$work/template.tgz"
+      template="$(sha256sum "$work/template.tgz" | cut -d' ' -f1)"
+      ssh "${ssh_args[@]}" "fuzuki-deploy@$SSH_HOST" "template $template" < "$work/template.tgz"
+    fi
     head_sha="$(curl --fail --silent --show-error --max-time 15 \
       -H "Authorization: Bearer $SOURCE_TOKEN" \
       "https://api.github.com/repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_REF_NAME" | jq -er .object.sha)"
@@ -34,7 +53,7 @@ case "$OPERATION" in
         tar --null --no-recursion -T - -cf - | gzip -2 > "$work/site.tgz")
     digest="$(sha256sum "$work/site.tgz" | cut -d' ' -f1)"
     receipt="$(ssh "${ssh_args[@]}" "fuzuki-deploy@$SSH_HOST" \
-      "$OPERATION $FUZUKI_RELEASE_ID $digest" < "$work/site.tgz")" || {
+      "deploy-v2 $FUZUKI_RELEASE_ID $digest $GITHUB_SHA $previous $selection $snapshot $template" < "$work/site.tgz")" || {
       printf '%s\n' "$receipt" >&2
       exit 1
     }

@@ -51,7 +51,7 @@ async function production(build) {
     console.log('Verified',res.status,path||'/');
   }
   for(const row of db.catalogs){
-    const res=await fetch(new URL('catalogs/'+row.filename,origin),{...options,headers:{Range:'bytes=0-4'}});
+    const res=await fetch(new URL('catalogs/'+(row.filename===row.sha256+'.pdf'?'editions/':'')+row.filename,origin),{...options,headers:{Range:'bytes=0-4'}});
     if(res.status!==206||!res.headers.get('content-range')?.endsWith('/'+row.sizeBytes)||await res.text()!=='%PDF-')throw new Error('Public PDF '+row.filename);
   }
   console.log('Public PDFs verified',db.catalogs.length);

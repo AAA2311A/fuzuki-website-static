@@ -14,7 +14,7 @@ const blocked = /"(?:cost(?:price)?|internal\w*|customer\w*|profit\w*|supplier\w
 const allowed = new Set('productId legacyPid model displayName summary categoryId thumbnail configurationState resources publicPrice configurations specifications skus sourceDescription evidence brandKey purchaseUrl revision documentBundle'.split(' '));
 const priceFields = new Set('amount unit currency taxBasis sourceDate sourceLabel specialAmount ordinaryAmount'.split(' '));
 
-export function validateData(data, list=manifest, references=refs) {
+export function validateData(data, list=manifest, references=refs, target=process.env.PUBLIC_PREVIEW==='0'?'prod':'staging') {
   if (!validate(data)) throw new Error(ajv.errorsText(validate.errors));
   if (blocked.test(JSON.stringify(data)) || blocked.test(JSON.stringify(references))) throw new Error('Non-public content');
   const ids = new Set(data.products.map(p=>p.id));
@@ -39,7 +39,8 @@ export function validateData(data, list=manifest, references=refs) {
   }
   for (const c of data.catalogs) {
     const ref=references.catalogs.find(x=>x.slug===c.id);
-    if(ref?.url!=='/catalogs/'+c.filename || ref.sha256!==c.sha256 || ref.bytes!==c.sizeBytes) throw new Error('Stale PDF reference');
+    const prefix=target==='prod'&&c.filename===c.sha256+'.pdf'?'editions/':'';
+    if(ref?.url!=='/catalogs/'+prefix+c.filename || ref.sha256!==c.sha256 || ref.bytes!==c.sizeBytes) throw new Error('Stale PDF reference');
   }
 }
 

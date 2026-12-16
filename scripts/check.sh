@@ -8,6 +8,16 @@ case "${1:-preview}" in
 esac
 export NODE_OPTIONS="--max-old-space-size=6144"
 npm ci --ignore-scripts --no-audit --no-fund
-npm run ci
+npm run lint
+npm run typecheck
+npm run validate
+npm test
 python3 -B -m unittest discover -s tests -p 'test_*.py' -v
 for file in scripts/*.sh scripts/server/*.sh; do bash -n "$file"; done
+if [[ "${2:-}" == checks-only ]]; then exit 0; fi
+target=staging
+if [[ "$PUBLIC_PREVIEW" == 0 ]]; then target=prod; fi
+node scripts/snapshot.mjs "$RUNNER_TEMP/catalog.snapshot" "${CATALOG_VERSION:-active}" "$target" "$RUNNER_TEMP/catalog.pin"
+npm run validate
+npm run build
+npm run smoke
