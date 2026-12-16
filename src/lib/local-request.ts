@@ -6,7 +6,7 @@ export type Row = {
   specs: { cutout: string; materials?: string; material: string; mounting: string; interfaces: string[] };
   product: Product;
 };
-export type Catalog = { locale: Locale; rows: Row[]; releaseId: string; filters: Record<string, unknown> };
+export type Catalog = { locale: Locale; rows: Row[]; orders: Record<string,string[]>; releaseId: string; filters: Record<string, unknown> };
 const indexes = new Map<string,Promise<Catalog>>();
 async function loadIndex(locale: Locale): Promise<Catalog> {
   if (import.meta.env.SSR) {
@@ -29,6 +29,12 @@ const normalize = (s:string) => s.normalize('NFKC').toLowerCase().replace(/[\s_.
 export function findRows(catalog:Catalog,query:URLSearchParams) {
   const category = query.get('categoryId') || query.get('type');
   const terms = (query.get('q') || query.get('search') || '').trim().split(/\s+/).map(normalize).filter(Boolean);
+  const key=[query.get('q')||query.get('search')||'',category||'',query.get('cutout')||''].join('|').toLowerCase();
+  const order=catalog.orders[key];
+  if(order && !['material','mounting','interface'].some(k=>query.get(k))){
+    const byId=new Map(catalog.rows.map(r=>[r.product.legacyPid,r]));
+    return order.map(id=>byId.get(id)).filter((row):row is Row=>row!==undefined);
+  }
   const rows = catalog.rows.filter(({product:p,specs}) => {
     if (category && category !== 'all' && category!==p.categoryId) return false;
     for (const name of ['cutout','material','mounting'] as const) {
@@ -65,7 +71,7 @@ export async function localRequest(input:Request|string|URL, init?:RequestInit):
   if(path==='publication') return Response.json({releaseId:'02e7b390-494f-4136-a645-266a60b83492'});
   if(path==='selection/chat' && req.method==='POST') {
     const body = await req.json();
-    return Response.json(selectLocal(await getIndex(body.locale==='en'?'en':'zh-CN'),body));
+    return Response.json(await selectLocal(await getIndex(body.locale==='en'?'en':'zh-CN'),body));
   }
   const catalog=await getIndex(params.get('locale')==='en'?'en':'zh-CN');
   const {releaseId,rows,filters}=catalog;

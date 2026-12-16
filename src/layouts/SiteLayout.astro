@@ -98,6 +98,7 @@ const siteSchema = {
     />
     <meta name="color-scheme" content="light dark" />
     <meta name="fuzuki-release" content={releaseId} />
+    <meta name="fuzuki-view" content={Astro.url.pathname.startsWith('/results/') ? 'indexed' : 'default'} />
     <meta name="fuzuki-build" content={import.meta.env.PUBLIC_BUILD_ID ?? "local"} />
     <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang="zh-CN" href={chineseAlternative} />

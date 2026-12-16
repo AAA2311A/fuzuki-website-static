@@ -5,11 +5,23 @@ import { listItem } from './local-request';
 type Input=components['schemas']['SelectionChatInput'];
 type Result=components['schemas']['SelectionChatResponse'];
 
-export function selectLocal(c:Catalog,body:Input):Result {
+export async function selectLocal(c:Catalog,body:Input):Promise<Result> {
   const en=c.locale==='en';
   const text=body.message.normalize('NFKC').toLowerCase().replace(/×/g,'x');
   const tokens = text.match(/[a-z0-9]+(?:[-_.][a-z0-9]+)*/g) ?? [];
   const modelHits=c.rows.filter(x=>tokens.some(token=>x.product.model.toLowerCase()===token));
+  const brand=body.brand?.toLowerCase();
+  if(brand==='murr'||brand==='patlite'||(!modelHits.length && /murr|patlite|穆尔|派特莱/i.test(text))) {
+    const {default:references}=await import('../data/selection-references.json');
+    const wanted=brand==='murr'||brand==='patlite'?brand:(/murr|穆尔/i.test(text)?'murr':'patlite');
+    const reference=references.find(r=>r.brand===wanted && [...r.models,...r.lookupAliases].some(name=>tokens.some(token=>name.toLowerCase()===token)));
+    const answer=reference ? [reference.title,reference.verification==='reviewed'&&!en?reference.text.slice(0,360):'',
+      en?'Reference only. Check current documentation and mounting requirements with the manufacturer.':'资料仅供定位，具体配置与安装要求请复核厂商现行文档。'].filter(Boolean).join('\\n') :
+      (en?'Please enter an exact part number for this brand.':'请补充该品牌完整型号，以便核对公开资料。');
+    return {releaseId:c.releaseId,mode:'rules',answer,summary:answer,needsHuman:true,
+      context:{intent:'modelLookup',brand:wanted,requestedModels:reference?.models??[],requestedFields:[],requirements:[]},
+      decision:{candidates:[],evidence:[],unmetRequirements:[],followupQuestions:[],confirmationReasons:['sourcePolicy'],engineeringResults:[]}};
+  }
   const counts=new Map<string,number>();
   for (const [name,regex] of [
     ['ethernet',/(\d+)?\s*(?:个|路|x)?\s*(?:网口|以太网|rj45|ethernet)/i],

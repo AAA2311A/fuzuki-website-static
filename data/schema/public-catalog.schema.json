@@ -10,7 +10,8 @@
     "products",
     "catalogs",
     "releaseId",
-    "filters"
+    "filters",
+    "publicOrder"
   ],
   "additionalProperties": false,
   "properties": {
@@ -172,6 +173,16 @@
     },
     "filters": {
       "type": "object"
+    },
+    "publicOrder": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{32}$"
+        }
+      }
     }
   }
 }

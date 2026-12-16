@@ -104,6 +104,7 @@ async function journey(kind:'inquiry'|'compare') {
 }
 
 export async function preparePage() {
+  if(document.querySelector('meta[name="fuzuki-view"][content="indexed"]'))return;
   const path=url.pathname.slice(1);
   if(path==='products-list')return listing();
   if(path==='compare'||path==='inquiry')return journey(path);

@@ -10,7 +10,7 @@ async function productArticle(
   const key = url.searchParams.has('releaseId') ? url.href : undefined;
   const cached = key ? publishedArticles.get(key) : undefined;
   if (cached) return cached;
-  const response = await fetch(url, { signal: request.signal, credentials: 'omit' });
+  const response = await fetch(url, { signal: request.signal, credentials: 'same-origin' });
   if (!response.ok) throw Error(english ? 'Product could not be loaded.' : '暂时无法读取产品。');
   const source = new window.DOMParser().parseFromString(await response.text(), 'text/html');
   const article = source.querySelector('article');

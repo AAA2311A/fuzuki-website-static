@@ -21,6 +21,9 @@ export function validateData(data) {
   if (ids.size!==414 || ids.size!==data.products.length) throw new Error('Incorrect public product set');
   if (data.catalogs.length!==35 || JSON.stringify(data.catalogs)!==JSON.stringify(manifest)) throw new Error('Catalog manifest mismatch');
   const categories = new Set(data.categories.map(c=>c.id));
+  for(const row of Object.values(data.publicOrder)) {
+    if(row.some(id=>!ids.has(id)))throw new Error('Order references unpublished product');
+  }
   for(const p of data.products) {
     if(!p.isPublic || !categories.has(p.categoryId)) throw new Error('Unpublished entry');
     for(const lang of ['zh-CN','en']) {

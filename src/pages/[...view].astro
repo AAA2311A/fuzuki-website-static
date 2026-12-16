@@ -35,6 +35,8 @@ export function getStaticPaths() {
     for(const {id} of catalog.catalogs)add('downloads',id,{preview:id});
     for(const doc of cad.documents) if(doc.format==='PDF')add('downloads','drawing-'+doc.id,{drawing:doc.id});
   }
+  const variants = JSON.parse(readFileSync('src/data/public-views.json','utf8'));
+  for(const {key,path,view} of variants) entries.push({params:{view},props:{key,path}});
   return entries;
 }
 const {key,path} = Astro.props;
