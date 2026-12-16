@@ -2,6 +2,7 @@ import {readFileSync, readdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const db=JSON.parse(readFileSync('data/public-catalog.json','utf8'));
+const productionRobots='User-agent: *\nAllow: /\nDisallow: /staff/\nSitemap: https://fuzuki.cn/sitemap.xml';
 const robots='User-agent: *\nDisallow: /';
 export function verifyPage(html,version,build) {
   if (!/<title>\s*[^<\s]/i.test(html)) throw new Error('Empty title');
@@ -30,9 +31,35 @@ async function staging(build) {
     console.log('Verified',res.status,'/'+path);
   }
 }
+async function production(build) {
+  if(!/^\d{8}-\d{6}-[a-f0-9]{12}$/.test(build))throw new Error('Provide a production build ID');
+  const origin='https://fuzuki.cn/';
+  const options={redirect:'error',signal:AbortSignal.timeout(90000)};
+  for(const path of ['','?locale=en','products-list','products-item?pid='+db.products[0].id,'selection','inquiry','downloads','buy','global?locale=en','support','configure','compare','products-show','crossref/','export/','drawings/','robots.txt','sitemap.xml','https://www.fuzuki.cn/']) {
+    const res=await fetch(new URL(path,origin),options);
+    const text=await res.text();
+    if(res.status!==200||res.headers.has('www-authenticate')||/noindex/i.test(res.headers.get('x-robots-tag')||'')||/<meta[^>]*noindex/i.test(text))throw new Error('Public access '+path);
+    if(path==='robots.txt'){if(text.trim()!==productionRobots)throw new Error('Public robots');}
+    else if(path==='sitemap.xml'){if(!text.includes('<loc>'+origin+'</loc>'))throw new Error('Sitemap');}
+    else if(['crossref/','export/','drawings/'].includes(path)){if(!text.includes('<title>'))throw new Error('Specialist');}
+    else verifyPage(text,db.releaseId,build);
+    if(path==='inquiry'){
+      const fragment=await fetch(new URL('views/zh-CN/inquiry/'+db.products[0].id+'.html',origin),options);
+      const intake=await fragment.text();
+      if(!fragment.ok||!intake.includes('data-catalog-intake')||intake.includes('data-preview="true"'))throw new Error('Preview flag');
+    }
+    console.log('Verified',res.status,path||'/');
+  }
+  for(const row of db.catalogs){
+    const res=await fetch(new URL('catalogs/'+row.filename,origin),{...options,headers:{Range:'bytes=0-4'}});
+    if(res.status!==206||!res.headers.get('content-range')?.endsWith('/'+row.sizeBytes)||await res.text()!=='%PDF-')throw new Error('Public PDF '+row.filename);
+  }
+  console.log('Public PDFs verified',db.catalogs.length);
+}
 if (resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
   const build=process.env.FUZUKI_RELEASE_ID||'local';
-  if(process.argv[2]==='--staging')await staging(build);
+  if(process.argv[2]==='--production')await production(build);
+  else if(process.argv[2]==='--staging')await staging(build);
   else {
     for(const locale of ['zh-CN','en']) {
       const path='dist/views/'+locale;
@@ -41,7 +68,12 @@ if (resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
       }
     }
     if(readdirSync('dist/drawings',{recursive:true}).filter(x=>x.endsWith('.bin')).length!==38)throw new Error('Missing previews');
-    if(readFileSync('dist/robots.txt','utf8').trim()!==robots)throw new Error('Missing crawler exclusion');
+    const prod=process.env.PUBLIC_PREVIEW==='0';
+    if(readFileSync('dist/robots.txt','utf8').trim()!==(prod?productionRobots:robots))throw new Error('Crawler policy');
+    const homepage=readFileSync('dist/index.html','utf8');
+    if(prod&&/noindex/i.test(homepage))throw new Error('Production indexing disabled');
+    const intake=readFileSync('dist/views/zh-CN/inquiry/'+db.products[0].id+'.html','utf8');
+    if(!intake.includes('data-catalog-intake')||intake.includes('data-preview="true"')===prod)throw new Error('Submission policy');
   }
   console.log('Verified release',db.releaseId,build);
 }

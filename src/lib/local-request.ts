@@ -1,4 +1,5 @@
 import type { components } from '@fuzuki/api-client/public';
+import { inquiryBody } from './inquiry-body';
 import { selectLocal } from './rules';
 type Locale = components['schemas']['Locale'];
 type Product = components['schemas']['ProductDetail'];
@@ -65,7 +66,7 @@ export async function localRequest(input:Request|string|URL, init?:RequestInit):
   const path=url.pathname.replace(/^\/api\/v1\/public\//,'');
   const params=url.searchParams;
   if(path==='selection/inquiry' && req.method==='POST') {
-    return fetch('/api/v1/public/selection/inquiry',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:await req.text(),signal:req.signal,redirect:'error'});
+    return fetch('/api/v1/public/selection/inquiry',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(inquiryBody(await req.json())),signal:req.signal,redirect:'error'});
   }
   if(path==='selection/status') return Response.json({mode:'rules',model:null});
   if(path==='publication') return Response.json({releaseId:'02e7b390-494f-4136-a645-266a60b83492'});

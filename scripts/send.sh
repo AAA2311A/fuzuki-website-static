@@ -22,23 +22,16 @@ case "$OPERATION" in
     [[ "$TARGET" == previous || "$TARGET" =~ ^[0-9]{8}-[0-9]{6}-[0-9a-f]{12}$ ]]
     receipt="$(ssh "${ssh_args[@]}" "fuzuki-deploy@$SSH_HOST" "rollback $TARGET" </dev/null)"
     ;;
-  deploy|drill-fail)
+  deploy)
     [[ "$GITHUB_REF" == refs/heads/main || "$GITHUB_REF" == refs/heads/staging ]]
-    if [[ "$OPERATION" == drill-fail ]]; then
-      [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_EVENT_NAME" == workflow_dispatch ]]
-    fi
     [[ "$FUZUKI_RELEASE_ID" =~ ^[0-9]{8}-[0-9]{6}-[0-9a-f]{12}$ ]]
     head_sha="$(curl --fail --silent --show-error --max-time 15 \
       -H "Authorization: Bearer $SOURCE_TOKEN" \
       "https://api.github.com/repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_REF_NAME" | jq -er .object.sha)"
     unset SOURCE_TOKEN
     if [[ "$head_sha" != "$GITHUB_SHA" ]]; then echo 'Stale deployment blocked' >&2; exit 1; fi
-    if [[ "$GITHUB_REF" == refs/heads/staging ]]; then
-      (cd dist && find . -type f ! -name .gitkeep -printf '%P\0' | LC_ALL=C sort -z |
+    (cd dist && find . -type f ! -name .gitkeep -printf '%P\0' | LC_ALL=C sort -z |
         tar --null --no-recursion -T - -cf - | gzip -2 > "$work/site.tgz")
-    else
-      tar -czf "$work/site.tgz" -C dist index.html robots.txt
-    fi
     digest="$(sha256sum "$work/site.tgz" | cut -d' ' -f1)"
     receipt="$(ssh "${ssh_args[@]}" "fuzuki-deploy@$SSH_HOST" \
       "$OPERATION $FUZUKI_RELEASE_ID $digest" < "$work/site.tgz")" || {

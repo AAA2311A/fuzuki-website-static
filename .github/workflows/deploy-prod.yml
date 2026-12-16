@@ -1,19 +1,13 @@
-name: Deploy production drill
+name: Deploy production
 on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      fail_health:
-        description: Test failed health check on the isolated drill target
-        required: true
-        default: false
-        type: boolean
 
 permissions:
   contents: read
 concurrency:
-  group: website-production-drill
+  group: website-production
   cancel-in-progress: false
 env:
   ASTRO_TELEMETRY_DISABLED: '1'
@@ -33,16 +27,16 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - name: Build and test the drill
+      - name: Build and verify the public static site
         run: |
           export FUZUKI_RELEASE_ID="$(date -u +%Y%m%d-%H%M%S)-${GITHUB_SHA:0:12}"
           echo "FUZUKI_RELEASE_ID=$FUZUKI_RELEASE_ID" >> "$GITHUB_ENV"
-          bash scripts/check.sh
+          bash scripts/check.sh production
       - name: Check branch head and transfer the static bundle
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
           SOURCE_TOKEN: ${{ github.token }}
-          OPERATION: ${{ inputs.fail_health && 'drill-fail' || 'deploy' }}
+          OPERATION: deploy
         run: bash scripts/send.sh

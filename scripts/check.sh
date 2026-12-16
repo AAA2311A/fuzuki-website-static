@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 export PUBLIC_BUILD_ID="${FUZUKI_RELEASE_ID:-local}"
-export PUBLIC_PREVIEW=1
+case "${1:-preview}" in
+  production) export PUBLIC_PREVIEW=0 ;;
+  preview) export PUBLIC_PREVIEW=1 ;;
+  *) exit 64 ;;
+esac
 export NODE_OPTIONS="--max-old-space-size=6144"
 npm ci --ignore-scripts --no-audit --no-fund
 npm run ci

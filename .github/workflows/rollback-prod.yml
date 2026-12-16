@@ -1,4 +1,4 @@
-name: Roll back production drill
+name: Roll back production
 on:
   workflow_dispatch:
     inputs:
@@ -11,7 +11,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: website-production-drill
+  group: website-production
   cancel-in-progress: false
 
 jobs:

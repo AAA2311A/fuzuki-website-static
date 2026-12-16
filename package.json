@@ -15,6 +15,7 @@
     "build": "astro build",
     "smoke": "node scripts/smoke-check.mjs",
     "ci": "npm run lint && npm run typecheck && npm run validate && npm test && npm run build && npm run smoke",
+    "postbuild": "node scripts/robots.mjs",
     "prebuild": "node scripts/build-index.mjs",
     "predev": "node scripts/build-index.mjs"
   },

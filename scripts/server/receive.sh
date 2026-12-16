@@ -6,4 +6,4 @@ if [[ $# != 1 || ( "$1" != staging && "$1" != prod ) ]]; then exit 64; fi
 if [[ "$1" == staging ]]; then
   exec /usr/bin/python3 -IB "$(dirname "$0")/staging.py"
 fi
-exec /usr/bin/python3 -IB "$(dirname "$0")/release.py" receive "$1"
+exec /usr/bin/python3 -IB "$(dirname "$0")/production.py"
