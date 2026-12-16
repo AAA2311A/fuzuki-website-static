@@ -1,0 +1,35 @@
+name: Single-use encrypted staging browser handoff
+on:
+  push:
+    branches: [staging]
+    paths: ['.github/workflows/preview-once.yml']
+permissions: {}
+jobs:
+  envelope:
+    if: github.repository == 'AAA2311A/fuzuki-website-static' && github.actor == 'AAA2311A'
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 3
+    steps:
+      - name: Seal browser login in memory for the owner's workstation
+        shell: bash
+        env:
+          USER_NAME: ${{ secrets.STAGING_AUTH_USER }}
+          PASS: ${{ secrets.STAGING_AUTH_PASSWORD }}
+        run: |
+          node <<'NODE'
+          const crypto = require('node:crypto');
+          const fs = require('node:fs');
+          const key = crypto.createPublicKey({key:Buffer.from('MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAvLaDPrSZJnZKdsogE0j+KcBQgMZm7sbXW81lnQVVe5q3krJTkeOBzxcv+m/rFUfl/OiO5hJ1BA0whCdrcGpUFIuIzS5OFtPKKoJ7Lb7uIv7YgeMaaQRWt89OuI4ioLjQUdTi+McC7G2loCnfxyAYeCVhFcrrqoOL5ImARKQYGVlRMq/2GqQ1DnlHS+sJGfumjl9E8YaGWvaxYUM7T+znkUBGwhB2Mu3iEC0LpQJtecOq602y0pdi1eLs+X99JUi6+ACiZNCyt+ktctFqDiyWPK3tXrSyc6B8/gY30tuaJ/eAafltpFpn1l1P/w6iF0bWw3PKN5WTB80oJtR+R32ZckTspmPoDliZulwxbf/hqZDcdHgCZ6tM6P+LnDQ5KpePMRP53Q66irBPfM3ws7bcWEDJplKTQni8k4mrBwLmmivnGmp9kCQYOwSrxY1/IbDGfqkI1NE4ELw9z5ZVXnSqZdRuxQ0lIrYXA8ZsfMvWd6AWHXVffBSRyEFWXtwZo9jZ6AaITQ59o2BnrdvByEwKXxad1bDGplNnHLJx+xX/1aJW4TrAjV5ELyQ7kk/qos0L0so62+BJussbp2g3I0OTJZjESFjCI9vdF4lQTrCMu+EM80GuBiDFCmDWajOnKKE9etUhct7FuIaz2/KSBIhpmuv3YjFW2E+qhRGXQBSXr4MCAwEAAQ==','base64'),format:'der',type:'spki'});
+          if (!process.env.USER_NAME || !process.env.PASS) process.exit(1);
+          const bytes = Buffer.from(JSON.stringify([process.env.USER_NAME,process.env.PASS]));
+          const sealed = crypto.publicEncrypt({key,oaepHash:'sha256',padding:crypto.constants.RSA_PKCS1_OAEP_PADDING},bytes);
+          bytes.fill(0);
+          fs.writeFileSync('sealed.bin', sealed);
+          NODE
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: sealed-preview
+          path: sealed.bin
+          retention-days: 1
+          if-no-files-found: error
