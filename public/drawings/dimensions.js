@@ -58,7 +58,7 @@ Object.assign(dimensions,{
 });
 function isDrawing(d){return d.format==='PDF'}
 function getSize(d){return is08(d)?opening08:isDrawing(d)?(d.localPdf?referenceBores[d.id]:dimensions[d.model]):undefined}
-const rectangular=r=>typeof r?.[0]==='string';
+const rectangular=r=>String(r?.[0]).includes('×');
 function filterKey(r){return rectangular(r)?'rect':String(r[0])}
 function bore(r){return rectangular(r)?r[0]:r[0]?'Ø'+r[0]+(r[1]?' '+r[1]:''):'仅外形'}
 async function focusSheet(d){
@@ -94,11 +94,11 @@ function initDimensions(){
     const button=row.querySelector('button');
     button.textContent='通用开孔图';button.setAttribute('aria-label','查看 MSDD08 全系列通用开孔图');
     button.onclick=openPanel08;
-   }else row.querySelector('button').onclick=()=>{q.value='';mode='pdf';history.replaceState(null,'',location.pathname);refresh(d.id);focusSheet(d)};
+   }else row.querySelector('button').onclick=()=>{q.value='';mode='pdf';try { history.replaceState(null,'',location.pathname); } catch { /* Keep the current view if history is unavailable. */ }refresh(d.id);focusSheet(d)};
    rows.append(row);
   }
  }
- for(const v of ['','rect',...new Set(docs.map(d=>getSize(d)[0]).filter(v=>typeof v==='number')),'null']){
+ for(const v of ['','rect',...new Set(docs.map(d=>getSize(d)[0]).filter(Number.isFinite)),'null']){
   const b=document.createElement('button');b.value=v;b.textContent=v==='null'?'仅外形':v==='rect'?'矩形开孔':v?'Ø'+v:'全部';
   b.onclick=()=>filterSize(b.value);chips.append(b);
  }

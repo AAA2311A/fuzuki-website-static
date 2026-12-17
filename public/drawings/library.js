@@ -3,6 +3,8 @@ const [q,filters,list,detail,viewport,sheet,surface,hint,save,wide]=
   'q filters list detail viewport sheet surface hint save wide'.split(' ').map(byId);
 const model3D=d=>d.format==='STEP'||d.format==='STP';
 const size=d=>d.bytes<1e6?Math.round(d.bytes/1000)+' KB':(d.bytes/1e6).toFixed(1)+' MB';
+
+// ──────────────────── 图纸分类与搜索 ────────────────────
 function kind(d) {
  if (legacy08(d)) return '系列开孔图';
  if (d.packed) return '装配参考 · ZIP';
@@ -31,6 +33,8 @@ function toast(t){
  byId('toast').textContent=t;byId('toast').hidden=false;
  clearTimeout(notice);notice=setTimeout(()=>byId('toast').hidden=true,2800);
 }
+
+// ──────────────────── 预览与手势 ────────────────────
 function draw(){
  frame=0;
  byId('reset').textContent=Math.round(zoom*100)+'%';
@@ -115,12 +119,14 @@ viewport.onkeydown=e=>{
  e.preventDefault();
 };
 new ResizeObserver(queue).observe(viewport);
+
+// ──────────────────── 预览地址与产品照片 ────────────────────
 function updateURL(){
  const url=new URL(location.href);url.search='';
  if(q.value.trim())url.searchParams.set('q',q.value.trim());
  if(mode!=='all')url.searchParams.set('format',mode);
  if(current)url.searchParams.set('file',current.id);
- history.replaceState(null,'',url);
+ try { history.replaceState(null,'',url); } catch { /* Keep the current view if history is unavailable. */ }
 }
 function updatePhoto(d,product){
  const trigger=byId('productPhoto'),img=trigger.querySelector('img');
@@ -153,6 +159,70 @@ function meshTools(state){
  loadMesh.disabled=state==='loading';
  loadMesh.textContent=state==='retry'?'重试 3D':state==='loading'?'加载中…':'查看 3D';
 }
+// Search metrics are only issued for deliberate selections of known part numbers.
+// Neither keystrokes, file switches, deep links nor unresolved text become searches.
+let lastPartSearch='';
+
+// ──────────────────── 图纸选择与索取 ────────────────────
+function trackPart(p){
+ if(!p || p.model===lastPartSearch)return;
+ lastPartSearch=p.model;
+ try{window.FZTrack?.('search',p.model)}catch{}
+}
+function previewAsset(p,asset){
+ if(asset.panel){openPanel08();return}
+ if(!asset.file)return;
+ if(asset.file!==current || q.value!==p.model){
+   q.value=p.model;mode='all';refresh(asset.file.id);
+ }
+ if(current!==asset.file)return;
+ if(asset.id==='hole'){focusSheet(current);return}
+ if(asset.id==='step' && surface.hidden && !loadMesh.disabled)loadMesh.click();
+ else if(asset.id==='size')reset();
+ viewport.scrollIntoView({block:'center'});viewport.focus({preventScroll:true});
+}
+function requestAssets(p,assets){
+ const note='请提供 '+assets.map(a=>a.label+(a.review?'（需核对版次）':'')).join('、')+'，并注明适用型号、供货批次和版次。';
+ try{window.FZTrack?.('missing_drawing',p.model)}catch{}
+ if(window.FZRequest){
+   window.FZRequest({kind:'drawing',items:[{model:p.model,quantity:1}],needs:assets.map(a=>a.id),note});
+ }else window.prompt('请复制申请，发送至 hongdian@126.com',p.model+' '+note);
+}
+function renderAssets(box,p,chosen){
+ const group=partBrowser.assets(p);
+ box.classList.add('assetOptions');
+ for(const a of Object.values(group)){
+   const active=Boolean(chosen&&(a.id==='hole'?legacy08(chosen):chosen===a.file));
+   const button=document.createElement(a.ready && a.id!=='hole' && !(active&&a.id==='size')?'button':'a');
+   button.className='assetOption';
+   button.dataset.asset=a.id;button.dataset.state=a.state;
+   const caption=document.createElement('strong'),status=document.createElement('span');
+   caption.textContent=a.label;
+   if(a.ready){
+     const format=a.panel?'通用图':a.file.format+(a.reference?' 参考':'');
+     const action=a.id==='hole'&&!a.panel?'定位':active&&a.id==='size'?'整页':active?'当前':'查看';
+     status.textContent=action+' '+format;
+     if(button.tagName==='A'){
+       button.href=a.panel?'./cad/MSDD08-panel-cutout.pdf':'./cad/'+a.file.fileName;
+       if(a.panel)button.setAttribute('aria-haspopup','dialog');
+     }else {
+       button.type='button';
+       button.disabled=active && !(a.id==='step'&&(innerWidth<=820||navigator.connection?.saveData));
+     }
+     if(active)button.setAttribute('aria-current','true');
+     button.onclick=e=>{
+       if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+       e.preventDefault();previewAsset(p,a);
+     };
+   }else{
+     status.textContent=a.state+' · 索取';
+     button.href='mailto:hongdian@126.com?subject='+encodeURIComponent('申请富崎图纸 '+p.model+' '+a.label);
+     button.setAttribute('aria-haspopup','dialog');
+     button.onclick=e=>{e.preventDefault();requestAssets(p,[a])};
+   }
+   button.append(caption,status);box.append(button);
+ }
+}
 function choose(d){
  current=d;updateURL();abort?.abort();abort=new AbortController();
  detail.hidden=false;byId('empty').hidden=true;
@@ -164,7 +234,7 @@ function choose(d){
  const usePanel=legacy08(d);
  byId('category').textContent=usePanel?'MSDD08 全系列 · 开孔图 PDF':[kind(d),d.format,size(d)].join('  ·  ');
  if(product&&clean(product.model)!==clean(d.model)) byId('category').textContent+=' · '+product.model;
- const zip=typeof stepZips!=='undefined' && stepZips[d.id];
+ const zip=stepZips[d.id];
  if(d.remote && zip && zip.sha256===d.sha256){
   const link=document.createElement('a');
   link.className='compactDownload';link.href='./packs/'+d.id+'.zip';link.download=d.id+'.zip';
@@ -176,10 +246,19 @@ function choose(d){
  byId('note').textContent=usePanel?'通用图仅标注面板开孔。产品外形请查阅历史原图。':d.note;showMeasures(d);
  const related=byId('related');related.replaceChildren();
  const variants=byId('variants');variants.replaceChildren();
- const peers=catalog.filter(r=>(r.model===d.model||(product&&product.pid===partBrowser.productFor(r)?.pid))&&Boolean(r.series)===Boolean(d.series)).sort((a,b)=>Number(model3D(a))-Number(model3D(b)));
- variants.hidden=peers.length<=1;
- detail.classList.toggle('photoPair',!!product && peers.length===2 && !peers.some(p=>p.packed||p.localPdf));
+ const identified=product?.files?product:partBrowser.identify(d.model);
+ const sku=!d.series && identified?.files.includes(d) ? identified : null;
+ const peers=sku?sku.files:catalog.filter(r=>(r.model===d.model||(product&&product.pid===partBrowser.productFor(r)?.pid))&&Boolean(r.series)===Boolean(d.series)).sort((a,b)=>Number(model3D(a))-Number(model3D(b)));
+ variants.classList.remove('assetOptions');
+ variants.hidden=!sku && peers.length<=1;
+ detail.classList.toggle('photoPair',!sku && !!product && peers.length===2 && !peers.some(p=>p.packed||p.localPdf));
+ const listed=new Set();
+ if(sku){
+   renderAssets(variants,sku,d);
+   for(const a of Object.values(partBrowser.assets(sku)))if(a.file)listed.add(a.file);
+ }
  for(const other of peers){
+  if(listed.has(other)||sku&&(legacy08(other)||drawingReview.onHold(other)))continue;
   const b=document.createElement('button');
   b.textContent=other===d?'当前 '+partBrowser.format(d):'查看 '+partBrowser.format(other);
   b.setAttribute('aria-pressed',String(other===d));b.disabled=other===d;
@@ -215,7 +294,7 @@ function choose(d){
  const consult=document.createElement('a');
  consult.textContent='邮件咨询工程师 ↗';
  const subject='富崎图纸核对 · '+d.model;
- const reference=(d.packed||d.localPdf)&&!location.hostname?'本机参考资料，请确认当前供货版本。':'/drawings/?file='+encodeURIComponent(d.id);
+ const reference=location.origin+'/drawings/?file='+encodeURIComponent(d.id);
  const body=[subject+' · '+d.format,reference,byId('revisionNote').textContent,'请确认适用范围、开孔与当前供货图号。'].join('\n');
  consult.href='mailto:hongdian@126.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
  related.append(consult);
@@ -223,10 +302,11 @@ function choose(d){
  const faqModel=d.id==='fz-ces-bes-16-pdf' && d.model==='CES-BES 16' ? 'CES-BES16' : d.model;
  if(!d.series) fzProductFaq.append(faq, faqModel);
  related.hidden=!related.childElementCount;
- save.href=d.remote?d.source:'./cad/'+d.fileName;
- if(d.remote){save.removeAttribute('download');save.target='_blank';save.rel='noopener noreferrer'}
+ save.href=d.remote && zip && zip.sha256===d.sha256 ? './packs/'+d.id+'.zip' : d.remote?d.source:'./cad/'+d.fileName;
+ if(d.remote && zip && zip.sha256===d.sha256){save.removeAttribute('target');save.download=d.id+'.zip'}
+ else if(d.remote){save.removeAttribute('download');save.target='_blank';save.rel='noopener noreferrer'}
  else{save.removeAttribute('target');save.download=d.fileName}
- save.lastChild.textContent=(d.remote?'官网下载 ':'下载 ')+d.format;
+ save.lastChild.textContent=(d.remote && zip && zip.sha256===d.sha256?'下载 ZIP · ':d.remote?'官网下载 ':'下载 ')+d.format;
  if (drawingReview.onHold(d)) save.lastChild.textContent='下载参考 '+d.format;
  if(d.packed)save.lastChild.textContent='下载 STEP 压缩包';
  if(d.localPdf)save.lastChild.textContent='下载参考 PDF';
@@ -252,6 +332,8 @@ function choose(d){
  }
  return fetchMesh(d,signal);
 }
+
+// ──────────────────── 三维加载与列表刷新 ────────────────────
 async function fetchMesh(d,signal){
  if(signal.aborted||current!==d)return;
  meshTools('loading');
@@ -259,7 +341,8 @@ async function fetchMesh(d,signal){
  try {
    const res=await fetch('./previews/'+d.id+'.bin',{signal});
    if(!res.ok)throw Error('文件不可用');
-   const data=await res.arrayBuffer();if(signal.aborted)return;
+   const data=await res.arrayBuffer();
+   if(signal.aborted)return;
    mesh=unpack(data);surface.hidden=false;sheet.hidden=true;
    meshTools('ready');
    surface.setAttribute('aria-label',d.model+' 可旋转三维模型');
@@ -309,7 +392,7 @@ function refresh(prefer){
     img.alt='';img.loading='lazy';img.decoding='async';img.className='partThumb';
     img.onerror=()=>img.replaceWith(icon);icon.replaceWith(img);img.src=thumbnail;
    }
-   b.onclick=()=>{choose(d);if(matchMedia('(max-width:820px)').matches)detail.scrollIntoView({block:'start'})};
+   b.onclick=()=>{choose(d);if(!d.series)trackPart(partBrowser.productFor(d)||partBrowser.identify(d.model));if(matchMedia('(max-width:820px)').matches)detail.scrollIntoView({block:'start'})};
    list.append(b);
  }
  if(showEmpty)return;
@@ -317,13 +400,27 @@ function refresh(prefer){
  if(prefer&&innerWidth>820){const b=list.querySelector('[aria-pressed=true]');list.scrollTop=b.getBoundingClientRect().top-list.getBoundingClientRect().top}
 }
 filters.onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.mode;refresh()};
-q.oninput=()=>refresh();
-byId('search').onsubmit=e=>{e.preventDefault();refresh();if(innerWidth<=820)(current?detail:byId('empty')).scrollIntoView({block:'start'})};
-byId('clear').onclick=()=>{q.value='';mode='all';refresh()};
+q.oninput=()=>{if(!q.value.trim())lastPartSearch='';refresh()};
+byId('search').onsubmit=e=>{
+ e.preventDefault();
+ const request=q.value.trim().match(/^(.+?)\s+(STEP|STP|3D|开孔图?|尺寸图|PDF)$/i);
+ const p=partBrowser.identify(request?.[1]||q.value.trim());
+ if(request&&p){
+   const requested=request[2].toUpperCase();
+   const asset=partBrowser.assets(p)[requested.startsWith('开孔')?'hole':/^(尺寸图|PDF)$/.test(requested)?'size':'step'];
+   q.value=p.model;
+   mode=asset.ready?'all':{step:'3d',size:'pdf',hole:'hole'}[asset.id];
+   refresh(asset.file?.id);
+   trackPart(p);
+   if(asset.ready){previewAsset(p,asset);return}
+ }else{refresh();trackPart(p)}
+ if(innerWidth<=820)(current?detail:byId('empty')).scrollIntoView({block:'start'});
+};
+byId('clear').onclick=()=>{q.value='';mode='all';lastPartSearch='';refresh()};
 byId('guide').onclick=()=>byId('info').showModal();
 byId('copy').onclick=async()=>{
  const url=new URL(location.href);url.search='';url.hash='';url.searchParams.set('file',current.id);
- try{await navigator.clipboard.writeText(url.href);toast(!url.hostname?'已复制本机预览链接，仅此电脑可用':'已复制图纸链接')}catch{window.prompt('复制图纸链接',url.href)}
+ try{await navigator.clipboard.writeText(url.href);toast('已复制图纸链接。')}catch{window.prompt('复制图纸链接',url.href)}
 };
 const labeled=new Set(catalog.filter(d=>!d.series).map(d=>d.model));
 byId('stats').textContent=labeled.size+' 个型号或部件 · '+catalog.filter(isDrawing).length+' PDF · '+catalog.filter(modes.dwg).length+' DWG · '+catalog.filter(model3D).length+' 三维';

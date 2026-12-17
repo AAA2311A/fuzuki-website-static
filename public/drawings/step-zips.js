@@ -1,19 +1,19 @@
 const stepZips = {
   "fz-msdd08-cat5e-stp": {
-    "bytes": 1425587,
-    "sha256": "f140963c97197848ce54ad5b05492f2358d7deeebcfbac56462181ac87e4d663"
+    "bytes": 1425540,
+    "sha256": "c03740a572061dd0e44ab6d7324526122853a7e19c213b6b6e9740ab23193dd1"
   },
   "fz-msdd08-cat6a-stp": {
     "bytes": 83180,
     "sha256": "5239eebb21642bcac93788443b143757eb40a513a2f281875abb351f7d54de4b"
   },
   "fz-msdd90350-stp": {
-    "bytes": 512627,
-    "sha256": "dbee74a9f01ffab60e68f13eabb2da651aeffa191d933c0c9f83da59469ddf35"
+    "bytes": 512560,
+    "sha256": "fd919fa26eebb167a293d52139839831cb1b194d809af5b9274ec2535a6e7269"
   },
   "fz-msdd08-cat6a-90-stp": {
-    "bytes": 1382204,
-    "sha256": "64e0c83d8c5edd27582e450db9094987bfd33646b8a31a8294a76c9d11694446"
+    "bytes": 1382101,
+    "sha256": "faddf141138033d251082d368e8d130d2b729480b9f56df5cbd1a2ae721a80f0"
   },
   "fz-bes16-step": {
     "bytes": 764926,
@@ -24,48 +24,48 @@ const stepZips = {
     "sha256": "ce87a98f917399e1e752244babe41b22e39cccc08f1b9bbd4aa673262833a805"
   },
   "fz-a828-stp": {
-    "bytes": 8072069,
-    "sha256": "5053eaacaf5de73c53b53457375285eb81b6ff7ce37cfb767e479760731ca7b8"
+    "bytes": 8072016,
+    "sha256": "081e5a1ca4b49946c4da94bb73395b23847f63ee785a2c689e914d3d785898b9"
   },
   "fz-m0111-stp": {
-    "bytes": 4364525,
-    "sha256": "7e686e9b72aeedee55ac95185932de5fc44f01015274a16226a275dd1eab9af0"
+    "bytes": 4364326,
+    "sha256": "cc613458bae85d3fdd0762ab97b862a3a56b9d9c76ebf1f18d874d2755bdd0b2"
   },
   "fz-m1000-stp": {
-    "bytes": 3266562,
-    "sha256": "3f4b2aeb909267f6f3622d9e193cce270d399d786b51a70e0eeac9f2730b6574"
+    "bytes": 3266482,
+    "sha256": "7bd877749e3275005694c5bfd33e908b01679ca490bd9cec68d89669f8952266"
   },
   "fz-08-20-usb3-0-90-stp": {
-    "bytes": 852062,
-    "sha256": "6a6fa42e51ec7d8f329a0988cf2452825eff2909db1e9487122290a3204d5409"
+    "bytes": 851971,
+    "sha256": "3fac0a105bb413437747dabc9c1c1a79bf0876aced55eb068722e0ad30cfd43d"
   },
   "fz-plug-stp": {
-    "bytes": 523509,
-    "sha256": "f4623592f56da803f136577137171e5f3904a2d3b794eb26d9ffd3592674e1a0"
+    "bytes": 523362,
+    "sha256": "65578f13b363ff73fe2a0fe5c1edfcf406791cb8b27c8160068651053fdbb0c3"
   },
   "fz-msdd90325-typec-stp": {
-    "bytes": 470676,
-    "sha256": "60b4fe66d5d763a34e1068a393831269cc663065840c05495c64a470b39fb568"
+    "bytes": 470592,
+    "sha256": "b297b8809eeb8f67ffb5f61cabdf0057cbb3abfe0658f7ffbe471b66260a761c"
   },
   "fz-x5rj45-cat6a-step": {
     "bytes": 190918,
     "sha256": "dc11973d2c5fb68bd5a69cf22c0f932bad3b8504308420ebfd4725fb1ca740b7"
   },
   "fz-08-8-hdmi-stp": {
-    "bytes": 1367048,
-    "sha256": "3895ce76e76360b4cbe15bc12d7142f18d79ad91667533883cb296d66118be29"
+    "bytes": 1366968,
+    "sha256": "6d6d8a5c70d449667162fdca197bc6d14fed168952c900ab09e6b443f1314eaf"
   },
   "fz-k-step": {
     "bytes": 390068,
     "sha256": "bcc67fe24578bbfd357c2df320f8d25afdd4e40785d8187a13da99a296a2e8b3"
   },
   "fz-08-7-type-c-stp": {
-    "bytes": 1107462,
-    "sha256": "5551560a157c7a7fffb475490fb14606d8cea3d815cf80617e7e799a5e2bd24a"
+    "bytes": 1107356,
+    "sha256": "20b9e46d2dd96313de8ee9ebc10dd4c99d0794a8f55e5a3f3e4e4b17e5db0cf7"
   },
   "fz-msdd08-usb-ab-stp": {
-    "bytes": 796929,
-    "sha256": "3b4be7761fa4f840cce549bb5aac2a2938ca298c5ac25b6077e8039d65c46f17"
+    "bytes": 796790,
+    "sha256": "9b181daa937372c45c6e8a5f7c08915f7536b249558f97272b960647ce58fab1"
   },
   "fz-msdd90325-usb3-0-0-5m-step": {
     "bytes": 881582,
@@ -76,24 +76,24 @@ const stepZips = {
     "sha256": "9ef54e2df6a30d19a39200cd9185b0274768b465f8fedc9521b0b93f39e06854"
   },
   "fz-k-01110-5110050-stp": {
-    "bytes": 4485748,
-    "sha256": "94eebed8abc66efa334f6d9b1208aabff24eef3863c8260fbb48251ba89e497d"
+    "bytes": 4485688,
+    "sha256": "0f3b8d7ac590b5e7963bf1fb8b2ce735b8957e65039f32868038483db62b2a0d"
   },
   "fz-msdd30581-stp": {
-    "bytes": 6478363,
-    "sha256": "3fcc55895cb7ef6e7ea25eaa6f82aa4e65f1c692caab81006a94347d31ade5b7"
+    "bytes": 6478406,
+    "sha256": "a169c46f5409d10b557268a9fb0572dc9d87c82a33bdf66ee9abc9d6f96ed14c"
   },
   "fz-bes24-step": {
     "bytes": 953969,
     "sha256": "d76b42bb523756f0eb7a5623416dcdcb0b31498c5bfa37073f620e8dddab2bac"
   },
   "fz-08-12-tv-stp": {
-    "bytes": 1169430,
-    "sha256": "44167656734f09f8b7763e5059899b5a402c2d1a73f1532b757890ac50608222"
+    "bytes": 1169349,
+    "sha256": "8e56dd0101dcf2e52a771899982a34510c59c64d39374f4b4e52222262b28e11"
   },
   "fz-bes10-stp": {
-    "bytes": 1193189,
-    "sha256": "aa934b71866fdf6762e6488b19baafdd970c31b7454cc28ca0c6c608f68c2995"
+    "bytes": 1193061,
+    "sha256": "fa7c5f2aeeb7ae6faed55730bbfeb11fe83723be33f53b07a05f986382a88fa5"
   },
   "fz-msdd90325-2usb3-0aa-0-5m-step": {
     "bytes": 354181,

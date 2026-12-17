@@ -14,10 +14,10 @@ const fzProductFaq = (() => {
   add(['MSDD08-CAT5E', 'MSDD08-CAT6', 'MSDD08-CAT6A'],
     ['随货有网线和安装螺丝吗？', '这款标准转接座前后都是 RJ45 母口。随货有安装螺丝，连接两端的网线请自备。'],
     ['Are mounting screws and Ethernet cables included?', 'Both sides of this standard coupler have RJ45 female sockets. Mounting screws are included. Supply your own Ethernet cables.']);
-  // Row 6. The third standard RJ45 variant is outside this drawing comparison.
-  add(['MSDD08-CAT5E', 'MSDD08-CAT6A'],
-    ['面板开孔和两个螺丝孔怎么定位？', '标准款图纸标注矩形开孔 18.3 × 22.9 mm，另开两个 Ø4 mm 安装孔，孔中心距 29 mm。'],
-    ['What cutout and fixing holes does this model need?', 'The standard drawing specifies an 18.3 × 22.9 mm rectangular cutout and two Ø4 mm mounting holes, 29 mm centre to centre.']);
+  // Catalog 20250506 second edition, shared cutout only.
+  add(['MSDD08-CAT5E', 'MSDD08-CAT6', 'MSDD08-CAT6A'],
+    ['面板开孔和两个螺丝孔怎么定位？', 'MSDD08 系列通用矩形开孔 18.3 × 22.9 mm，另开两个 Ø4 mm 安装孔，孔中心距 29 mm。'],
+    ['What cutout and fixing holes does this model need?', 'MSDD08 models share an 18.3 × 22.9 mm rectangular cutout and two Ø4 mm mounting holes, 29 mm centre to centre.']);
   // Rows 310 and 312, reconciled with the product record for the earlier drawing.
   add(['MSDD90401S-CAT5E'],
     ['最大板厚是 5 mm 还是 6 mm？', '现款按 Ø30 mm 开孔，背面螺母固定，最大板厚 6 mm。旧版图纸标注 5 mm，加工前请核对供货版本。'],
@@ -46,7 +46,7 @@ const fzProductFaq = (() => {
     ['Which fixing-hole pattern should I use?', 'The 2026 catalogue shows an 86 × 36 mm cutout and four Ø5.8 mm holes on 103 mm horizontal and 32 mm vertical centres. The shop STEP model has Ø6 mm holes on 104 × 32 mm centres. Confirm the drawing for the supplied revision before machining.']);
 
   function forModel(model, lang) {
-    if (typeof model !== 'string') return [];
+    if (!model) return [];
     const key = model.normalize('NFKC').trim().toUpperCase();
     return (entries.get(key) || []).map(item => lang === 'en' ? item.en : item.zh);
   }

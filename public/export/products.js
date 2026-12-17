@@ -17,8 +17,8 @@ const products = [
    "maxPanelThicknessMm": "Current version up to 6 mm. The earlier drawing specifies 5 mm. Confirm the supplied revision before installation."
   },
   "conflict": false,
-  "source": "cea4749c-3e93-8c59-8f3a-132f9c6ee5fb",
-  "pdf": "/media/e8db4a5a-ae6a-89b9-92b2-3d03d5c53bc4.pdf"
+  "source": "fc0ea3f0dca0222b71c4397e231f450d",
+  "pdf": "/api/v1/public/files/e8db4a5a-ae6a-89b9-92b2-3d03d5c53bc4/download?releaseId=02e7b390-494f-4136-a645-266a60b83492"
  },
  {
   "id": 24,
@@ -34,8 +34,8 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": true,
-  "source": "07910e5e-0b8b-86b3-aa10-44e39576a1a9",
-  "pdf": "/media/144a012b-e4c2-88d0-b562-a81a64a9ab5c.pdf"
+  "source": "144c5b8c17e420027faec07a95cacdf8",
+  "pdf": "/api/v1/public/files/144a012b-e4c2-88d0-b562-a81a64a9ab5c/download?releaseId=02e7b390-494f-4136-a645-266a60b83492"
  },
  {
   "id": 29,
@@ -51,7 +51,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB / Serial / D-sub"
   },
   "conflict": false,
-  "source": "c530b13b-91c2-8c05-9846-c25df2ff6b18"
+  "source": "cbcc1de20b6815afda6130465d9d2d28"
  },
  {
   "id": 15,
@@ -68,7 +68,7 @@ const products = [
    "cable": "1 m"
   },
   "conflict": false,
-  "source": "98224f89-7d91-8167-bbc8-aebd79115047"
+  "source": "eaa186af57a0b6795b068d44d34ce352"
  },
  {
   "id": 3,
@@ -86,7 +86,7 @@ const products = [
    "includedItems": "Mounting screws included. Ethernet cable sold separately."
   },
   "conflict": false,
-  "source": "7baae423-cefb-8e38-9ad5-7df688978a99"
+  "source": "f01bdce78a55039cc3ff9f4d66745449"
  },
  {
   "id": 30,
@@ -103,7 +103,7 @@ const products = [
    "interfaces": "HDMI / Video"
   },
   "conflict": false,
-  "source": "5b59b176-1e6b-8149-87cf-114bcd00a09a"
+  "source": "c697a43c55f935beb7fe507a5addb7f0"
  },
  {
   "id": 35,
@@ -119,7 +119,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB / Serial / D-sub"
   },
   "conflict": false,
-  "source": "5e169d5c-a5e9-8a24-ba26-9fb3d1ca9cee"
+  "source": "a1a87872f345bd93bf3f9c63e721a2b7"
  },
  {
   "id": 22,
@@ -135,7 +135,7 @@ const products = [
    "maxPanelThicknessMm": "4.5 mm"
   },
   "conflict": true,
-  "source": "1e1ae85d-a60d-8372-987c-1c46561b37ae"
+  "source": "df49341d8b60792a1261a290394ad4a0"
  },
  {
   "id": 1,
@@ -153,7 +153,7 @@ const products = [
    "includedItems": "Mounting screws included. Ethernet cable sold separately."
   },
   "conflict": false,
-  "source": "cc9943f9-8b56-8b8f-9a82-1661e14dff7c"
+  "source": "3af0d3b29b2ea3edf34742e0eb491844"
  },
  {
   "id": 20,
@@ -169,7 +169,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "9715dd91-f7e1-8bfb-89ed-6e656bee7a5d"
+  "source": "e38f30cfbe7677ec1839014d12ecdea3"
  },
  {
   "id": 75,
@@ -187,7 +187,7 @@ const products = [
    "outsideDimensions": "83 × 125 mm"
   },
   "conflict": false,
-  "source": "ce28bb2d-ab42-8859-847e-b7b26234ccaf"
+  "source": "ea3457d1f3e170effb01a247ecf40498"
  },
  {
   "id": 70,
@@ -202,7 +202,7 @@ const products = [
    "maxPanelThicknessMm": "6 mm"
   },
   "conflict": true,
-  "source": "68b1ee20-245b-803e-90a1-2cb65e6cd919"
+  "source": "0619f268a3422aa5d11b47a09141d6fa"
  },
  {
   "id": 5,
@@ -220,8 +220,8 @@ const products = [
    "maxPanelThicknessMm": "5 mm"
   },
   "conflict": false,
-  "source": "befd028f-f9ee-80e3-a005-45b6aeda244c",
-  "pdf": "/media/681d3c2f-3f39-8d88-9166-b15fcebb31ef.pdf"
+  "source": "3057c25bce86f108fe061de532ec8aab",
+  "pdf": "/api/v1/public/files/681d3c2f-3f39-8d88-9166-b15fcebb31ef/download?releaseId=02e7b390-494f-4136-a645-266a60b83492"
  },
  {
   "id": 50,
@@ -238,7 +238,7 @@ const products = [
    "interfaces": "HDMI / Video"
   },
   "conflict": false,
-  "source": "32458a75-1d71-81e5-85e6-9f6cd4393166"
+  "source": "8ed8fc3496273c613b385549afaaf34b"
  },
  {
   "id": 55,
@@ -254,7 +254,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB"
   },
   "conflict": false,
-  "source": "28839cb8-208e-81bf-8522-1160ceb35680"
+  "source": "53d28f69c0e1cb7d413d3ca473c50cf2"
  },
  {
   "id": 45,
@@ -270,7 +270,7 @@ const products = [
    "maxPanelThicknessMm": "4.5 mm"
   },
   "conflict": true,
-  "source": "841cb789-f1e9-8a8a-a0af-d27beadef26e"
+  "source": "726d426c59bd8e59817801b3f08326c0"
  },
  {
   "id": 6,
@@ -286,7 +286,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "4ee0ee03-ff32-83ec-99bf-ef03772399e4"
+  "source": "40cb5e811d9a24ee6c12264fd54c817c"
  },
  {
   "id": 9,
@@ -302,7 +302,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "fbe8123f-6c79-85f4-9c2d-fe23c15c0558"
+  "source": "46dafa093a4b42091edcfa2a474189ae"
  },
  {
   "id": 112,
@@ -318,7 +318,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB"
   },
   "conflict": false,
-  "source": "51ed2dfe-9539-8da2-a5ce-caa346f11fb0"
+  "source": "6414b18d69c14e03b7fa5bd9409c31a4"
  },
  {
   "id": 71,
@@ -333,7 +333,7 @@ const products = [
    "maxPanelThicknessMm": "6 mm"
   },
   "conflict": true,
-  "source": "52e2abd5-8d78-8914-ade1-aeb17ddf6a82"
+  "source": "d9ba3d51c10e7c631ec9f0f9623543ff"
  },
  {
   "id": 10,
@@ -349,8 +349,8 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": true,
-  "source": "494bf911-7123-8320-81bf-a0fa98e10bf7",
-  "pdf": "/media/8020f2f9-b3b3-891f-92ff-76b9c284d1d6.pdf"
+  "source": "556934d5e103ffe53492b9967e70cb09",
+  "pdf": "/api/v1/public/files/8020f2f9-b3b3-891f-92ff-76b9c284d1d6/download?releaseId=02e7b390-494f-4136-a645-266a60b83492"
  },
  {
   "id": 12,
@@ -366,7 +366,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "90cda935-04f6-8fb4-8d1f-b71038e9bf76"
+  "source": "3e482e4e6410292087ada4e483bf94a9"
  },
  {
   "id": 2,
@@ -384,7 +384,7 @@ const products = [
    "includedItems": "Mounting screws included. Ethernet cable sold separately."
   },
   "conflict": false,
-  "source": "bce407cd-8282-8c58-9f8f-7c72ec93ecf4"
+  "source": "31896bf66ec695ff3bda18b96615a6f5"
  },
  {
   "id": 4,
@@ -399,8 +399,8 @@ const products = [
    "orientation": "180°"
   },
   "conflict": true,
-  "source": "4f8ce36a-9049-8bdb-9f73-fdadd0f6f008",
-  "pdf": "/media/3016942c-708e-81ea-9687-00994714c76b.pdf"
+  "source": "f44bcc995ad5f9433ec9c89215d3a881",
+  "pdf": "/api/v1/public/files/3016942c-708e-81ea-9687-00994714c76b/download?releaseId=02e7b390-494f-4136-a645-266a60b83492"
  },
  {
   "id": 7,
@@ -417,7 +417,7 @@ const products = [
    "cable": "0.5 m"
   },
   "conflict": false,
-  "source": "2df1baec-e0d1-82e6-aafc-bfbad08406cb"
+  "source": "890e921a6e8b3a2f1445f28b39d0a8ae"
  },
  {
   "id": 8,
@@ -433,7 +433,7 @@ const products = [
    "orientation": "180°"
   },
   "conflict": false,
-  "source": "194e9cb8-dcf9-8f42-a874-825da1f9e0ac"
+  "source": "5e08a23201ab0a2dc9fcab2b6d858d1e"
  },
  {
   "id": 11,
@@ -450,7 +450,7 @@ const products = [
    "cable": "0.3 m"
   },
   "conflict": false,
-  "source": "3dee416b-0e1b-8d39-88d8-fad1f8989e50"
+  "source": "e60794a1c290d8dbd019640ce5ab3848"
  },
  {
   "id": 13,
@@ -467,7 +467,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "42de3c43-6d36-804e-86ae-33305be0fd98"
+  "source": "fdf7c370a796c77c910f7df5821ade7a"
  },
  {
   "id": 14,
@@ -483,8 +483,8 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "ebe2e7b3-40f6-8dd9-98ef-55169b9266ff",
-  "pdf": "/media/2ff70e1c-f5ab-8869-803d-1797e381d3d2.pdf"
+  "source": "29fd01c795130e9a70e0cef1ea52a199",
+  "pdf": "/api/v1/public/files/2ff70e1c-f5ab-8869-803d-1797e381d3d2/download?releaseId=02e7b390-494f-4136-a645-266a60b83492"
  },
  {
   "id": 16,
@@ -501,7 +501,7 @@ const products = [
    "orientation": "180°"
   },
   "conflict": false,
-  "source": "8587dbd4-fcdb-831a-9ccc-6c611a01df64"
+  "source": "feb1e99ac01dac2c2a2c0fb8b6b3139f"
  },
  {
   "id": 17,
@@ -517,7 +517,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "5122cf2b-55f9-80c5-819f-0404005c3289"
+  "source": "0d57a0a3e91a42a321f890515ecf85c6"
  },
  {
   "id": 19,
@@ -527,7 +527,7 @@ const products = [
   "photo": "images/19.webp",
   "specs": {},
   "conflict": false,
-  "source": "15845601-c6fa-862b-8bc2-52f14158961a"
+  "source": "5857afaabd2bb9cf9fa993a669096e41"
  },
  {
   "id": 23,
@@ -543,7 +543,7 @@ const products = [
    "maxPanelThicknessMm": "4.5 mm"
   },
   "conflict": true,
-  "source": "3dc03862-602d-877a-8936-fe8981a161d8"
+  "source": "7da8a5511bcb7a11eb282dff5ac7543a"
  },
  {
   "id": 25,
@@ -559,7 +559,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB / Serial / D-sub"
   },
   "conflict": false,
-  "source": "aef67753-6ceb-8aef-8221-be4e2ede79e6"
+  "source": "9ffd069c9f90a2a614f12b3eb47bf873"
  },
  {
   "id": 26,
@@ -576,7 +576,7 @@ const products = [
    "cable": "3 m"
   },
   "conflict": false,
-  "source": "39f73016-45cf-889d-8925-7f72064ba8c8"
+  "source": "0955503c039a46cf892915590aa7286f"
  },
  {
   "id": 27,
@@ -593,7 +593,7 @@ const products = [
    "cable": "5 m"
   },
   "conflict": false,
-  "source": "9e10e55d-65ef-8bbd-9ba7-269ecf358821"
+  "source": "51ebbfd5f57415507409fc9cfbfffd5b"
  },
  {
   "id": 28,
@@ -609,7 +609,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "18b4ae7c-c14b-82bc-8acc-82c9922cb878"
+  "source": "d2f88341541311f604f6a880485143c5"
  },
  {
   "id": 31,
@@ -626,7 +626,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "d08c353c-dc43-8d01-8cab-4521c9ed2c9f"
+  "source": "2ee781bf245aa7f7c1bd896a8a8f4abd"
  },
  {
   "id": 32,
@@ -642,7 +642,7 @@ const products = [
    "connection": "Female-to-female"
   },
   "conflict": false,
-  "source": "018746c4-4b60-82d1-be02-4eb2809d8093"
+  "source": "fd3908bc84945761e45fa83e28e2084f"
  },
  {
   "id": 33,
@@ -658,7 +658,7 @@ const products = [
    "orientation": "Forward orientation"
   },
   "conflict": false,
-  "source": "1b736af7-f766-8546-9ab4-7e0e28cf41dc"
+  "source": "0b7e4441b82f5eea2d73d317291d536c"
  },
  {
   "id": 34,
@@ -674,7 +674,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "3538f36b-c28e-8015-8358-fdf1e0e1a1ee"
+  "source": "8b6eee3c40ff0d717beb98fd58faaa59"
  },
  {
   "id": 36,
@@ -689,7 +689,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "7ab60e9b-e508-8101-b0ba-95716c75c7bd"
+  "source": "1be075f53f81944ee79e4e15631b31ca"
  },
  {
   "id": 37,
@@ -704,7 +704,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "18150701-045e-846e-b9d6-478422959713"
+  "source": "a155c2e5b7b7f84175a73561f0b8a8ea"
  },
  {
   "id": 38,
@@ -721,7 +721,7 @@ const products = [
    "cable": "2 m"
   },
   "conflict": false,
-  "source": "a19a3c5e-86dd-8f91-8839-23bd65aa71e2"
+  "source": "ebcf280947cbb9a9dd4f764523983006"
  },
  {
   "id": 39,
@@ -736,7 +736,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "fb477c09-e752-889e-b0c6-5d7d4570d788"
+  "source": "4b30d8e83bc7003c81e304931ea8baa1"
  },
  {
   "id": 40,
@@ -752,7 +752,7 @@ const products = [
    "cable": "5 m"
   },
   "conflict": false,
-  "source": "1b80367d-505b-8416-9445-e701aa37b014"
+  "source": "7948984f14a5e131279204f617747168"
  },
  {
   "id": 41,
@@ -767,7 +767,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "3807d886-4fce-8166-8f04-5e6cd9314873"
+  "source": "62c190527329cdc9cce88ede3f7a55b4"
  },
  {
   "id": 43,
@@ -784,8 +784,8 @@ const products = [
    "maxPanelThicknessMm": "4.5 mm"
   },
   "conflict": false,
-  "source": "ca30d04a-9d76-8099-a547-4e829aa351ff",
-  "pdf": "/media/0cc57848-a42c-8d28-9450-cf985b4abffc.pdf"
+  "source": "19234d6b84df1a30ab3cbe526b5318b8",
+  "pdf": "/api/v1/public/files/0cc57848-a42c-8d28-9450-cf985b4abffc/download?releaseId=02e7b390-494f-4136-a645-266a60b83492"
  },
  {
   "id": 44,
@@ -802,7 +802,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "0f94e67a-a158-8531-9425-38beb15bbfd9"
+  "source": "d3653add6ef5755d6a8b85fe472a2126"
  },
  {
   "id": 46,
@@ -818,7 +818,7 @@ const products = [
    "orientation": "Reverse orientation"
   },
   "conflict": false,
-  "source": "c8097f4b-6147-82e0-8d7d-7c5723dabfe9"
+  "source": "64a24c67252f8888a0b5004e888ed0a7"
  },
  {
   "id": 47,
@@ -834,7 +834,7 @@ const products = [
    "cable": "0.6 m"
   },
   "conflict": false,
-  "source": "8f9b962b-f127-8f22-a6d5-d87c4d836b6b"
+  "source": "89d460388540ff2c98db60b050c1cb9a"
  },
  {
   "id": 48,
@@ -851,7 +851,7 @@ const products = [
    "maxPanelThicknessMm": "6 mm"
   },
   "conflict": false,
-  "source": "d615fc1b-b5e2-8eb1-9d28-cb6d35dbf2f5"
+  "source": "d16047a6ded8b993bc17a00f117c0dc0"
  },
  {
   "id": 49,
@@ -868,7 +868,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "ceb9871d-b238-83b7-8ac4-9097b7704e99"
+  "source": "4070474fab645c65dd1195fb240595a5"
  },
  {
   "id": 51,
@@ -885,7 +885,7 @@ const products = [
    "cable": "0.5 m"
   },
   "conflict": false,
-  "source": "cd26f775-3a13-8f2e-a55e-9e95279ce3b0"
+  "source": "042e30345a294aca159138244b303808"
  },
  {
   "id": 52,
@@ -901,7 +901,7 @@ const products = [
    "cable": "3 m"
   },
   "conflict": false,
-  "source": "39e539ab-7cab-81fe-b8ab-251139be332f"
+  "source": "cb27e8fb4538577c07a58a97002da719"
  },
  {
   "id": 53,
@@ -917,7 +917,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "46f711c3-d379-8383-a82a-a5b1a3d96d00"
+  "source": "30eac91f660694f506ad862a9ddd1762"
  },
  {
   "id": 54,
@@ -934,7 +934,7 @@ const products = [
    "cable": "3 m"
   },
   "conflict": false,
-  "source": "db2b486a-ac62-8704-921a-f01717d66915"
+  "source": "1ab86954f63a106c8d58d749c1ed6a89"
  },
  {
   "id": 56,
@@ -951,7 +951,7 @@ const products = [
    "maxPanelThicknessMm": "4.5 mm"
   },
   "conflict": false,
-  "source": "7e4741de-33d9-8f62-8c5a-9f81ad2a655f"
+  "source": "613576bc06fa401b3c1ea819a03cf4e3"
  },
  {
   "id": 57,
@@ -968,7 +968,7 @@ const products = [
    "cable": "2 m"
   },
   "conflict": false,
-  "source": "650e3495-0d78-81d3-8334-43c4c6e8bfb3"
+  "source": "171f4ac6a01fcbddfe95eef8a8dd8963"
  },
  {
   "id": 58,
@@ -984,7 +984,7 @@ const products = [
    "orientation": "Forward orientation"
   },
   "conflict": false,
-  "source": "63f59165-4128-811d-9cce-d21b28694649"
+  "source": "032b76d6bf73e538cac4abeca3e36e96"
  },
  {
   "id": 59,
@@ -1000,7 +1000,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "1b0b5fe4-fe27-8f44-bce6-69ea195ee5f4"
+  "source": "6e0d6f6d302678c73285eac774cc5711"
  },
  {
   "id": 60,
@@ -1016,7 +1016,7 @@ const products = [
    "maxPanelThicknessMm": "4.5 mm"
   },
   "conflict": true,
-  "source": "46f7eaea-4538-8975-afdd-b3775064a4ef"
+  "source": "691f04dd2d1386673eab4d593828c6b1"
  },
  {
   "id": 61,
@@ -1032,7 +1032,7 @@ const products = [
    "maxPanelThicknessMm": "4.5 mm"
   },
   "conflict": true,
-  "source": "f65b3812-192d-83cf-b69f-54bdbca3050b"
+  "source": "91e19a6f3122d28a8c909b9d113b5f0d"
  },
  {
   "id": 62,
@@ -1050,7 +1050,7 @@ const products = [
    "outsideDimensions": "83 × 125 mm"
   },
   "conflict": false,
-  "source": "11acf2a6-b520-8333-b6b1-5fe2cfb14ff8"
+  "source": "7a1647cd97437507bd4584ed90e9ed98"
  },
  {
   "id": 63,
@@ -1067,7 +1067,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "3fb1b999-a430-84ae-bfb9-e8f2663ef9a1"
+  "source": "0853e4d6477fd11cf90e22a15f00ca92"
  },
  {
   "id": 64,
@@ -1083,7 +1083,7 @@ const products = [
    "interfaces": "Fibre"
   },
   "conflict": false,
-  "source": "93c792d7-533f-8867-86c8-bbb333e09c16"
+  "source": "6cce0c509ded40946ba5a7cb6fd4bd64"
  },
  {
   "id": 65,
@@ -1098,7 +1098,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "d6f8816d-d5ac-8497-8ec8-ff53b3c7da09"
+  "source": "bbc4103f4c357575a8e530e58bb41372"
  },
  {
   "id": 66,
@@ -1114,7 +1114,7 @@ const products = [
    "maxPanelThicknessMm": "4.5 mm"
   },
   "conflict": true,
-  "source": "d1eda795-ccaa-8471-a363-dca25db8de80"
+  "source": "d4da46f2a1d2376d016fe7533d0e364c"
  },
  {
   "id": 67,
@@ -1130,7 +1130,7 @@ const products = [
    "maxPanelThicknessMm": "4.5 mm"
   },
   "conflict": true,
-  "source": "dd727d46-1468-8d7f-b85d-7a1eb2dc0e98"
+  "source": "bff8a75584be92b70b53597026f7beb1"
  },
  {
   "id": 68,
@@ -1145,7 +1145,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "8a1c93d7-614a-8dd8-bf17-5d65d78a63c2"
+  "source": "8ff6d836f9c340ac8b689b9abc1387d6"
  },
  {
   "id": 69,
@@ -1161,7 +1161,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "5b07f3e7-2e52-8d19-b1dd-64c8ee1ce002"
+  "source": "f4326117f7335108519fb14a0c15db45"
  },
  {
   "id": 72,
@@ -1178,7 +1178,7 @@ const products = [
    "maxPanelThicknessMm": "6 mm"
   },
   "conflict": false,
-  "source": "c14fac3b-2f03-8cdd-b3d8-49c8bca1f3a0"
+  "source": "6ac74831bb445b65006821783d2f6e43"
  },
  {
   "id": 73,
@@ -1195,7 +1195,7 @@ const products = [
    "interfaces": "HDMI / Video"
   },
   "conflict": false,
-  "source": "50d31490-163d-8378-a98c-f9fcfb9f929b"
+  "source": "b9c3f007a923b27cbdd172dcc22afe93"
  },
  {
   "id": 74,
@@ -1211,7 +1211,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "7f467761-905a-847f-bf2e-4cf10b0bf47e"
+  "source": "800d038962f79cada923bba69b0fd78f"
  },
  {
   "id": 76,
@@ -1227,7 +1227,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB / Power"
   },
   "conflict": false,
-  "source": "8f3d2725-b1a0-8192-9e33-3dc80e385905"
+  "source": "d041de1c078028963b5d114b0c52b99c"
  },
  {
   "id": 77,
@@ -1243,7 +1243,7 @@ const products = [
    "orientation": "Reverse orientation"
   },
   "conflict": false,
-  "source": "96306c82-12b1-8e59-8b51-3b42523d524a"
+  "source": "6fbfae08c7a8d5af81f557cdc48c43b0"
  },
  {
   "id": 78,
@@ -1259,7 +1259,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB / Power / Serial / D-sub"
   },
   "conflict": false,
-  "source": "31943cbf-e056-800e-86d6-1838e79cacb8"
+  "source": "97b099e0169762195d37b44d635d1c37"
  },
  {
   "id": 79,
@@ -1275,7 +1275,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB / Serial / D-sub"
   },
   "conflict": false,
-  "source": "a6aadb2e-2de3-837a-9411-a8f709365e1a"
+  "source": "f7c67b99d322146420ff93d9593bdd99"
  },
  {
   "id": 80,
@@ -1290,7 +1290,7 @@ const products = [
    "maxPanelThicknessMm": "6 mm"
   },
   "conflict": true,
-  "source": "785553fb-2071-8c3d-a57d-b831db61fc10"
+  "source": "a1d08323c25591119b4192d00edb3123"
  },
  {
   "id": 81,
@@ -1307,7 +1307,7 @@ const products = [
    "cable": "1 m"
   },
   "conflict": false,
-  "source": "def1be2b-0cea-83b7-b8c2-5844bf58e628"
+  "source": "7ca89a53974b18a55037f6560a7914b3"
  },
  {
   "id": 82,
@@ -1325,7 +1325,7 @@ const products = [
    "outsideDimensions": "83 × 125 mm"
   },
   "conflict": false,
-  "source": "5dad32b6-c499-8041-9b46-4428d70014e1"
+  "source": "e524c63361b87af682403f95d4449d02"
  },
  {
   "id": 83,
@@ -1341,7 +1341,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "3980159f-3d2b-8e16-a3ca-1b0d87a572bb"
+  "source": "da4fce65f7a3ffa8f74550c2109a4f5f"
  },
  {
   "id": 84,
@@ -1356,7 +1356,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "3e09d2d2-f53e-8ed1-b24f-726b669bf078"
+  "source": "09c33f53a6402f2d60184aec2a5e2139"
  },
  {
   "id": 86,
@@ -1371,7 +1371,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "c1bfc303-818c-83c4-89c7-227af7f3b1df"
+  "source": "f06fa435f10b8759f9297446a16202a8"
  },
  {
   "id": 87,
@@ -1386,7 +1386,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "e4ca4b8f-41fe-810a-b189-0d5244f7afd3"
+  "source": "569c95e018de6f6af698639eec1f84ad"
  },
  {
   "id": 88,
@@ -1402,7 +1402,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB"
   },
   "conflict": false,
-  "source": "39fbf489-223c-848d-a86f-27a554d5b9c9"
+  "source": "a0e13eafc5c1fd7dbfe93e5511e2a298"
  },
  {
   "id": 90,
@@ -1418,7 +1418,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "d7829aa7-bb99-8cc4-96ab-5c8cd8b96642"
+  "source": "88a46e75577f8fcddc94a568fbe087ef"
  },
  {
   "id": 91,
@@ -1434,7 +1434,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB"
   },
   "conflict": false,
-  "source": "8e0c6e8f-e188-8b08-a8ec-846d70460aef"
+  "source": "6e8275f5c3193fc2d991db239a3022f7"
  },
  {
   "id": 92,
@@ -1451,7 +1451,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "c19cc12a-553b-8873-8296-3721313747d2"
+  "source": "96ddf51873d8f6b7250d00aab5146cc4"
  },
  {
   "id": 93,
@@ -1466,7 +1466,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "04b869a9-d707-8a90-9f94-4d3fe306e4b3"
+  "source": "7b2baab451e2bd5a46ccc31e8f2a16f9"
  },
  {
   "id": 94,
@@ -1482,7 +1482,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "ada1d70c-0e7d-8083-a7a5-be7163743f19"
+  "source": "cba1277a88e0da6f5e7a1a2d306f5341"
  },
  {
   "id": 95,
@@ -1498,7 +1498,7 @@ const products = [
    "cable": "1.5 m"
   },
   "conflict": false,
-  "source": "964971dd-c7f6-81c8-a587-d51d97d09c97"
+  "source": "c391acc35998ac280a362328a576c65c"
  },
  {
   "id": 97,
@@ -1514,7 +1514,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "1ed6b0ea-2414-8ce5-9386-b771ba38a9d7"
+  "source": "1808018372606b3306bc2d176b6acd07"
  },
  {
   "id": 98,
@@ -1531,7 +1531,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "ba30f8c4-433e-82c3-af83-079ffb8b8ee6"
+  "source": "2c15e1a7851d0dfae06a12d56aa57094"
  },
  {
   "id": 99,
@@ -1546,7 +1546,7 @@ const products = [
    "maxPanelThicknessMm": "6 mm"
   },
   "conflict": true,
-  "source": "49178ccf-4699-8506-b466-8ebcc3f9b1ec"
+  "source": "986b7f1b5f7b849022fab0091f60cc74"
  },
  {
   "id": 100,
@@ -1562,7 +1562,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "fec6e802-9273-881e-a0b4-dc63605e1ecf"
+  "source": "43ec8d6dd33acb0e124bc47b085e9ff3"
  },
  {
   "id": 103,
@@ -1578,7 +1578,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "da344ca1-4bd9-83f9-8175-d34217719a36"
+  "source": "62d71fb03b94334eaff2ecec9899980e"
  },
  {
   "id": 104,
@@ -1595,7 +1595,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "7919a102-67da-8450-b1a4-8c0d810a6b1f"
+  "source": "61f92c3781d4d8f42238ca15f019ac3c"
  },
  {
   "id": 105,
@@ -1611,7 +1611,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / Serial / D-sub"
   },
   "conflict": false,
-  "source": "4eb96f61-e267-88d8-a632-2ae64026bc75"
+  "source": "b3b5e9d0fc2b4cd8ef9d1c619cb5d0d8"
  },
  {
   "id": 107,
@@ -1628,7 +1628,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "5df807d5-f5f7-8bef-bd53-a6b51a82c613"
+  "source": "7f839ec431dfec7aa958ce6ac2ef2c5f"
  },
  {
   "id": 108,
@@ -1644,7 +1644,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / Power"
   },
   "conflict": false,
-  "source": "0afca465-8e5c-8d7d-93c4-d7fee35cda66"
+  "source": "de48ccaf35afe8ca9200eaa56c770e03"
  },
  {
   "id": 109,
@@ -1660,7 +1660,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "2ac314f3-40d8-88e5-b64d-23051477136f"
+  "source": "5c40f41fdafa8c8b17e6ec3ca3fe7eb6"
  },
  {
   "id": 111,
@@ -1676,7 +1676,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB"
   },
   "conflict": false,
-  "source": "d09f56c9-c09d-8b51-9b6b-2013db10a0f7"
+  "source": "7b2e59beeb85b5230898a3bfdea6d978"
  },
  {
   "id": 113,
@@ -1693,7 +1693,7 @@ const products = [
    "maxPanelThicknessMm": "6 mm"
   },
   "conflict": false,
-  "source": "6b8b94d2-c0f8-856f-b01d-7af5737e75ea"
+  "source": "677043e626c8f8144146498bd606305a"
  },
  {
   "id": 114,
@@ -1708,7 +1708,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "4dbf3d07-23da-8127-9a69-089f7c0e2cb3"
+  "source": "3739755589656600e98a286f9aa549e9"
  },
  {
   "id": 115,
@@ -1723,7 +1723,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "1bcb78d9-91be-81da-913d-6b7bfdeebb47"
+  "source": "489c5233e00946118ff34bacb1a606aa"
  },
  {
   "id": 116,
@@ -1739,7 +1739,7 @@ const products = [
    "cable": "0.3 m"
   },
   "conflict": false,
-  "source": "08134fbe-ad70-8a5b-ba67-5d1fa13693f4"
+  "source": "0b5b91070f4fb19e1647700d1de6ade1"
  },
  {
   "id": 117,
@@ -1755,7 +1755,7 @@ const products = [
    "cable": "1 m"
   },
   "conflict": false,
-  "source": "3915baf5-b3e4-80ac-969f-dd94adb60274"
+  "source": "309a505302a25e627d98c9f28cb4dbb4"
  },
  {
   "id": 118,
@@ -1771,7 +1771,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "17df6c45-23d6-8ab3-b549-aaa18266f861"
+  "source": "4101d5ac1d3898ec736aa0daf74c550f"
  },
  {
   "id": 119,
@@ -1786,7 +1786,7 @@ const products = [
    "mounting": "Panel mounting"
   },
   "conflict": false,
-  "source": "8c952a85-ca36-866e-a351-66153a52feb9"
+  "source": "8f574d9abfefe3ad7440c6ebc2d3df99"
  },
  {
   "id": 120,
@@ -1804,7 +1804,7 @@ const products = [
    "outsideDimensions": "83 × 125 mm"
   },
   "conflict": false,
-  "source": "7b589cc4-1136-814d-ba62-d1d279b2a153"
+  "source": "856222ada9e2da9a35e7fb77f7bd2886"
  },
  {
   "id": 121,
@@ -1822,7 +1822,7 @@ const products = [
    "outsideDimensions": "83 × 125 mm"
   },
   "conflict": false,
-  "source": "f5b34b47-9e32-84a5-9766-0be5c413c770"
+  "source": "cfc1005c8190a61d358cfe7c5b05ff43"
  },
  {
   "id": 122,
@@ -1837,7 +1837,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "c3445f70-3f9d-8e2d-9415-ba27b407979e"
+  "source": "af5bf531658167789c70c94acabe48d9"
  },
  {
   "id": 124,
@@ -1854,7 +1854,7 @@ const products = [
    "orientation": "180°"
   },
   "conflict": false,
-  "source": "266d1576-6bb7-8a18-8151-62940e3b6bc8"
+  "source": "50d67051a9ec4c0ce64c2a97a6fecc0a"
  },
  {
   "id": 125,
@@ -1870,7 +1870,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / Serial / D-sub"
   },
   "conflict": false,
-  "source": "9967a9c4-9adb-8448-b572-62775c2de886"
+  "source": "4a6ff9b27b3f5f4de4458d9c133e7c25"
  },
  {
   "id": 126,
@@ -1885,7 +1885,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "a63d3fda-62f6-8194-939d-7f04486fc27b"
+  "source": "0db8cd2d32c4590a401e2d118b248cb2"
  },
  {
   "id": 127,
@@ -1901,7 +1901,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB / Serial / D-sub"
   },
   "conflict": false,
-  "source": "30b2f81e-3c9c-8eb1-b74a-346c169205a5"
+  "source": "c1cc8278dd78c732028ba3be4b0d1022"
  },
  {
   "id": 129,
@@ -1916,7 +1916,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "356dd4f9-80b4-82c8-9708-208b21a011a2"
+  "source": "39b21def578e5e438ae349a5ec3af975"
  },
  {
   "id": 132,
@@ -1935,7 +1935,7 @@ const products = [
    "outsideDimensions": "65 × 116 mm"
   },
   "conflict": false,
-  "source": "2cb7bd5b-80e0-845b-9ea2-2bcc8aaf0511"
+  "source": "830beb8270b5217293321932cba818cc"
  },
  {
   "id": 133,
@@ -1953,7 +1953,7 @@ const products = [
    "outsideDimensions": "83 × 125 mm"
   },
   "conflict": false,
-  "source": "1c5c8414-d389-8fe1-ac56-62468db58e39"
+  "source": "567fb5054c193dcd2353e698b2a4336e"
  },
  {
   "id": 135,
@@ -1969,7 +1969,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "17afc3b8-18f0-809d-9819-fafb802f7240"
+  "source": "0095205775fa5da85822362b722c08bc"
  },
  {
   "id": 136,
@@ -1985,7 +1985,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "e8403e5b-7d3d-8bc3-bb3e-8a9a6c139731"
+  "source": "62eda4e6f9d519176921cc1ba7e7bdcd"
  },
  {
   "id": 137,
@@ -2000,7 +2000,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "c8f643b1-c7df-84c5-90b8-b8bdc9f8b7ec"
+  "source": "f7e2e7b3fa838fce8b35269d4a8eaaec"
  },
  {
   "id": 138,
@@ -2015,7 +2015,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB"
   },
   "conflict": false,
-  "source": "8dacd353-4a33-81b1-826c-656bdcbba2c2"
+  "source": "358f732c9289dce4cf64ba6199f504f3"
  },
  {
   "id": 140,
@@ -2029,7 +2029,7 @@ const products = [
    "mounting": "Insert"
   },
   "conflict": false,
-  "source": "fc1551b9-29e6-8990-b530-f3f8baa2b597"
+  "source": "3b8986e30b47b42fc321ba5ce8162e0e"
  },
  {
   "id": 141,
@@ -2045,7 +2045,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "c29498d4-c462-8d3e-beae-d2a0348b3571"
+  "source": "9dab22173d441f7220a05e375e4589fc"
  },
  {
   "id": 142,
@@ -2061,7 +2061,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "8a5789d0-4320-8883-901a-b4c378e292cd"
+  "source": "7fef10d6bf32e385cf82c0f49395a045"
  },
  {
   "id": 143,
@@ -2079,7 +2079,7 @@ const products = [
    "outsideDimensions": "83 × 125 mm"
   },
   "conflict": false,
-  "source": "66c80743-f9b7-81d2-9987-887b91f94200"
+  "source": "889a52c83c748bdb5a31260f29f0f20f"
  },
  {
   "id": 144,
@@ -2095,7 +2095,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "dc305f2b-2d13-8b3a-b579-5927c1f33cf8"
+  "source": "31b228b40329f5ef8261bc6001d44e5c"
  },
  {
   "id": 145,
@@ -2111,7 +2111,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "b23e8cd2-a99d-83a9-9011-b0e8e9b7224f"
+  "source": "32eefc107efd6599b882210523387c89"
  },
  {
   "id": 146,
@@ -2127,7 +2127,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB"
   },
   "conflict": false,
-  "source": "45e1f099-f9dc-8c4b-b1d0-033391bdc740"
+  "source": "97e8710d76558c8003638efb144ccd11"
  },
  {
   "id": 147,
@@ -2143,7 +2143,7 @@ const products = [
    "cable": "2 m"
   },
   "conflict": false,
-  "source": "8466f96c-f248-88b8-ad6d-a35754dab93c"
+  "source": "cf40d07366804f30e4ececa4ee93d3db"
  },
  {
   "id": 148,
@@ -2159,7 +2159,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB"
   },
   "conflict": false,
-  "source": "bf41464d-f289-8abc-9d3b-2026d0052ee7"
+  "source": "791a52437bfdba93a8949faa6e42c686"
  },
  {
   "id": 149,
@@ -2175,7 +2175,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB / Serial / D-sub"
   },
   "conflict": false,
-  "source": "7f3d2647-0793-84fb-8281-969210bdd028"
+  "source": "e92eccab7d7b438608e5c3ac3253b62f"
  },
  {
   "id": 150,
@@ -2191,7 +2191,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "e42ee14d-8913-87ce-8c7f-0eb6b10db568"
+  "source": "edca55e22b373cad1cbd42834f688f88"
  },
  {
   "id": 151,
@@ -2207,7 +2207,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "b0a18483-8700-86f5-893d-446140e9735c"
+  "source": "1106b2b4bfff6854034f733512e194e5"
  },
  {
   "id": 152,
@@ -2225,7 +2225,7 @@ const products = [
    "outsideDimensions": "83 × 125 mm"
   },
   "conflict": false,
-  "source": "98bc7746-2f97-8df9-978f-0e8194104fa8"
+  "source": "26840c7c1efdd7d9624112c7b8acd890"
  },
  {
   "id": 153,
@@ -2241,7 +2241,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "a2b3d12b-eccb-86a7-9b20-18254d45661c"
+  "source": "9515be6e7ee80ea5dd9da510e1c62608"
  },
  {
   "id": 154,
@@ -2257,7 +2257,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "eee709a6-b260-8154-8009-e871cba53bf7"
+  "source": "d098985fa60798a6ddc7e30a91657095"
  },
  {
   "id": 155,
@@ -2275,7 +2275,7 @@ const products = [
    "outsideDimensions": "83 × 125 mm"
   },
   "conflict": false,
-  "source": "bb884f0b-7239-8a4a-a76c-02ae4bcc44ce"
+  "source": "b557fe100ab1d2fa081dd43880b47393"
  },
  {
   "id": 156,
@@ -2291,7 +2291,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB / HDMI / Video"
   },
   "conflict": false,
-  "source": "a6dbdd75-40a5-8d77-aeb1-3afb68cf3fe3"
+  "source": "c2a01f0ea9d39579289bd82f3954b8e8"
  },
  {
   "id": 157,
@@ -2307,7 +2307,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / Serial / D-sub"
   },
   "conflict": false,
-  "source": "c62154e6-91b8-8841-b872-9955f589075e"
+  "source": "6cee7f5ef7b0fdb67a82211d1f189b94"
  },
  {
   "id": 158,
@@ -2322,7 +2322,7 @@ const products = [
    "cable": "2 m"
   },
   "conflict": false,
-  "source": "76f4336b-92c9-868e-ac69-7b1a50afd4d2"
+  "source": "804d64f46f29abedc742f50360e580e9"
  },
  {
   "id": 159,
@@ -2337,7 +2337,7 @@ const products = [
    "maxPanelThicknessMm": "6 mm"
   },
   "conflict": true,
-  "source": "b4dafe7a-8222-8924-9214-050fe8191f8c"
+  "source": "f0a8e2acb6ed827e1493347bfc7cce6f"
  },
  {
   "id": 160,
@@ -2353,7 +2353,7 @@ const products = [
    "interfaces": "USB / Power"
   },
   "conflict": false,
-  "source": "718c9461-4cf6-8cc6-819a-665e92dec46d"
+  "source": "81c439cb4f74e568504634e294a41433"
  },
  {
   "id": 161,
@@ -2368,7 +2368,7 @@ const products = [
    "cable": "0.5 m"
   },
   "conflict": false,
-  "source": "36451130-97b4-846c-8f7f-fd6a593864ad"
+  "source": "8a6b309c60c047070e36cccc92dad467"
  },
  {
   "id": 162,
@@ -2383,7 +2383,7 @@ const products = [
    "maxPanelThicknessMm": "6 mm"
   },
   "conflict": true,
-  "source": "0878250f-f022-8802-88cb-d0e5f836a555"
+  "source": "33199c28897e4a3a4bc0e9c1f35ae32f"
  },
  {
   "id": 163,
@@ -2399,7 +2399,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB / Serial / D-sub"
   },
   "conflict": false,
-  "source": "e330a2bc-f39e-8cdc-aae1-783c5563076c"
+  "source": "05c2602354122de2e726511c09811460"
  },
  {
   "id": 164,
@@ -2415,7 +2415,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "4a3796d4-1d4e-8bb3-a749-c982062d41ff"
+  "source": "4247fcb0561c4d2785185f0799948ea7"
  },
  {
   "id": 165,
@@ -2432,7 +2432,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "01f5446a-c498-88fd-a20c-a8752f759b32"
+  "source": "e4ef189a0a54e21003075a2fbf21bc08"
  },
  {
   "id": 166,
@@ -2447,7 +2447,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "3d9f08a4-e7e7-82d4-a53f-e2149e7e24b3"
+  "source": "041090f1ba386764020617c7d44f5b08"
  },
  {
   "id": 167,
@@ -2463,7 +2463,7 @@ const products = [
    "interfaces": "USB / Serial / D-sub"
   },
   "conflict": false,
-  "source": "03ac74e1-2b52-8598-9f24-785679cb9504"
+  "source": "dffa2dec0318d35cfdf36864c790fdbb"
  },
  {
   "id": 168,
@@ -2480,7 +2480,7 @@ const products = [
    "outsideDimensions": "83 × 125 mm"
   },
   "conflict": false,
-  "source": "86ff144f-b930-8b71-a8a6-f4b8e2b84e3e"
+  "source": "f0c2e1f64dca9e798f5fb85cbdeaa726"
  },
  {
   "id": 169,
@@ -2495,7 +2495,7 @@ const products = [
    "mounting": "Panel mounting"
   },
   "conflict": false,
-  "source": "0dcf0d3e-6530-8f12-80dd-334585a2cbb2"
+  "source": "f2b6cd2261e9662340841baa451e8b77"
  },
  {
   "id": 170,
@@ -2510,7 +2510,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "ae4ede20-2a36-853a-9f51-093de9a45617"
+  "source": "a49171cdcfed1c19ed8b08ca304f3b23"
  },
  {
   "id": 171,
@@ -2524,7 +2524,7 @@ const products = [
    "mounting": "Insert"
   },
   "conflict": false,
-  "source": "8b31373e-23a9-8b0f-a4a8-8a0ea337ff6d"
+  "source": "d736b195b86de077302174555a5ce554"
  },
  {
   "id": 172,
@@ -2540,7 +2540,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB"
   },
   "conflict": false,
-  "source": "3f5f5441-5258-8f96-b3c0-5027661bcfea"
+  "source": "6d227c1dad739365fc1aac5ecba60e2f"
  },
  {
   "id": 173,
@@ -2556,7 +2556,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "746e96cd-2187-820d-a453-b1815ca7153b"
+  "source": "c029f08bc9d0cb524da109c641139711"
  },
  {
   "id": 174,
@@ -2572,7 +2572,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "bc7e5b40-4dae-88c8-a66c-fe13fb452d08"
+  "source": "a330b3464380c9df64d667b3176f067f"
  },
  {
   "id": 175,
@@ -2587,7 +2587,7 @@ const products = [
    "mounting": "Screw locking"
   },
   "conflict": false,
-  "source": "8817ab25-9c8d-8957-a68c-168270843070"
+  "source": "e2ed4d59655cf9cf59b5140cdec2bc79"
  },
  {
   "id": 176,
@@ -2601,7 +2601,7 @@ const products = [
    "mounting": "Insert"
   },
   "conflict": false,
-  "source": "49830030-8abc-873c-ac17-1c8835d11ece"
+  "source": "3313a44de91ab0a8cac8598fa73cefa8"
  },
  {
   "id": 177,
@@ -2615,7 +2615,7 @@ const products = [
    "mounting": "Insert"
   },
   "conflict": false,
-  "source": "aebedbaf-f3f7-8853-8ab3-6cefb8ccab8c"
+  "source": "eaad01d1b3ec920fd5aa084d29ca68da"
  },
  {
   "id": 178,
@@ -2630,7 +2630,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "4e287cbb-e803-8523-b5f2-01bc8bf40b63"
+  "source": "6c634542156376860f2a15650cb50db8"
  },
  {
   "id": 179,
@@ -2646,7 +2646,7 @@ const products = [
    "interfaces": "USB / Serial / D-sub"
   },
   "conflict": false,
-  "source": "3c67c042-d02b-862b-b007-e9c10245b486"
+  "source": "9765e8f973af1424fc3671d581bfa3ba"
  },
  {
   "id": 180,
@@ -2661,7 +2661,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "2616de9d-e9f9-871d-a132-55d2251f0432"
+  "source": "aa405b5583e2da6ae4883828c8258f31"
  },
  {
   "id": 181,
@@ -2675,7 +2675,7 @@ const products = [
    "mounting": "Insert"
   },
   "conflict": false,
-  "source": "fda74ab6-26f4-839b-92b4-e9d029165e8d"
+  "source": "14ba7eedbe9ab50ded49f7a09b151a60"
  },
  {
   "id": 182,
@@ -2690,7 +2690,7 @@ const products = [
    "cable": "3 m"
   },
   "conflict": false,
-  "source": "9b0c22a0-7f2b-8a58-99b4-5e464161a11d"
+  "source": "245d664f95b095417353ceffdfda6a6e"
  },
  {
   "id": 183,
@@ -2706,7 +2706,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / Serial / D-sub"
   },
   "conflict": false,
-  "source": "8e1bbac3-1eec-898c-91f0-e36b751e925e"
+  "source": "2e2665cad8b3cf8ad065b7cc4e8eccb4"
  },
  {
   "id": 184,
@@ -2722,7 +2722,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / Serial / D-sub"
   },
   "conflict": false,
-  "source": "5225b3b7-f26f-85d8-b6be-0ce96bf8aa07"
+  "source": "3b70c76adc86b61945c32c8efffa19e4"
  },
  {
   "id": 185,
@@ -2740,7 +2740,7 @@ const products = [
    "outsideDimensions": "83 × 125 mm"
   },
   "conflict": false,
-  "source": "91ddc2f3-3bb2-80d2-b5b9-8f2a9c13c3d4"
+  "source": "6e14a92f851ef4d293fcc4a0bedb660f"
  },
  {
   "id": 187,
@@ -2755,7 +2755,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "c7afa454-8087-8be7-a99c-2433593f0146"
+  "source": "a99b1ad08c5395c4c44a159bfab2e8bd"
  },
  {
   "id": 188,
@@ -2770,7 +2770,7 @@ const products = [
    "mounting": "Rear-nut mounting"
   },
   "conflict": false,
-  "source": "549cb4e9-81de-88eb-8d4d-78b4a75ef3e3"
+  "source": "c44e75a15523d831f44251e378110abf"
  },
  {
   "id": 190,
@@ -2787,7 +2787,7 @@ const products = [
    "orientation": "180°"
   },
   "conflict": false,
-  "source": "0f78cd05-b46e-88cf-834a-7afa51657d35"
+  "source": "d62e5d8c83d9b3e5924bcef4ec9bf00b"
  },
  {
   "id": 192,
@@ -2804,7 +2804,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "b4b94cb5-ae98-8677-abc9-2c9b7dfaf194"
+  "source": "c806c7739c68197be99bfbd5cd254c8c"
  },
  {
   "id": 193,
@@ -2821,7 +2821,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "21992909-8608-89ad-b499-fcd9904996c4"
+  "source": "ff22800eee2303e4e30c00776128c0ea"
  },
  {
   "id": 194,
@@ -2837,7 +2837,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "76c438aa-84f7-8f08-a767-2d303ca03d49"
+  "source": "44ceb0fc55a1de6152485326113c6628"
  },
  {
   "id": 195,
@@ -2851,7 +2851,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "309fbc5d-ccf8-8eef-82b3-7ed6816d3b8c"
+  "source": "06ca0a2c8630232ef5e7078791b32885"
  },
  {
   "id": 196,
@@ -2865,7 +2865,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "8b8ca733-425a-894f-b74c-193beeefb618"
+  "source": "f28a343294ddba25654b87ce22f1ef72"
  },
  {
   "id": 197,
@@ -2879,7 +2879,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "5708db38-f383-8bca-aa0a-7160e96ae95f"
+  "source": "8a04ef792d53e07377bb62ec68a469f4"
  },
  {
   "id": 198,
@@ -2891,7 +2891,7 @@ const products = [
    "material": "ABS"
   },
   "conflict": false,
-  "source": "c9df8e5a-3224-8492-89ff-a441248f68e5"
+  "source": "ce41e2cd1acfe6262ed147b7758c7b4c"
  },
  {
   "id": 199,
@@ -2904,7 +2904,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB / Fibre / Audio"
   },
   "conflict": false,
-  "source": "d07fa765-b6dd-864e-8acf-684d40a3fa47"
+  "source": "d7859c7446b8d4bfa09cc74292e6e008"
  },
  {
   "id": 200,
@@ -2917,7 +2917,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB / Fibre / Audio"
   },
   "conflict": false,
-  "source": "923d65dc-e6d4-87b2-9630-207bc86c269c"
+  "source": "e8b9c1a0ea831584980d7d7cc5ddfdad"
  },
  {
   "id": 201,
@@ -2929,7 +2929,7 @@ const products = [
    "material": "Zinc alloy"
   },
   "conflict": false,
-  "source": "5cf7d5ff-ae36-8f9d-bb6c-b230ed503492"
+  "source": "e20e71d2471e0d21a3b09b65940bdb1a"
  },
  {
   "id": 202,
@@ -2945,7 +2945,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "88a7217a-e0bc-8536-9903-d9e4e2c21eec"
+  "source": "ecbae341cd7109b3ca37e1a9e3971ba0"
  },
  {
   "id": 205,
@@ -2961,7 +2961,7 @@ const products = [
    "cable": "3 m"
   },
   "conflict": false,
-  "source": "1d41005e-d75b-883d-af12-c6a40f3d96c6"
+  "source": "26663418d7fc8a80f66324cd50120716"
  },
  {
   "id": 208,
@@ -2978,7 +2978,7 @@ const products = [
    "cable": "3 m"
   },
   "conflict": false,
-  "source": "3b8c331d-14a9-8270-8d32-7063f4711331"
+  "source": "633f90022080500372780041b0518868"
  },
  {
   "id": 209,
@@ -2993,7 +2993,7 @@ const products = [
    "cable": "3 m"
   },
   "conflict": false,
-  "source": "14ec87ed-d17d-8267-b973-e51d6c5e7309"
+  "source": "2d7e8a121c5957ee341ff27fb20768fb"
  },
  {
   "id": 210,
@@ -3007,7 +3007,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "e02bc94b-c011-880e-a82e-87e6f371f76e"
+  "source": "ac2c7f8703211a8552c045fff5df64d3"
  },
  {
   "id": 211,
@@ -3021,7 +3021,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "be0ad67a-f0f9-8fbf-994a-7e9983aa48a8"
+  "source": "43c627724e7c9774e86acc860bda26dd"
  },
  {
   "id": 213,
@@ -3037,7 +3037,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "e8dcbe98-44a0-8ebb-90b1-d843c36ede06"
+  "source": "d31f29d50d00e8ddc9ec4d9d04dc7dc4"
  },
  {
   "id": 214,
@@ -3053,7 +3053,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "14a33805-d722-8ad3-95f7-88e1b8b57861"
+  "source": "a9fceb8d9c5e8fcbe68f8db8208190fd"
  },
  {
   "id": 215,
@@ -3068,7 +3068,7 @@ const products = [
    "mounting": "Rear-nut mounting"
   },
   "conflict": false,
-  "source": "7bf01380-d2ff-8bb0-be71-02a8974b1e9a"
+  "source": "e133bb8a85ca9dd7e79ce3a4ea056bb4"
  },
  {
   "id": 216,
@@ -3083,7 +3083,7 @@ const products = [
    "mounting": "Rear-nut mounting"
   },
   "conflict": false,
-  "source": "c72141ef-3bd4-8c04-9223-fd9dc3f4ed35"
+  "source": "98f1e26f96f5f8894aa0f979914204d1"
  },
  {
   "id": 217,
@@ -3099,7 +3099,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "9c8a5598-639b-8c67-a56b-ae73a9ed88df"
+  "source": "b482f5f4e5e66e8b294b2393a6ccd600"
  },
  {
   "id": 218,
@@ -3115,7 +3115,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "175fa557-8a6e-88a1-8edf-69f78737bd49"
+  "source": "758b1c35a7ccc48dd6f60669ad5ebcae"
  },
  {
   "id": 219,
@@ -3131,7 +3131,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "f73640a5-edd4-8d6b-9265-997f463c8c2c"
+  "source": "a545b1300788c9f3001beb8f1c4ebdbb"
  },
  {
   "id": 220,
@@ -3147,7 +3147,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "eb0669ac-34cc-8079-bfd1-625be48d3409"
+  "source": "64dce89c8d3279b91384579e265f3409"
  },
  {
   "id": 223,
@@ -3163,7 +3163,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "490a162d-c4c3-8257-a53d-a6076568d263"
+  "source": "57afa22ce86f72dd60b0e165a173c5d9"
  },
  {
   "id": 224,
@@ -3179,7 +3179,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "629d8803-8c51-8324-8949-9d6399ec3f4e"
+  "source": "f7fbe43772316279a2c376bbfd4ddff1"
  },
  {
   "id": 228,
@@ -3195,7 +3195,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "8a997811-17bb-82ff-9589-39ee53bbf5b5"
+  "source": "4f8a8faf0cc0481998af96e0637ac62e"
  },
  {
   "id": 231,
@@ -3210,7 +3210,7 @@ const products = [
    "mounting": "Screw"
   },
   "conflict": false,
-  "source": "bee2209d-7281-8936-9cb6-52a781f3e91e"
+  "source": "cb5a5ab83922afec31979b499511c27d"
  },
  {
   "id": 233,
@@ -3226,7 +3226,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "ad0f883a-fb2f-8e75-9075-8c57e49dbd40"
+  "source": "5d419b68f2fd9bcc5ca21a39d6f13427"
  },
  {
   "id": 234,
@@ -3242,7 +3242,7 @@ const products = [
    "interfaces": "HDMI / Video"
   },
   "conflict": false,
-  "source": "28c2b6c9-ac8e-8762-a79c-59727f6b75b3"
+  "source": "4d535719ef33f882fdc2231ef260ad9c"
  },
  {
   "id": 235,
@@ -3257,7 +3257,7 @@ const products = [
    "mounting": "Rear-nut mounting"
   },
   "conflict": false,
-  "source": "7081c398-4218-8d7c-b2ee-0e2e4cb597d3"
+  "source": "69f8f970e71fd1598d3e35388f5521a1"
  },
  {
   "id": 236,
@@ -3272,7 +3272,7 @@ const products = [
    "mounting": "Rear-nut mounting"
   },
   "conflict": false,
-  "source": "1a935342-e077-8d14-8d06-bf612480b5b9"
+  "source": "ab97b2c02ac3fbaa2cd57a76b2a11c08"
  },
  {
   "id": 237,
@@ -3287,7 +3287,7 @@ const products = [
    "mounting": "Rear-nut mounting"
   },
   "conflict": false,
-  "source": "03423bf0-9494-8d77-8104-76e17ef9c66c"
+  "source": "d6581c9b8ea644de855b1dfe9c01e144"
  },
  {
   "id": 238,
@@ -3303,7 +3303,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "7fd63873-267d-841d-a7e0-35c32d961c95"
+  "source": "9e52686751c9e483d1cfe93789fde5df"
  },
  {
   "id": 239,
@@ -3319,7 +3319,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "08091fe3-f91d-831b-b11b-456aa0b08366"
+  "source": "25664c5699eae6a9b7dcd7255ecc4d22"
  },
  {
   "id": 240,
@@ -3335,7 +3335,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "556946d1-a31e-8829-8a44-4d0ba7b2f311"
+  "source": "d187e0b9b179fa41ac27a693378c0e95"
  },
  {
   "id": 241,
@@ -3351,7 +3351,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "687451ee-3ca9-8dff-a213-1bd76b88da3f"
+  "source": "f5185794cf2e3ef4a1a3ac7a825d2c49"
  },
  {
   "id": 242,
@@ -3367,7 +3367,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "0df42dd9-e5ec-80fd-abc9-2a3d045ff5ba"
+  "source": "aabbb111f343a3118f64dffe6dfc8bfa"
  },
  {
   "id": 244,
@@ -3384,7 +3384,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "fd828936-b364-8424-ba38-c9bf850401db"
+  "source": "8a88663665be6a8a7d41154469784e6f"
  },
  {
   "id": 245,
@@ -3401,7 +3401,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "11948bc6-2d97-888a-b924-ce028ddd0f4c"
+  "source": "aced483b30dd6606f8ea4c2dd1395452"
  },
  {
   "id": 246,
@@ -3417,7 +3417,7 @@ const products = [
    "orientation": "Forward orientation"
   },
   "conflict": false,
-  "source": "eefd55ee-a17f-809f-9dfa-83522fd9799f"
+  "source": "034d03b61dadf9cbe1e2d9385d0f31c8"
  },
  {
   "id": 247,
@@ -3433,7 +3433,7 @@ const products = [
    "orientation": "Forward orientation"
   },
   "conflict": false,
-  "source": "3c272d85-1643-8ec9-9b8a-e340e74f876d"
+  "source": "06ee4bc78cc64b161514153f1b045b0d"
  },
  {
   "id": 249,
@@ -3448,7 +3448,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "4c5a1322-9d3f-8f80-918f-df59b9bba7fc"
+  "source": "3fd5e73bd9ee89a3a0450d995b5776f6"
  },
  {
   "id": 250,
@@ -3460,7 +3460,7 @@ const products = [
    "ipRating": "IP54"
   },
   "conflict": false,
-  "source": "50f0f05f-3a70-878f-a54d-67a1e588240b"
+  "source": "896474d56bd57d455478010b56cf9a16"
  },
  {
   "id": 251,
@@ -3472,7 +3472,7 @@ const products = [
    "ipRating": "IP54"
   },
   "conflict": false,
-  "source": "d745a469-ef50-8894-9079-05357b1a6487"
+  "source": "878b86df6067f15c7d8181d0d34c2748"
  },
  {
   "id": 252,
@@ -3484,7 +3484,7 @@ const products = [
    "ipRating": "IP54"
   },
   "conflict": false,
-  "source": "e32e71bc-0762-8088-b4f6-379e79e75a23"
+  "source": "d7b7e9ad56b09376303a60317180f46c"
  },
  {
   "id": 255,
@@ -3494,7 +3494,7 @@ const products = [
   "photo": "images/255.webp",
   "specs": {},
   "conflict": false,
-  "source": "da3b60a4-c433-8cb8-ade3-00622f230dbf"
+  "source": "376210cb2ff4a4c20a484ef5593785e2"
  },
  {
   "id": 257,
@@ -3506,7 +3506,7 @@ const products = [
    "material": "Halogen-free polycarbonate (PC)"
   },
   "conflict": false,
-  "source": "d5f269f5-efad-8935-83f5-82cf6bc20133"
+  "source": "0ebeb78e14f3d965efe691b1cbc21999"
  },
  {
   "id": 258,
@@ -3518,7 +3518,7 @@ const products = [
    "material": "Halogen-free polycarbonate (PC)"
   },
   "conflict": false,
-  "source": "d4d48a1b-1282-80cf-b928-c5dba249eacb"
+  "source": "4ccda9fd13ea73919dab5a799e9b8de4"
  },
  {
   "id": 259,
@@ -3530,7 +3530,7 @@ const products = [
    "material": "Halogen-free polycarbonate (PC)"
   },
   "conflict": false,
-  "source": "65defdb6-bdba-8d9a-a0dc-54d145c57f5d"
+  "source": "bd586b6dde2f90a9c54e0b86c30218d4"
  },
  {
   "id": 260,
@@ -3542,7 +3542,7 @@ const products = [
    "material": "Halogen-free polycarbonate (PC)"
   },
   "conflict": false,
-  "source": "932863a7-ef27-8dd2-b980-129a51df8563"
+  "source": "53ebd7776259aa47192d801598eb2f9d"
  },
  {
   "id": 261,
@@ -3554,7 +3554,7 @@ const products = [
    "material": "Halogen-free polycarbonate (PC)"
   },
   "conflict": false,
-  "source": "5473f1d0-ea36-844b-bd48-3844ca98b812"
+  "source": "f077438280ce4683cd7e20a02e968c73"
  },
  {
   "id": 262,
@@ -3566,7 +3566,7 @@ const products = [
    "material": "Halogen-free polycarbonate (PC)"
   },
   "conflict": false,
-  "source": "dabcbda4-d789-8fac-addf-a0f8b998f469"
+  "source": "ee1c74fa835a781bc2e83a623708546c"
  },
  {
   "id": 263,
@@ -3578,7 +3578,7 @@ const products = [
    "material": "Halogen-free polycarbonate (PC)"
   },
   "conflict": false,
-  "source": "d3acd252-0b3d-8f4e-9813-bd2949fae410"
+  "source": "d04897da808526cbb05c9262f5f449cb"
  },
  {
   "id": 264,
@@ -3590,7 +3590,7 @@ const products = [
    "material": "Halogen-free polycarbonate (PC)"
   },
   "conflict": false,
-  "source": "a7443576-7ccc-8efe-bcb9-ae35c49cc643"
+  "source": "43973d395820c36c4b7d2635bcfc544e"
  },
  {
   "id": 265,
@@ -3602,7 +3602,7 @@ const products = [
    "material": "Halogen-free polycarbonate (PC)"
   },
   "conflict": false,
-  "source": "6701f33c-4df4-8fd5-a21d-f73ccf6ea7c8"
+  "source": "848194e8a00fbfb6a35afd6fd6eae6d2"
  },
  {
   "id": 266,
@@ -3614,7 +3614,7 @@ const products = [
    "material": "Halogen-free polycarbonate (PC)"
   },
   "conflict": false,
-  "source": "264b57be-8362-8c58-a3eb-40da6b6c56eb"
+  "source": "4935b6c4c1dc0e28c87315ea19fb4e4b"
  },
  {
   "id": 267,
@@ -3626,7 +3626,7 @@ const products = [
    "material": "Halogen-free polycarbonate (PC)"
   },
   "conflict": false,
-  "source": "cd166f8a-816e-871c-b3ba-7ca2354fe039"
+  "source": "90cae440f04c17699e1c25c46df509c5"
  },
  {
   "id": 268,
@@ -3638,7 +3638,7 @@ const products = [
    "material": "Halogen-free polycarbonate (PC)"
   },
   "conflict": false,
-  "source": "bf8b79bf-3b5c-89c8-ab17-59fe410322a5"
+  "source": "089bed6c9864cfdd7d6e8eb729cbf83b"
  },
  {
   "id": 269,
@@ -3650,7 +3650,7 @@ const products = [
    "material": "Halogen-free polycarbonate (PC)"
   },
   "conflict": false,
-  "source": "d994b378-5212-89cb-b7e2-7bfdd6eb9d84"
+  "source": "3d3f02387f8c308288b0fb5ca9cc5499"
  },
  {
   "id": 270,
@@ -3662,7 +3662,7 @@ const products = [
    "material": "Halogen-free polycarbonate (PC)"
   },
   "conflict": false,
-  "source": "4dac7a82-0aa5-866d-bb25-0d5fe10ba552"
+  "source": "2df11aee114b58df9b78a1c9ac26295b"
  },
  {
   "id": 271,
@@ -3674,7 +3674,7 @@ const products = [
    "material": "Halogen-free polycarbonate (PC)"
   },
   "conflict": false,
-  "source": "7c43b061-83fc-88f4-9ea0-ceda5038f1aa"
+  "source": "b265439df619ede80eb50d826fa6c0e4"
  },
  {
   "id": 273,
@@ -3688,7 +3688,7 @@ const products = [
    "mounting": "Panel mounting"
   },
   "conflict": false,
-  "source": "8ad56c68-5516-85c0-9fca-a03dbad091f5"
+  "source": "36762be8cb025b5b3379facd0303d61e"
  },
  {
   "id": 274,
@@ -3702,7 +3702,7 @@ const products = [
    "mounting": "Panel mounting"
   },
   "conflict": false,
-  "source": "50586d89-52e7-8480-a3ae-7695797e672e"
+  "source": "8f44058098a27e31cbee2af9bb07e2a6"
  },
  {
   "id": 276,
@@ -3715,7 +3715,7 @@ const products = [
    "material": "ABS"
   },
   "conflict": false,
-  "source": "97d8b7eb-3c6a-8ca2-bf15-d52b09eefae1"
+  "source": "1384a6e1f6e9bfd4b019fbe1c0e2a59c"
  },
  {
   "id": 278,
@@ -3730,7 +3730,7 @@ const products = [
    "mounting": "Panel mounting"
   },
   "conflict": false,
-  "source": "1c9fd5da-9d9d-8a0d-ad2a-aacb8693b200"
+  "source": "a70fed5fc960b3df4f2c557a1c259444"
  },
  {
   "id": 279,
@@ -3743,7 +3743,7 @@ const products = [
    "material": "PVC"
   },
   "conflict": false,
-  "source": "56db34f0-2f9c-8e36-a3db-c8d21fc24978"
+  "source": "80a20d74446039e363e7c43b6ae32397"
  },
  {
   "id": 280,
@@ -3758,7 +3758,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "1378415c-e71f-847a-a6ed-f6454f2ecbba"
+  "source": "043de61fcce405cc637f622834894564"
  },
  {
   "id": 281,
@@ -3773,7 +3773,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "8b0acb4c-b8c1-8956-ba8c-52ab043ef8b8"
+  "source": "e52216f4b64079fb7d0c36587175f248"
  },
  {
   "id": 282,
@@ -3788,7 +3788,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "75f98e85-e32c-8ce7-9a6e-93ecf972048e"
+  "source": "cd8d924292872bcafae157fc5047fa1c"
  },
  {
   "id": 283,
@@ -3804,7 +3804,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB / Serial / D-sub"
   },
   "conflict": false,
-  "source": "ef9a160b-578e-86dc-9c97-56109b6dd916"
+  "source": "d02c6939517023fa3d9e95a8c86c3d41"
  },
  {
   "id": 284,
@@ -3820,7 +3820,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB"
   },
   "conflict": false,
-  "source": "8140c358-52ee-805c-b488-b49bbc8c10e4"
+  "source": "ec6bf4b72f58e067b5455da6585a531e"
  },
  {
   "id": 285,
@@ -3836,7 +3836,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB / Serial / D-sub"
   },
   "conflict": false,
-  "source": "22d83e7b-bc93-8abc-81ca-71f4dc1ac95d"
+  "source": "e03b4858d5c107ce76503154ff17bf88"
  },
  {
   "id": 286,
@@ -3852,7 +3852,7 @@ const products = [
    "interfaces": "Serial / D-sub"
   },
   "conflict": false,
-  "source": "02811b7c-f248-8cb2-a6b2-6ac155019b2e"
+  "source": "2395b5e199a79d83a38e44766a43e852"
  },
  {
   "id": 287,
@@ -3868,7 +3868,7 @@ const products = [
    "interfaces": "Audio"
   },
   "conflict": false,
-  "source": "5ac074fd-9f79-8d21-b535-fdc5a64fed49"
+  "source": "4146eee8d55cb1934a7ccbf5c4f721a7"
  },
  {
   "id": 288,
@@ -3883,7 +3883,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "c4c07e63-82af-8e62-8f82-edd0eedf02ec"
+  "source": "46155327b7ee2be303d4f47c8b523012"
  },
  {
   "id": 289,
@@ -3899,7 +3899,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB / Serial / D-sub"
   },
   "conflict": false,
-  "source": "1ee86e19-58cf-87c1-ae78-2eec3ad79ecf"
+  "source": "271205311930e821f1aa52f52a41f28c"
  },
  {
   "id": 290,
@@ -3915,7 +3915,7 @@ const products = [
    "interfaces": "HDMI / Video"
   },
   "conflict": false,
-  "source": "ac0d5bb3-3644-8ef4-b46f-08002bbd97fd"
+  "source": "5315f252e92fa44d0f153c1082c7d62e"
  },
  {
   "id": 291,
@@ -3931,7 +3931,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB / Serial / D-sub"
   },
   "conflict": false,
-  "source": "c0aa5528-f399-8f59-a035-303631ba5d3f"
+  "source": "fa031cd0bb40c1b9a972c5e2a41940d1"
  },
  {
   "id": 292,
@@ -3945,7 +3945,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "11508ab6-1694-8848-bfb8-09a3ca73b26e"
+  "source": "174f79c5200642e606e564c5bd3f1730"
  },
  {
   "id": 293,
@@ -3961,7 +3961,7 @@ const products = [
    "interfaces": "USB / Serial / D-sub"
   },
   "conflict": false,
-  "source": "53876a69-f001-8051-ad7c-6e9b2bb7b8fd"
+  "source": "14dcea8679474c1667fa159779ea1a34"
  },
  {
   "id": 294,
@@ -3977,7 +3977,7 @@ const products = [
    "interfaces": "USB / Serial / D-sub"
   },
   "conflict": false,
-  "source": "19547cb5-b237-8d90-be4d-9d4f9429e468"
+  "source": "cfd856a7665ec849fbea6a28c917709c"
  },
  {
   "id": 295,
@@ -3993,7 +3993,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB"
   },
   "conflict": false,
-  "source": "b5104420-f436-8539-be13-5a4d03deea8f"
+  "source": "bd583bd2b69912f4d5b6bc785e0cafdc"
  },
  {
   "id": 296,
@@ -4009,7 +4009,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB / Serial / D-sub"
   },
   "conflict": false,
-  "source": "8ad22f39-d9c2-8e50-b3ca-85e958c1e07b"
+  "source": "25e7eda32ceb5b5f318e0e6dbb623cf8"
  },
  {
   "id": 298,
@@ -4025,7 +4025,7 @@ const products = [
    "interfaces": "Serial / D-sub"
   },
   "conflict": false,
-  "source": "4de22ad0-d6b2-8b55-8243-5752032ad386"
+  "source": "c1e6a8d0e142e710c9c5a047cedab47e"
  },
  {
   "id": 299,
@@ -4041,7 +4041,7 @@ const products = [
    "interfaces": "Serial / D-sub"
   },
   "conflict": false,
-  "source": "a7644881-f8b3-87ba-8c76-eaf441e02fef"
+  "source": "80ad20eaedf8d4beca882e4529cf9c40"
  },
  {
   "id": 300,
@@ -4057,7 +4057,7 @@ const products = [
    "interfaces": "Serial / D-sub"
   },
   "conflict": false,
-  "source": "d1e3f6dc-9414-85ba-84ea-102e2fda85b1"
+  "source": "d9a1852e335c3732a20f938b9ff1ad21"
  },
  {
   "id": 301,
@@ -4075,7 +4075,7 @@ const products = [
    "outsideDimensions": "65 × 116 mm"
   },
   "conflict": false,
-  "source": "18a2c0fc-eb65-8cd3-81b5-fe2bfa19ae90"
+  "source": "292e2ac1eb5d8b739fc5e807cde1529f"
  },
  {
   "id": 302,
@@ -4091,7 +4091,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "257653a0-89ee-8099-bd04-76ffee7b417a"
+  "source": "3b4d7c56c4537318589374439638c476"
  },
  {
   "id": 303,
@@ -4106,7 +4106,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "8d2177c7-ca81-830f-ad99-bccb0329aa6d"
+  "source": "c12f699ddc1e2745bffdabc2c82e66b0"
  },
  {
   "id": 304,
@@ -4121,7 +4121,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "8637f5b8-41ef-890e-a83b-8fd3113809ca"
+  "source": "a06a2aa04571f0d4c621a2ddd02aeb18"
  },
  {
   "id": 305,
@@ -4136,7 +4136,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "fd3a6fcd-ec96-8dc3-9767-ee8817ab4bca"
+  "source": "63474dba180bee06696d45231895e5b4"
  },
  {
   "id": 306,
@@ -4152,7 +4152,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "6c800b86-2964-8505-bece-24efd040dda5"
+  "source": "0776dec10d2902b439b96f479e6c3e43"
  },
  {
   "id": 307,
@@ -4168,7 +4168,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "07f5afe5-050c-8916-a8e4-e7199a39e4e3"
+  "source": "4cc9df53f1b8f7f32ba5937d1d9861d8"
  },
  {
   "id": 308,
@@ -4183,7 +4183,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "3ef299ad-f845-861c-b2ad-8cde0602337f"
+  "source": "1cb017703afe65f888342ead106228a4"
  },
  {
   "id": 309,
@@ -4199,7 +4199,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet"
   },
   "conflict": false,
-  "source": "b17f5267-d431-848f-931c-ba89f2f4e0d7"
+  "source": "d943f95826d32ab7c40d945cfd0b7bc8"
  },
  {
   "id": 310,
@@ -4214,7 +4214,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "b364aacb-6849-8fde-88d6-c11ec1dc4af5"
+  "source": "e936fb852bdf44cfe1c251006c44ee03"
  },
  {
   "id": 312,
@@ -4229,7 +4229,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "360897cd-24b0-892a-b74a-10d82c4b4e7b"
+  "source": "95948990c887c948c0122044b9fed047"
  },
  {
   "id": 313,
@@ -4244,7 +4244,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "de2bf068-aad6-8c19-aa90-2a24690f8193"
+  "source": "18fc7375553c175d1ceac11db23d97b1"
  },
  {
   "id": 314,
@@ -4259,7 +4259,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "3bc34e99-6e9b-88a4-a41b-6bb61cc22a3f"
+  "source": "981c9d72a7af968018348658149e69e3"
  },
  {
   "id": 315,
@@ -4274,7 +4274,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "bdd45928-7252-883d-8295-8d630486cf7c"
+  "source": "6913349a9e90a3981f81df76cea2c25b"
  },
  {
   "id": 317,
@@ -4291,7 +4291,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "ed359bd4-64d8-8b6b-bace-c7d36be4121a"
+  "source": "2fbeb50a1bacf86bbbfe902dcc8b8fc9"
  },
  {
   "id": 318,
@@ -4307,7 +4307,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB"
   },
   "conflict": false,
-  "source": "cd386cb7-637f-8a75-b80a-e85f1c3ab1d8"
+  "source": "5bfd000eb2596ba14f8912378ae42604"
  },
  {
   "id": 319,
@@ -4323,7 +4323,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB / HDMI / Video"
   },
   "conflict": false,
-  "source": "8118c2a8-4069-8618-af9a-9810443e3f95"
+  "source": "21d1a363db21e7718792e35f9a1c5e46"
  },
  {
   "id": 320,
@@ -4339,7 +4339,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB"
   },
   "conflict": false,
-  "source": "0ecd4ddc-1d8f-890d-a00f-7f4514a53f4a"
+  "source": "0b6b41092210e9eb8289c7f4f49e08fb"
  },
  {
   "id": 321,
@@ -4354,7 +4354,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "1782da82-367e-88d9-a94c-ff451c38a1e7"
+  "source": "353508dd70c860f0462ab5d7e9ebc7ee"
  },
  {
   "id": 322,
@@ -4369,7 +4369,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "628b9944-de00-89d1-8bcd-87167c078f7a"
+  "source": "779be1114d64f517c9c752feccaca701"
  },
  {
   "id": 323,
@@ -4384,7 +4384,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "09268aea-2249-81cb-b4ec-6eaf030bef97"
+  "source": "05cef09bd2b600f0a140e5abcdf39da2"
  },
  {
   "id": 324,
@@ -4400,7 +4400,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / HDMI / Video / Serial / D-sub"
   },
   "conflict": false,
-  "source": "ea7c4863-0794-8948-93b1-abe42de644b2"
+  "source": "14d4f05053aa90307af93c8b4350256a"
  },
  {
   "id": 325,
@@ -4415,7 +4415,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "7e078ac0-efa7-8778-9f7c-4af9df63c11e"
+  "source": "16ef3840fb4abd1f11ab19babddef537"
  },
  {
   "id": 326,
@@ -4430,7 +4430,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "9ac9bc6a-e87a-8c59-a394-b5d10e0c04ec"
+  "source": "47acb477e2ab9668d088b4e8e5563cd7"
  },
  {
   "id": 327,
@@ -4445,7 +4445,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "0e7a0304-116c-89c4-83f0-dac88d1ecf8d"
+  "source": "bd1cf0985501145ce3cc99c0a14cdc0b"
  },
  {
   "id": 328,
@@ -4463,7 +4463,7 @@ const products = [
    "outsideDimensions": "83 × 125 mm"
   },
   "conflict": false,
-  "source": "3f22c474-91ae-8f94-8feb-5525616ea727"
+  "source": "9fb79e42efd471e47f9b240d29383e76"
  },
  {
   "id": 329,
@@ -4480,7 +4480,7 @@ const products = [
    "outsideDimensions": "83 × 125 mm"
   },
   "conflict": false,
-  "source": "521a9663-fed7-8e10-a2dd-ec15642cf037"
+  "source": "e9d630861abddb397c029dcb175493e7"
  },
  {
   "id": 331,
@@ -4498,7 +4498,7 @@ const products = [
    "outsideDimensions": "83 × 125 mm"
   },
   "conflict": false,
-  "source": "b43778a8-d1fe-8414-b187-c52af92eea68"
+  "source": "1236846613663d3d17a1fa31380fc096"
  },
  {
   "id": 332,
@@ -4516,7 +4516,7 @@ const products = [
    "outsideDimensions": "83 × 125 mm"
   },
   "conflict": false,
-  "source": "c0be1a74-5072-8336-90a2-32ac3a3e02e9"
+  "source": "05455c48e015102d8b3b8f72ebda6cca"
  },
  {
   "id": 333,
@@ -4534,7 +4534,7 @@ const products = [
    "outsideDimensions": "83 × 125 mm"
   },
   "conflict": false,
-  "source": "d114a79d-f014-8614-8a5c-3960568a2091"
+  "source": "4d9e44ae8da6f2735ce46827952be008"
  },
  {
   "id": 334,
@@ -4552,7 +4552,7 @@ const products = [
    "outsideDimensions": "83 × 125 mm"
   },
   "conflict": false,
-  "source": "6cf4a2d1-7cbb-8bff-bfd7-c2342b061f51"
+  "source": "6b28baef471329cbc6179bf30ff33cf6"
  },
  {
   "id": 335,
@@ -4570,7 +4570,7 @@ const products = [
    "outsideDimensions": "83 × 125 mm"
   },
   "conflict": false,
-  "source": "c016957e-2447-8de7-9550-daf1a368d279"
+  "source": "1e4284d00cd43e84c8509d1327a86bfe"
  },
  {
   "id": 336,
@@ -4588,7 +4588,7 @@ const products = [
    "outsideDimensions": "83 × 125 mm"
   },
   "conflict": false,
-  "source": "4343c921-2706-8c62-b1b6-adc8a5a53f1b"
+  "source": "5ddf026f8495232de73f57acb1de79ed"
  },
  {
   "id": 337,
@@ -4606,7 +4606,7 @@ const products = [
    "outsideDimensions": "83 × 125 mm"
   },
   "conflict": false,
-  "source": "16f07d37-f224-8215-8ae7-4f43791e6ed1"
+  "source": "9e9625eb953d14cc584aeeb121c4fe86"
  },
  {
   "id": 338,
@@ -4624,7 +4624,7 @@ const products = [
    "outsideDimensions": "83 × 125 mm"
   },
   "conflict": false,
-  "source": "d7a77548-8ca1-85b8-8f97-b29f7cf6c8c2"
+  "source": "1561268cf5b449a1c37d5cc7d554d596"
  },
  {
   "id": 339,
@@ -4642,7 +4642,7 @@ const products = [
    "outsideDimensions": "83 × 125 mm"
   },
   "conflict": false,
-  "source": "42c66cba-49ec-8859-85cb-a99cdfd319e5"
+  "source": "599b36d574d4ec87e5e4ebe1038e0977"
  },
  {
   "id": 340,
@@ -4660,7 +4660,7 @@ const products = [
    "outsideDimensions": "83 × 125 mm"
   },
   "conflict": false,
-  "source": "10be0cec-817b-8f28-bd8e-3d3bc3e6f2da"
+  "source": "122421216dade2541b86c506ceb25171"
  },
  {
   "id": 341,
@@ -4676,7 +4676,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "81346348-6b2a-81bd-bf9f-8c46af92a82e"
+  "source": "e3b1ea447405866a728e3a3eeec23da5"
  },
  {
   "id": 342,
@@ -4694,7 +4694,7 @@ const products = [
    "outsideDimensions": "83 × 125 mm"
   },
   "conflict": false,
-  "source": "1bef35ac-4edd-8513-8280-c56f8de97774"
+  "source": "8f2a0d1ce4cc52bceb75cf3a0392dc6d"
  },
  {
   "id": 343,
@@ -4710,7 +4710,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "60f4edb7-33b2-858a-adb0-e73244cbc837"
+  "source": "30b9affcc0c6453dc799dbf9cd9bb95e"
  },
  {
   "id": 344,
@@ -4726,7 +4726,7 @@ const products = [
    "interfaces": "USB / Serial / D-sub"
   },
   "conflict": false,
-  "source": "378afb3e-1c57-877c-a315-b9c3463291ff"
+  "source": "6e30f7a2b9cde8535530ad41eb6f3840"
  },
  {
   "id": 345,
@@ -4741,7 +4741,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "493ecb5a-6c81-86aa-9ae9-d6fd03e55601"
+  "source": "8b0b953333101b03fea7a75c8d1def9d"
  },
  {
   "id": 346,
@@ -4757,7 +4757,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB / Power"
   },
   "conflict": false,
-  "source": "581a09f2-124a-89fa-ac16-90a04a03813c"
+  "source": "3f0a1e72b7cc72cca5b7e9a4120c9318"
  },
  {
   "id": 349,
@@ -4773,7 +4773,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB / Serial / D-sub"
   },
   "conflict": false,
-  "source": "0f40e879-b3c7-8882-b69e-fc70d66cbe8a"
+  "source": "b1737fc166080ef406f651f9630208b6"
  },
  {
   "id": 350,
@@ -4788,7 +4788,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "f60364f4-c87a-837b-80da-f952e15a39a9"
+  "source": "1a5667a54d6cd4699a18621e34bb9e0c"
  },
  {
   "id": 351,
@@ -4804,7 +4804,7 @@ const products = [
    "interfaces": "RJ45 / Ethernet / USB / Serial / D-sub"
   },
   "conflict": false,
-  "source": "b1348590-d0d0-8e08-bd63-c38f277b8e8a"
+  "source": "aa0ebeeb321b6ebeefd7312fe2456e0d"
  },
  {
   "id": 354,
@@ -4819,7 +4819,7 @@ const products = [
    "mounting": "Panel mount, rotating retaining blocks"
   },
   "conflict": false,
-  "source": "d6ccbd92-bee5-84ad-8c12-dd1ed861402b"
+  "source": "4861fa595ae80c948bf9b3d2a6cb9fa7"
  },
  {
   "id": 356,
@@ -4834,7 +4834,7 @@ const products = [
    "cable": "0.5 m"
   },
   "conflict": false,
-  "source": "58fd738c-994c-8f99-a714-a279e8cd7ee0"
+  "source": "dc9b53aab84456ae0f8ac473a39fcc4b"
  },
  {
   "id": 357,
@@ -4849,7 +4849,7 @@ const products = [
    "cable": "1 m"
   },
   "conflict": false,
-  "source": "090db7f6-b8ca-8e54-8f61-83e4b6e11b5f"
+  "source": "713ef49722e549aac5e5f992d97d98bd"
  },
  {
   "id": 358,
@@ -4864,7 +4864,7 @@ const products = [
    "cable": "3 m"
   },
   "conflict": false,
-  "source": "c7c70069-1ee8-8e0a-b258-7dd35c7c6cb1"
+  "source": "e678d7c5d08ea074c43e0b80e7fca7d7"
  },
  {
   "id": 359,
@@ -4879,7 +4879,7 @@ const products = [
    "cable": "10 m"
   },
   "conflict": false,
-  "source": "25003a94-1ccd-84cb-8bbd-b415d2e573da"
+  "source": "d52c673204fc4ed40679204ae257ff52"
  },
  {
   "id": 364,
@@ -4895,7 +4895,7 @@ const products = [
    "cable": "1.5 m"
   },
   "conflict": false,
-  "source": "310eec28-39aa-8c22-bc2b-c9c31eeb4092"
+  "source": "206b29c9062fa4e25c5f62908725a4f7"
  },
  {
   "id": 365,
@@ -4911,7 +4911,7 @@ const products = [
    "cable": "1 m"
   },
   "conflict": false,
-  "source": "02cc4efc-3d48-8720-a584-3ed4d728ef75"
+  "source": "0cfb0b62388463d52cfe2ff8b426fbbd"
  },
  {
   "id": 366,
@@ -4927,7 +4927,7 @@ const products = [
    "cable": "2 m"
   },
   "conflict": false,
-  "source": "c6ba2db1-a57b-8144-a5da-41e84f5085f6"
+  "source": "369be3d511fc7c6297c6618d20692ed8"
  },
  {
   "id": 367,
@@ -4943,7 +4943,7 @@ const products = [
    "cable": "5 m"
   },
   "conflict": false,
-  "source": "a1cd27d5-4885-8db8-a696-88cc7df3d7ea"
+  "source": "7b62f67c5db7f2512d55fbfa406f496f"
  },
  {
   "id": 369,
@@ -4959,7 +4959,7 @@ const products = [
    "cable": "0.5 m"
   },
   "conflict": false,
-  "source": "7b8df8c0-0c32-8050-a765-bd0049f28d2e"
+  "source": "6f337e24570d3d2cce8f55657248de28"
  },
  {
   "id": 370,
@@ -4975,7 +4975,7 @@ const products = [
    "cable": "0.5 m"
   },
   "conflict": false,
-  "source": "d61ede05-b357-8721-b022-e608ca314378"
+  "source": "03589d8e12c01d05404022d75bc2d915"
  },
  {
   "id": 371,
@@ -4992,7 +4992,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "26196b49-d4c8-857f-9d1b-aa19d9e847b5"
+  "source": "a516b8328f64a1b4269b1f94532b2189"
  },
  {
   "id": 372,
@@ -5009,7 +5009,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "9269691f-5ed5-86b8-9a9f-18af55f3edba"
+  "source": "17f1a18c793b22f41972d3061b6884cb"
  },
  {
   "id": 373,
@@ -5026,7 +5026,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "5838dbd7-8aa8-89a3-8b6b-207d8a3af112"
+  "source": "a0cda616a14b7db70f699cb80ed3d3ad"
  },
  {
   "id": 374,
@@ -5043,7 +5043,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "3845fbd4-8866-8307-8963-7c0b178a6527"
+  "source": "5d10ed3c91530a9ef78f6393345426be"
  },
  {
   "id": 375,
@@ -5060,7 +5060,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "9caf7d48-ef72-8858-b9e9-3407743ada7e"
+  "source": "1fc8f7d1ecbc7aa8aee8459a537d7a05"
  },
  {
   "id": 376,
@@ -5077,7 +5077,7 @@ const products = [
    "cable": "5 m"
   },
   "conflict": false,
-  "source": "6de9330d-5cb4-8ad3-9282-04d8bb42fc56"
+  "source": "f0daeec9604689114f990a3175db3797"
  },
  {
   "id": 377,
@@ -5094,7 +5094,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "134dedf9-b2ac-8e41-9470-2c67ef3e9aaf"
+  "source": "de55e9fed1b43c9d6402dd71545ed7b7"
  },
  {
   "id": 378,
@@ -5111,7 +5111,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "4137c35f-29d0-8635-a4be-4c3b7fb9e253"
+  "source": "f8998d0d075876a548be73e94b9d166e"
  },
  {
   "id": 379,
@@ -5128,7 +5128,7 @@ const products = [
    "interfaces": "USB"
   },
   "conflict": false,
-  "source": "50a5f2b0-d51e-89d5-b974-f36385c02412"
+  "source": "ca100062d55fc5e20c63f6c57257f553"
  },
  {
   "id": 386,
@@ -5145,7 +5145,7 @@ const products = [
    "cable": "0.3 m"
   },
   "conflict": false,
-  "source": "828c0059-dc90-823d-96e9-3310917a6240"
+  "source": "7eed157461982869c648df4a83b9836f"
  },
  {
   "id": 387,
@@ -5162,7 +5162,7 @@ const products = [
    "cable": "1.5 m"
   },
   "conflict": false,
-  "source": "a3f3921e-80f6-828c-b6a9-7df58698c61f"
+  "source": "72daec31daf8f023d55f21e2c3086f85"
  },
  {
   "id": 388,
@@ -5179,7 +5179,7 @@ const products = [
    "cable": "1.8 m"
   },
   "conflict": false,
-  "source": "9ea824d5-3dab-8d3a-a023-d4bf4361f69c"
+  "source": "f11348a4b1473f4454f98af5d3b926f1"
  },
  {
   "id": 389,
@@ -5196,7 +5196,7 @@ const products = [
    "cable": "10 m"
   },
   "conflict": false,
-  "source": "d219888f-57b2-82d3-8046-adf7cbd7430b"
+  "source": "f48218006368bd2579462fee10e11d37"
  },
  {
   "id": 390,
@@ -5213,7 +5213,7 @@ const products = [
    "cable": "1 m"
   },
   "conflict": false,
-  "source": "da6b4b69-880e-8785-ad90-3940a5f3edb0"
+  "source": "b844a877b81ab7808b81daef3f51b6eb"
  },
  {
   "id": 391,
@@ -5230,7 +5230,7 @@ const products = [
    "cable": "5 m"
   },
   "conflict": false,
-  "source": "7c10ef06-e2db-87ae-b70e-941361839a0f"
+  "source": "75fcf2b331a9464564e74e98c8fa6ff7"
  },
  {
   "id": 392,
@@ -5247,7 +5247,7 @@ const products = [
    "cable": "0.3 m"
   },
   "conflict": false,
-  "source": "761b3711-7472-822d-b494-965b581484a0"
+  "source": "918c8a521c2f92c0af33b54a04223f98"
  },
  {
   "id": 393,
@@ -5264,7 +5264,7 @@ const products = [
    "cable": "0.5 m"
   },
   "conflict": false,
-  "source": "1e2a7bc4-33dd-8662-afb0-4c74acb86126"
+  "source": "0e250f6fd400fca1e9014f36b206800f"
  },
  {
   "id": 394,
@@ -5281,7 +5281,7 @@ const products = [
    "cable": "1.5 m"
   },
   "conflict": false,
-  "source": "ffb89180-73d8-8941-bc5c-20f2f9976873"
+  "source": "e5cd7bcaed1dd3550fe114d80331d2b0"
  },
  {
   "id": 395,
@@ -5298,7 +5298,7 @@ const products = [
    "cable": "1.8 m"
   },
   "conflict": false,
-  "source": "6db3ae3b-885d-8c82-8cf2-9db77c9584ab"
+  "source": "b87a98db4c5b4f25f8b07f8f5ba43586"
  },
  {
   "id": 396,
@@ -5315,7 +5315,7 @@ const products = [
    "cable": "10 m"
   },
   "conflict": false,
-  "source": "0d0d011c-1027-818b-866a-535cc2b23d29"
+  "source": "1ea3d2b9fdbaeb72edd428b5540de606"
  },
  {
   "id": 397,
@@ -5332,7 +5332,7 @@ const products = [
    "cable": "1 m"
   },
   "conflict": false,
-  "source": "489e8a6c-e07c-89c9-b9ba-cb79bf020026"
+  "source": "e964e98197a9994db3a296d7c3240d98"
  },
  {
   "id": 398,
@@ -5349,7 +5349,7 @@ const products = [
    "cable": "3 m"
   },
   "conflict": false,
-  "source": "3ef6fe5b-c1b4-833b-8803-51141d2b8d85"
+  "source": "18bdf498b2b38163670b8d99c27694de"
  },
  {
   "id": 399,
@@ -5366,7 +5366,7 @@ const products = [
    "cable": "5 m"
   },
   "conflict": false,
-  "source": "021d87b1-8a71-8d2b-9010-76df2855e9fb"
+  "source": "cbaccc3ee6f526070db27ca1a5503e94"
  },
  {
   "id": 400,
@@ -5383,7 +5383,7 @@ const products = [
    "cable": "0.5 m"
   },
   "conflict": false,
-  "source": "fb7c5077-5f2d-8ab8-b516-30b2fcbe9eed"
+  "source": "be86bf7f54f5be4e538a25c0603e2abe"
  },
  {
   "id": 401,
@@ -5400,7 +5400,7 @@ const products = [
    "cable": "0.3 m"
   },
   "conflict": false,
-  "source": "8d7ebd2c-85b7-8c0f-b1e0-7e5462863e17"
+  "source": "f23be36570ce513d459d59da8f3b171d"
  },
  {
   "id": 402,
@@ -5417,7 +5417,7 @@ const products = [
    "cable": "0.6 m"
   },
   "conflict": false,
-  "source": "f9e59981-1b77-83d1-b103-59ceae800cac"
+  "source": "cf558e7855706a0a552c04ede5a93715"
  },
  {
   "id": 403,
@@ -5434,7 +5434,7 @@ const products = [
    "cable": "1.5 m"
   },
   "conflict": false,
-  "source": "f43632bd-1a02-840b-a73c-7854626e531d"
+  "source": "319975400130c3d42fb038da7f6d94d6"
  },
  {
   "id": 404,
@@ -5451,7 +5451,7 @@ const products = [
    "cable": "1.8 m"
   },
   "conflict": false,
-  "source": "1b3b7217-0163-8d05-8752-5c6e801fd58c"
+  "source": "33c841223ef4c7ecb814b4cff59d6a3e"
  },
  {
   "id": 405,
@@ -5468,7 +5468,7 @@ const products = [
    "cable": "1 m"
   },
   "conflict": false,
-  "source": "0a9d2815-c2b6-8d8e-b352-668f3e432fd0"
+  "source": "180d08d6f002c8bdc56c70e48e2e8f2b"
  },
  {
   "id": 406,
@@ -5485,7 +5485,7 @@ const products = [
    "cable": "3 m"
   },
   "conflict": false,
-  "source": "e1b3a28f-5b00-8c17-8952-b7692f469d3b"
+  "source": "42dfa171736253d859f1ae4bb47b1415"
  },
  {
   "id": 407,
@@ -5502,7 +5502,7 @@ const products = [
    "cable": "5 m"
   },
   "conflict": false,
-  "source": "e56b8954-f608-8b40-9408-8a7360dca7b3"
+  "source": "d5066f1eb88cb72ac5ce7a2233cf7919"
  },
  {
   "id": 408,
@@ -5517,7 +5517,7 @@ const products = [
    "cable": "0.5 m"
   },
   "conflict": false,
-  "source": "c1f5c317-0aca-8a3b-9a84-dd3c0d750c75"
+  "source": "33d0d9c16ec6988f3f03a32a0fde0a28"
  },
  {
   "id": 409,
@@ -5532,7 +5532,7 @@ const products = [
    "cable": "1.5 m"
   },
   "conflict": false,
-  "source": "fc4844c3-5093-89bc-b5d0-80dd8a24dd58"
+  "source": "49f2d8d99031a982a641d275f557eb1c"
  },
  {
   "id": 410,
@@ -5547,7 +5547,7 @@ const products = [
    "cable": "1 m"
   },
   "conflict": false,
-  "source": "f345be14-4c27-8c19-a59a-da91ea202305"
+  "source": "0201fb58724552f1f96add79406f4ab9"
  },
  {
   "id": 411,
@@ -5562,7 +5562,7 @@ const products = [
    "cable": "2 m"
   },
   "conflict": false,
-  "source": "dc9af4bd-e028-81e3-96d4-1fd937f498d7"
+  "source": "8ad9b89f5bfef037339513a61e13c097"
  },
  {
   "id": 412,
@@ -5577,7 +5577,7 @@ const products = [
    "cable": "4 m"
   },
   "conflict": false,
-  "source": "5756bc4e-585f-8e13-8c12-34f71b8af6c8"
+  "source": "0dbdb0dbedc6dbaff92e6290ff06d116"
  },
  {
   "id": 413,
@@ -5592,16 +5592,29 @@ const products = [
    "cable": "5 m"
   },
   "conflict": false,
-  "source": "fa3d0769-cba9-8765-8dd0-91e717e4aaae"
+  "source": "e729f258b35f5ce208ff4bdd0b17da18"
  }
 ];
 
+// These historical spellings help customers find a candidate only. Sales still
+// needs to check the part number against the current orderable configuration.
+const shopCandidates = new Map([
+  ['MSDD90325-2USB3.0-0.5M', 'MSDD90325-2USB3.0AA-0.5m'],
+  ['MSDD90325-2USB3.0-1M', 'MSDD90325-2USB3.0AA-1m']
+]);
+const possibleModel = original => shopCandidates.get(original.trim().toUpperCase());
 const searchKey = text => text.toLowerCase().replace(/[^a-z0-9]/g,'');
 function matches(piece,filter,search){
-  const q=searchKey(search);
-  return (filter==='All'||piece.type===filter) && (!search.trim() || Boolean(q) && searchKey([piece.model,piece.type,piece.description,...Object.values(piece.specs),piece.type==='RJ45'?'Ethernet':''].join(' ')).includes(q));
+  if (filter !== 'All' && piece.type !== filter) return false;
+  const candidate = possibleModel(search);
+  if (candidate) return piece.model === candidate;
+  const q = searchKey(search);
+  return !search.trim() || Boolean(q) && searchKey([piece.model,piece.type,piece.description,...Object.values(piece.specs),piece.type==='RJ45'?'Ethernet':''].join(' ')).includes(q);
 }
+
+// ──────────────────── 型号与数量 ────────────────────
 const lookup = new Map(products.map(p=>[p.id,p]));
+const byModel = new Map(products.map(p => [p.model, p]));
 function validQuantity(q){ return Number.isInteger(q) && q>0 && q<=999999 }
 function restore(raw){
   const list = new Map();
@@ -5610,12 +5623,163 @@ function restore(raw){
   }catch{ return new Map() }
   return list;
 }
-function compose(list,company,destination,notes){
-  const details=Array.from(list,([id,q])=>{
-    const p=lookup.get(id);
-    return p.model+' x '+q+' pcs | '+p.description;
+function catalogLines(list) {
+  return Array.from(list, ([id, quantity]) => {
+    const model = lookup.get(id).model;
+    return { original: model, model, quantity };
   });
-  const subject=list.size?'FUZUKI quotation request - '+lookup.get(list.keys().next().value).model:'FUZUKI product inquiry';
-  const body=['Dear FUZUKI team,','',list.size?'Please quote the following items and confirm lead times.':'Please help me select a product for the following requirements.',...details,'',company&&'Company: '+company,destination&&'Ship to: '+destination,notes&&'Requirements: '+notes,'','Thank you.'].filter(line=>line!==false&&line!==undefined).join('\r\n').replace(/(\r\n){3,}/g,'\r\n\r\n');
+}
+
+// ──────────────────── 需求配置与草稿恢复 ────────────────────
+const requestTypes = {
+  quote: {
+    label:'Quote', api:'export', subject:'quotation request',
+    prompt:'Enter your own part number. Leave the FUZUKI model open if you need help identifying it.',
+    notes:'Lead time, cutout size or technical questions'
+  },
+  sample: {
+    label:'Samples', api:'sample', subject:'sample request',
+    request:'Please confirm sample availability, pricing and shipping. Quote production quantities separately where specified.',
+    prompt:'Enter the quantity to test for each model. You can also request a separate quote for a future order.',
+    notes:'Evaluation requirements or production quantities by model',
+    fields:[
+      ['production','Production volume (optional)','e.g. 250 per month after evaluation'],
+      ['application','Application','e.g. Cabinet door, indoor use']
+    ]
+  },
+  drawing: {
+    label:'Drawings', api:'drawing', subject:'drawing request',
+    request:'Please provide the applicable drawings and revision numbers.',
+    prompt:'List the complete part numbers and specify your preferred drawing format.',
+    notes:'Drawing format (PDF, DWG or STEP), revision or panel dimensions'
+  },
+  oem: {
+    label:'OEM / ODM', api:'oem', subject:'custom product inquiry',
+    request:'Please review feasibility and quotation options for this design.',
+    prompt:'Use existing models as references if available, or describe the project below.',
+    notes:'Layout, termination, materials, order volume or other changes',
+    fields:[
+      ['ports','Interfaces or cable ends','e.g. 2 × USB-A, 1 × RJ45'],
+      ['dimensions','Available space or cable length','e.g. 120 × 75 mm, 45 mm depth']
+    ]
+  },
+  distributor: {
+    label:'Distribution', api:'distributor', subject:'distribution inquiry',
+    request:'Please advise on distribution opportunities in my market.',
+    prompt:'Share your sales channels and product interests. Part numbers are optional.',
+    notes:'Markets served, experience and expected purchase volume',
+    fields:[
+      ['channels','Sales channels','e.g. Automation resellers'],
+      ['range','Product interests','e.g. Panel adapters and cables']
+    ]
+  },
+  quality: {
+    label:'Quality files', api:'quality', subject:'supplier documentation request',
+    request:'Please confirm the scope and availability of the requested supplier documents.',
+    prompt:'Include the full model and required standard for product records. You can request general factory information without a model.',
+    notes:'Standard, revision, destination market or audit requirements',
+    checks:['Factory photos','Inspection records','Test reports','Certificates']
+  }
+};
+const draftFields = ['company','country','destination','requiredBy','notes'];
+function restoreDraft(raw, legacy, type = 'quote') {
+  const empty = { items: [], checks: [] };
+  const config = requestTypes[type];
+  const keys = draftFields.concat((config.fields || []).map(([key]) => key));
+  for (const key of keys) empty[key] = '';
+  if (raw === null) return { ...empty, items: catalogLines(restore(legacy)) };
+  let data;
+  try { data = JSON.parse(raw); } catch { return empty; }
+  if (!Array.isArray(data?.items)) return empty;
+  for (const key of keys) {
+    empty[key] = String(data[key] ?? '');
+  }
+  empty.checks = (config.checks || []).filter(label => Array.isArray(data.checks) && data.checks.includes(label));
+  for (const row of data.items) {
+    // A cleared input is an unfinished edit. Keep that line visible on reload.
+    if (row?.original == null || (row.quantity !== null && !validQuantity(row.quantity))) continue;
+    // A catalogue revision can retire a model. Keep the buyer's reference open.
+    const model = byModel.has(row.model) ? row.model : '';
+    empty.items.push({ original: String(row.original), model, quantity: row.quantity });
+  }
+  return empty;
+}
+function lineNotes(item) {
+  if (item.model) {
+    return byModel.get(item.model).conflict
+      ? 'Cutout dimensions differ. Please confirm the drawing revision before machining.'
+      : '';
+  }
+  const candidate = possibleModel(item.original);
+  if (candidate) return 'Possible match: ' + candidate + '. Please verify both ends and the cable length.';
+  if (item.original.trim().toUpperCase() === 'MSDD90301S-USB3.0AA') return 'USB version pending confirmation.';
+  return '';
+}
+function projectDetails(kind, draft) {
+  const extras = (requestTypes[kind].fields || []).map(([key,label]) =>
+    draft[key]?.trim() && label.replace(' (optional)','') + ': ' + draft[key].trim());
+  if (draft.checks.length) extras.push('Requested documents: ' + draft.checks.join(', '));
+  if (draft.notes.trim()) extras.push(draft.notes.trim());
+  return extras.filter(Boolean).join('\n');
+}
+
+// ──────────────────── 邮件与在线询价 ────────────────────
+function compose(items, company, destination, notes, kind = 'quote', requiredBy = '', contact = {}) {
+  const lines = Array.isArray(items) ? items : catalogLines(items);
+  const config = requestTypes[kind];
+  const details = lines.map((item, index) => {
+    const product = byModel.get(item.model);
+    const note = lineNotes(item);
+    const model = product ? product.model : 'To be confirmed';
+    return [
+      (index + 1) + '. Customer part number: ' + item.original.replace(/[\r\n]+/g, ' ').trim(),
+      '   FUZUKI model: ' + model + ' x ' + item.quantity + (item.quantity === 1 ? ' pc' : ' pcs') + (product ? ' | ' + product.description : ''),
+      note && '   ' + note
+    ].filter(Boolean).join('\r\n');
+  });
+  let subject = 'FUZUKI ' + config.subject;
+  if (lines[0]?.model) subject += ' - ' + lines[0].model;
+  if (kind === 'quote' && !lines.length) subject = 'FUZUKI product inquiry';
+  const request = config.request || (lines.length ? 'Please quote the following items and confirm lead times.'
+    : 'Please help me select a product for the following requirements.');
+  const fields = [
+    contact.name && 'Contact: ' + contact.name,
+    contact.email && 'Reply email: ' + contact.email,
+    company && 'Company: ' + company,
+    contact.country && 'Country / region: ' + contact.country,
+    destination && 'Ship to: ' + destination,
+    requiredBy && 'Delivery required by: ' + requiredBy,
+    notes && 'Requirements: ' + notes
+  ].filter(Boolean);
+  const body = ['Dear FUZUKI team,', request, details.join('\r\n'), fields.join('\r\n'), 'Thank you.']
+    .filter(Boolean).join('\r\n\r\n');
   return {body,subject,url:'mailto:hongdian@126.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body)};
+}
+
+// Preserve the buyer's original reference, even if a confirmed model was selected.
+// No inferred part may be promoted to a confirmed catalogue SKU.
+function onlineRequest(kind, draft, contact) {
+  const { name, email, country, consent } = contact;
+  const company = draft.company.trim();
+  const notes = [
+    draft.destination.trim() && 'Ship to: ' + draft.destination.trim(),
+    draft.requiredBy && 'Requested date: ' + draft.requiredBy,
+    projectDetails(kind, draft)
+  ];
+  const items = draft.items.map(({original, model, quantity}, i) => {
+    original = original.trim();
+    if (model && original !== model) notes.push('Item ' + (i+1) + ' reference: ' + original);
+    if (!model) notes.push('Item ' + (i+1) + ' model unconfirmed');
+    return {model: model || original, quantity};
+  });
+  const note = notes.filter(Boolean).join('\n');
+  if (items.length > 20 || items.some(row => !row.model || row.model.length > 100 ||
+      !validQuantity(row.quantity) || row.quantity > 100000)) {
+    throw Error('Online requests accept up to 20 items, 100 characters per model and 100,000 pieces per line. Use email for larger requests.');
+  }
+  const length = note.length + name.length + company.length + country.length;
+  if (length > 450) {
+    throw Error('Shorten the request by ' + (length-450) + ' characters, or email the full draft.');
+  }
+  return {kind:requestTypes[kind].api, items, note, name, email, company, country, consent};
 }

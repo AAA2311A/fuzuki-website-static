@@ -17,6 +17,7 @@ ORIGIN = 'http://127.0.0.1:18717'
 LIMIT = 160 * 1024 * 1024
 RID = re.compile(r'[0-9]{8}-[0-9]{6}-[a-f0-9]{12}')
 ALLOWED = set('.bin .css .html .ico .jpg .js .json .png .txt .webp .woff2 .xml'.split())
+OCR = {'crossref/ocr/tesseract-core-lstm.wasm', 'crossref/ocr/eng.traineddata.gz'}
 ROBOTS = b'User-agent: *\nDisallow: /\n'
 
 
@@ -29,7 +30,7 @@ def stage(data, folder, rid):
         for member in archive:
             name = member.name
             dest = folder / name
-            if (not member.isfile() or dest.suffix not in ALLOWED or name in seen
+            if (not member.isfile() or (dest.suffix not in ALLOWED and name not in OCR) or name in seen
                     or not re.fullmatch(r'[a-zA-Z0-9_()\-][a-zA-Z0-9_.()/\-]{0,239}', name)
                     or any(not part or part.startswith('.') for part in name.split('/'))
                     or not 0 < member.size <= 12 * 1024 * 1024):

@@ -1,0 +1,22 @@
+.fz-intake[open]{
+  display:block;position:fixed;inset:0;margin:auto;box-sizing:border-box;
+  width:min(500px,calc(100vw - 24px));height:auto;max-height:90dvh;
+  padding:clamp(16px,4vw,26px);border:1px solid #cfdedc;border-radius:14px;
+  overflow:auto;color:#122b32;background:#fff;box-shadow:0 16px 60px #0a273633;
+  font:14px/1.6 system-ui,"Microsoft Yahei",sans-serif;text-align:left
+}
+.fz-intake::backdrop{background:#06212da3}
+.fz-intake[open] header,.fz-intake .fz-actions{position:static;background:none;display:flex;align-items:center;justify-content:space-between;padding:0;gap:12px;border:none}
+.fz-intake[open] h2{color:#122b32;font-size:21px;letter-spacing:0;margin:0}
+.fz-intake[open] form{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:0;margin:16px 0 0;background:white}
+.fz-intake[open] pre{margin:0;background:#f2f6f7;white-space:pre-wrap;overflow-wrap:anywhere;max-height:22vh;overflow:auto;padding:12px;font:600 14px/1.65 Consolas,monospace}
+.fz-intake[open] label{display:block;margin:0;color:#334c54;font-weight:600;letter-spacing:0}
+.fz-intake[open] input:not([type=checkbox]),.fz-intake[open] textarea{display:block;width:100%;min-width:0;box-sizing:border-box;margin:5px 0 0;padding:10px;border:1px solid #adbfca;background:white;border-radius:6px;font-size:16px;line-height:1.45;font-family:inherit;color:#152f39}
+.fz-intake[open] label.fz-permission{display:flex;align-items:start;gap:8px;font-weight:400;cursor:pointer;font-size:13px}
+.fz-intake[open] input[type=checkbox]{width:17px;height:17px;margin:2px 0 0;accent-color:#006350;flex:none;appearance:auto}
+.fz-intake[open] button{border:1px solid #c4d1d4;padding:9px 14px;color:#263f4b;font-weight:600;border-radius:6px;background:#fff;cursor:pointer}
+.fz-intake[open] .fz-primary{background:#006350;color:white;border-color:#006350}
+.fz-intake[open] button:disabled{opacity:.5;cursor:default}
+.fz-intake[open] [role=status]:not(:empty){display:block;overflow-wrap:anywhere;color:#06493c;margin:14px 0 0;padding:12px;background:#edf7f5}
+.fz-intake[open] [role=status]:empty{display:none}
+footer a.fz-phone{display:inline-flex;align-items:center;min-height:44px;max-width:100%;font-weight:600;font-variant-numeric:tabular-nums;color:inherit;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;margin-inline:8px}

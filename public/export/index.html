@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FUZUKI | Industrial panel connectors &amp; service interfaces</title>
@@ -8,15 +9,20 @@
 <meta name="theme-color" content="#073a35">
 <link rel="icon" href="images/logo.webp">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="./specialist-intake.css"><script defer src="./specialist-intake.js"></script>
 <script defer src="./product-faq.js"></script><script defer src="./model-links.js"></script><script defer src="products.js"></script>
 <script defer src="app.js"></script>
+<script defer src="handoff.js"></script>
+<link rel="stylesheet" href="projects.css"><script defer src="projects.js"></script>
 <link rel="stylesheet" href="./network.css"><script defer src="./network.js"></script>
 </head>
 <body id="top">
-<div id="fz-network" role="navigation" aria-label="FUZUKI websites"><div class="fz-inner"><a class="fz-home" data-fz-home href="/?locale=en"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg><span class="fz-zh">富崎官网</span><span class="fz-en" lang="en">FUZUKI home</span><span class="fz-domain">fuzuki.cn</span></a><div class="fz-sites"><a href="/crossref/"><span class="fz-zh">替代选型</span><span class="fz-en" lang="en">Cross-reference</span></a><a href="./" aria-current="location"><span class="fz-zh">海外询盘</span><span class="fz-en" lang="en">Export inquiries</span></a><a href="/drawings/"><span class="fz-zh">工程图纸</span><span class="fz-en" lang="en">Engineering drawings</span></a></div><details class="fz-choose"><summary><span class="fz-zh">切换站点</span><span class="fz-en" lang="en">Switch site</span></summary><div class="fz-pop"><a href="/crossref/"><span class="fz-zh">替代选型</span><span class="fz-en" lang="en">Cross-reference</span></a><a href="./" aria-current="location"><span class="fz-zh">海外询盘</span><span class="fz-en" lang="en">Export inquiries</span></a><a href="/drawings/"><span class="fz-zh">工程图纸</span><span class="fz-en" lang="en">Engineering drawings</span></a></div></details></div></div>
+<div id="fz-network" role="navigation" aria-label="FUZUKI websites"><div class="fz-inner"><a class="fz-home" data-fz-home href="/?locale=en"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg><span class="fz-zh">富崎官网</span><span class="fz-en" lang="en">FUZUKI home</span><span class="fz-domain">fuzuki.cn</span></a><div class="fz-sites"><a href="/crossref/"><span class="fz-zh">替代选型</span><span class="fz-en" lang="en">Cross-reference</span></a><a href="/export/" aria-current="location"><span class="fz-zh">海外询盘</span><span class="fz-en" lang="en">Export inquiries</span></a><a href="/drawings/"><span class="fz-zh">工程图纸</span><span class="fz-en" lang="en">Engineering drawings</span></a></div><details class="fz-choose"><summary><span class="fz-zh">切换站点</span><span class="fz-en" lang="en">Switch site</span></summary><div class="fz-pop"><a href="/crossref/"><span class="fz-zh">替代选型</span><span class="fz-en" lang="en">Cross-reference</span></a><a href="/export/" aria-current="location"><span class="fz-zh">海外询盘</span><span class="fz-en" lang="en">Export inquiries</span></a><a href="/drawings/"><span class="fz-zh">工程图纸</span><span class="fz-en" lang="en">Engineering drawings</span></a></div></details></div></div>
 <header><nav class="wrap" aria-label="Main">
 <a class="brand" data-fz-home aria-label="FUZUKI official home" href="/?locale=en"><img src="images/logo.webp" alt="" width="40" height="49">FUZUKI</a>
 <a class="navlink" href="#products">Products</a>
+<a class="navlink" href="#applications">Applications</a>
+<a class="navlink" href="#services">Project services</a>
 <a class="navlink" href="#contact">Contact sales</a>
 <button class="inquiry" data-open><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 3h16v18H4zM8 8h8m-8 4h8m-8 4h5"/></svg> Inquiry <span id="count">0</span></button>
 </nav></header>
@@ -26,7 +32,8 @@
 <p class="eyebrow">Industrial connectivity</p>
 <h1>Connections for<br>control panels<span>.</span></h1>
 <p class="lead">Bring Ethernet, USB and HDMI to the outside of your enclosure. Choose a panel connector, a cable assembly or a complete service interface.</p>
-<div class="buttons"><a class="action" href="#products">Explore products</a><button class="outline" data-open>Request a quote</button></div>
+<div class="buttons"><a class="action" href="#products">Explore products</a><button class="outline" data-open="quote">Request a quote</button></div>
+<div class="intro-links"><button data-open="sample">Request samples</button><a href="#applications">Find by application</a></div>
 </div>
 <figure>
 <div class="stage"><img id="featured" width="640" height="640" fetchpriority="high" src="images/hero.webp" alt="MSDD90401S panel coupler with protective cap"></div>
@@ -40,6 +47,12 @@
 </figcaption>
 </figure>
 </div></section>
+<div class="quick-links wrap" role="navigation" aria-label="Project services">
+  <button data-open="oem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM7 9h4v6H7zM15 9h2m-2 4h2"/></svg>OEM / ODM</button>
+  <button data-open="distributor"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>Distribution</button>
+  <a href="#quality"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM9 13l2 2 5-5"/></svg>Factory &amp; quality</a>
+  <button data-open="drawing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM9 8h6v5H9zM8 17h8"/></svg>Drawing request</button>
+</div>
 <section id="products" class="wrap">
 <div class="sectionhead"><h2>Product range</h2><label class="search"><svg height="20" width="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="query" placeholder="Search by model or interface" aria-label="Search by model or interface"></label></div>
 <div class="filters"><div id="types" role="group" aria-label="Product type"></div><span id="results" aria-live="polite"></span></div>
@@ -55,34 +68,158 @@
 <div id="empty" hidden><h3>No matching models</h3><p>Try a shorter part number, or ask our team to identify the part.</p><div class="buttons"><button class="outline" id="reset">Clear filters</button><button class="action" id="ask">Ask about this model</button></div></div>
 <noscript>Enable JavaScript to filter products and prepare your inquiry. You can also email <a href="mailto:hongdian@126.com">hongdian@126.com</a> with your models and quantities.</noscript>
 </section>
+<section id="applications" aria-labelledby="applications-title">
+  <div class="wrap">
+    <p class="eyebrow">Application guide</p>
+    <h2 id="applications-title">What goes on the panel?</h2>
+    <div id="solution-choices" role="group" aria-label="Choose an application">
+      <button aria-pressed="true" data-solution="cabinet">Control cabinets</button>
+      <button aria-pressed="false" data-solution="machine">Machine tools</button>
+      <button aria-pressed="false" data-solution="robot">Robot cells</button>
+    </div>
+    <div class="solution-layout">
+      <div aria-live="polite">
+        <h3 id="solution-title"></h3>
+        <p id="solution-advice"></p>
+        <button class="textlink" data-open="oem">Discuss a custom layout</button>
+      </div>
+      <div id="solution-models"></div>
+    </div>
+  </div>
+</section>
+<section id="services" class="wrap" aria-labelledby="services-title">
+  <p class="eyebrow">Project services</p>
+  <h2 id="services-title">From sample to production</h2>
+  <div class="service-grid">
+    <div>
+      <h3>Samples &amp; pilot runs</h3>
+      <p>List the quantity you want to test for each part and the size of your future orders. Ask for sample costs, shipping options and a production quote together.</p>
+      <button class="textlink" data-open="sample">Request samples</button>
+    </div>
+    <div>
+      <h3>OEM / ODM projects</h3>
+      <p>Specify a panel layout, cable length or connector change. Include the mating ends and available mounting space for a feasibility review.</p>
+      <button class="textlink" data-open="oem">Describe your design</button>
+    </div>
+    <div>
+      <h3>Distribution</h3>
+      <p>Introduce your business, the markets you cover and your preferred product lines. Ask about cooperation and availability in your region.</p>
+      <button class="textlink" data-open="distributor">Discuss distribution</button>
+    </div>
+  </div>
+  <div id="quality">
+    <div>
+      <h3>Factory &amp; quality documents</h3>
+      <p>FUZUKI develops and manufactures industrial connectors and adapters. For supplier approval, specify the model, destination market and documents you need. Our team can check which records apply to that version.</p>
+      <div class="quality-links"><a href="/?locale=en#about">Company profile</a><a href="/products-show?locale=en">Product gallery</a><a href="/downloads?locale=en">Technical downloads</a></div>
+    </div>
+    <div>
+      <h3>Check a specific model</h3>
+      <p>Request factory photos, inspection records or a certificate for a named standard. Availability and scope require confirmation.</p>
+      <button class="outline" data-open="quality">Request quality documents</button>
+    </div>
+  </div>
+</section>
 <section id="contact"><div class="wrap contact">
 <div><p class="eyebrow">Contact sales</p><h2>Need help choosing a part?</h2><p>Tell us the connector type, panel cutout and available space behind the panel. You can attach a drawing or photo in your email app.</p></div>
 <div><a href="mailto:hongdian@126.com">hongdian@126.com</a><p>Changzhou, Jiangsu, China</p></div>
 </div></section>
 </main>
-<footer class="wrap"><strong>FUZUKI</strong><span>Industrial connectivity</span> <a style="white-space:nowrap;color:inherit" href="tel:+8613961210199">+86 13961210199</a> <a href="#top">Back to top</a></footer>
+<footer class="wrap"><strong>FUZUKI</strong><span>Industrial connectivity</span><a href="#top">Back to top</a><a class="fz-phone" href="tel:+8613961210199">Call +86 13961210199</a></footer>
 <dialog id="part" aria-labelledby="part-title">
 <div class="drawerbody">
 <div class="titlebar"><h2 id="part-title">Product details</h2><button id="exit" aria-label="Close details" autofocus>×</button></div>
+<div class="share-row">
+  <button class="textlink" type="button" id="copy-model">Copy product link</button>
+  <span role="status"></span>
+  <input readonly hidden aria-label="Product link">
+</div>
 <div id="sheet"></div>
-<div class="buttons"><button class="action" id="select-part">Add to inquiry</button><button class="outline" id="review">Review inquiry</button></div>
+<button type="button" class="textlink" id="request-drawing">Request a drawing for this model</button>
+<div class="buttons"><button class="action" id="select-part">Add to inquiry</button><button class="outline" id="request-sample">Request sample</button><button class="textlink" id="review">Review inquiry</button></div>
 </div>
 </dialog>
 <dialog id="drawer" aria-labelledby="drawer-title">
 <div class="drawerbody">
 <div class="titlebar"><h2 id="drawer-title">Your inquiry</h2><button id="close" aria-label="Close inquiry" autofocus>×</button></div>
+<div class="request-type" role="group" aria-label="Request type">
+  <button data-kind="quote" aria-pressed="true">Quote <span></span></button>
+  <button data-kind="sample" aria-pressed="false">Samples <span></span></button>
+  <button data-kind="drawing" aria-pressed="false">Drawings <span></span></button>
+  <button data-kind="oem" aria-pressed="false">OEM / ODM <span></span></button>
+  <button data-kind="distributor" aria-pressed="false">Distribution <span></span></button>
+  <button data-kind="quality" aria-pressed="false">Quality files <span></span></button>
+</div>
+<p id="help">Enter your own part number. Leave the FUZUKI model open if you need help identifying it.</p>
+<template id="item-template">
+  <div class="line">
+    <label>Your part number
+      <textarea class="original" rows="1" maxlength="160" required spellcheck="false" placeholder="Original part number"></textarea>
+    </label>
+    <label>Confirmed FUZUKI model
+      <select class="model"><option value="">To be confirmed</option></select>
+    </label>
+    <div class="quantity">
+      <span class="qty-label">Quantity</span>
+      <div class="step">
+        <button class="minus" type="button">−</button>
+        <input type="number" min="1" max="999999" step="1" required inputmode="numeric">
+        <button class="plus" type="button">+</button>
+      </div>
+    </div>
+    <button class="remove" type="button">Remove</button>
+    <small class="line-note"></small>
+  </div>
+</template>
 <div id="items"></div>
-<a href="#products" id="browse">Choose more products</a>
+<div class="items-actions">
+  <button type="button" id="add-original" class="textlink">+ Add your part number</button>
+  <a href="#products" id="browse">Browse products</a>
+  <button type="button" class="textlink" id="reuse" hidden></button>
+</div>
+<div id="share-list" hidden>
+  <div class="share-row">
+    <button class="textlink" type="button" id="copy-list">Copy list link</button>
+    <span role="status"></span>
+    <input readonly hidden aria-label="List link">
+  </div>
+  <p id="share-hint"></p>
+</div>
 <form id="rfq">
-<label>Company <input maxlength="110" name="company" autocomplete="organization" placeholder="Company name"></label>
-<label>Delivery destination <input maxlength="110" name="destination" placeholder="City and country"></label>
-<label>Requirements <textarea name="notes" rows="3" maxlength="1300" placeholder="Other part numbers, lead time, cutout size or technical questions"></textarea></label>
-<details id="preview"><summary>Review email draft</summary><textarea id="draft" rows="9" readonly aria-label="Email draft"></textarea></details>
-<p class="disclosure">Your email app will open a draft to <b>hongdian@126.com</b>. Review and send it there, or copy your inquiry into webmail.</p>
-<div class="buttons"><button type="submit" class="action">Open email app</button><button type="button" id="copy" class="outline">Copy inquiry</button></div>
+<div id="project-fields"></div>
+<div class="shipping">
+  <label><span id="country-label">Country / region</span><input maxlength="70" name="country" autocomplete="country-name" placeholder="Country or region"></label>
+  <label>Company <input maxlength="110" name="company" autocomplete="off" placeholder="Company name"></label>
+</div>
+<div class="shipping" id="delivery">
+  <label>Delivery destination <input maxlength="110" name="destination" placeholder="City or postal code"></label>
+  <label>Requested delivery date <input type="date" name="requiredBy"></label>
+</div>
+<label>Requirements <textarea name="notes" rows="3" maxlength="1300" placeholder="Lead time, cutout size or technical questions"></textarea></label>
+<div class="shipping">
+  <label>Your name <input maxlength="60" name="contact" autocomplete="off" placeholder="Full name"></label>
+  <label>Reply email <input type="email" maxlength="120" name="email" autocomplete="off" placeholder="you@company.com"></label>
+</div>
+<p class="disclosure">Drafts stay in this tab for this session. This page does not save your contact name or email in the draft.</p>
+<label class="permission"><input type="checkbox" id="consent"> <span>I agree that FUZUKI may use these details to process my inquiry and contact me.</span></label>
+<div class="buttons send-row"><button type="submit" class="action" id="submit-request">Submit inquiry</button><span id="send-help">Enter your name, email and country.</span></div>
+<div id="receipt" role="status" hidden></div>
 <p id="message" role="status"></p>
+<details id="preview"><summary>Review email draft</summary><textarea id="draft" rows="9" readonly aria-label="Email draft"></textarea></details>
+<p class="disclosure">Review your draft before sending it from your email app.</p>
+<div class="buttons"><button type="button" id="open-email" class="outline">Open email app</button><button type="button" id="copy" class="outline">Copy inquiry</button><button type="button" class="textlink" id="discard">Clear draft</button></div>
+<p id="storage-message" role="status"></p>
 </form>
 </div>
+</dialog>
+<dialog id="shared-review" aria-labelledby="shared-title" aria-describedby="shared-help">
+  <h2 id="shared-title"></h2>
+  <p id="shared-help"></p>
+  <ul id="shared-items"></ul>
+  <div class="buttons">
+    <button type="button" class="action" id="accept-shared">Use this list</button>
+    <button type="button" class="outline" id="cancel-shared" autofocus>Cancel</button>
+  </div>
 </dialog>
 <div id="toast" role="status"></div>
 </body></html>

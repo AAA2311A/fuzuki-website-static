@@ -13,8 +13,11 @@ function match(catalogue, text, selected='') {
     return item.code===key || (/^\d{16}$/.test(key) && item.brand==='穆尔' && item.code.replaceAll('-','')===key);
   });
   const fits=item=>row && item.brand===row.brand && item.code===row.code;
-  const lead=catalogue.leads.find(fits);
-  const verified=catalogue.approved.find(item=>fits(item) && item.review==='verified' && item.name && item.scope && item.revision && /^https:\/\//.test(item.evidence||''));
+  const lead=row?.excluded ? undefined : catalogue.leads.find(fits);
+  const approvals=catalogue.approved.filter(fits);
+  const verified=!row?.excluded&&approvals.length===1?approvals.find(item=>{
+    if (item.review!=='verified'||![item.name,item.scope,item.revision].every(x=>x?.trim())) return false;
+    try { return item.evidence && new URL(item.evidence,location.origin).protocol==='https:'; } catch { return false; }
+  }):undefined;
   return {row,lead,verified,brand,mismatch};
 }
-if(typeof module!=='undefined')module.exports=match;

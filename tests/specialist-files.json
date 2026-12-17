@@ -1,0 +1,426 @@
+{
+  "drawings": {
+    "cad/MSDD08-panel-cutout.pdf": {
+      "sha256": "8862cef7e078a5c66a40eaaf1a6a568f498c577553bac6c4925bc7cf6d520b68",
+      "bytes": 59320
+    },
+    "cad/cad-aj828-4303ad7.zip": {
+      "sha256": "8008f8c52085c54a742798138acf9dce7b36bbf8f716555764d4a99f0bd2443b",
+      "bytes": 349502
+    },
+    "cad/cad-msdd20686-c299e1e.zip": {
+      "sha256": "acd6614d70f6f2abaa7f22b09bc3faee1f137f9128ecdf9fa47de3d90fea45fc",
+      "bytes": 399872
+    },
+    "cad/cad-msdd20687-eb0a3eb.zip": {
+      "sha256": "586b6913477021f4c835ad8b7c4b40375cfaa9e3fd108098c55c597ddad7e003",
+      "bytes": 400030
+    },
+    "cad/cad-msdd28-c8ea87b.zip": {
+      "sha256": "81e933a3a2bce85fa3369355b43cfc67a06c69cfa90a84e44cf806b92a5b42b5",
+      "bytes": 268018
+    },
+    "cad/cad-msdd90322-hdmi-98b1ad9.zip": {
+      "sha256": "e8a4e4be87e69d1f5bea77d37cf25c836fe7aa26eced754c16984d5c8d18d3aa",
+      "bytes": 188784
+    },
+    "cad/cad-msdd90322-sc-4ac7c9f.zip": {
+      "sha256": "5cd3ed4fe1e8e80e65275319fd20c458b225783c70fecf57f334bee796f298de",
+      "bytes": 200878
+    },
+    "cad/cad-msdd90325-cat6-pcb-bf3deb2.zip": {
+      "sha256": "13cea436025c5edd9cfddaacb624312a828db10a1eae25a8892f390c5f4206bd",
+      "bytes": 103183
+    },
+    "cad/cad-msdd90341f-3-0aa-021a955.zip": {
+      "sha256": "105c40e1fb696289fdfde6b07d8a72a8858ae1ba9fc5219f008e013b1e0b2215",
+      "bytes": 119872
+    },
+    "cad/fz-08-12-tv-pdf.pdf": {
+      "sha256": "9ce7f71c6b358df8fd680d20b521cfd2adb53a42298ee1bd8a982b1adf21aab0",
+      "bytes": 151208
+    },
+    "cad/fz-08-7-type-c-pdf.pdf": {
+      "sha256": "d325f94b5acd4f7e11ecf95d3d834e810d41d8ed044047d976c7a56b56bcdfd1",
+      "bytes": 144672
+    },
+    "cad/fz-08-8-hdmi-pdf.pdf": {
+      "sha256": "d94da2c4f00f9b0f9fb4372c2cdc4ef71b507792077e1ef21d3b5a1c00c63d55",
+      "bytes": 92605
+    },
+    "cad/fz-a828-pdf.pdf": {
+      "sha256": "5422048c996d900659a6380bda1fa6a5515c849524fa194a54db5a1f078f6b3c",
+      "bytes": 173566
+    },
+    "cad/fz-ces-bes-10-pdf.pdf": {
+      "sha256": "6f63988d1e58a2cea4a50876e4cb82484abe17e50ee83b59471308dddab35cb7",
+      "bytes": 75378
+    },
+    "cad/fz-ces-bes-16-pdf.pdf": {
+      "sha256": "fc3163d28a0429aebeb9276f7c6e8e2e65d7aab91567c311ffd94beaff73aebb",
+      "bytes": 84410
+    },
+    "cad/fz-ces-bes-24-pdf.pdf": {
+      "sha256": "fb791f627f1e4d5309dd65fb0537add7641f0d0d388ba6d64b7b7983306de7a8",
+      "bytes": 89282
+    },
+    "cad/fz-k-01110-5110050-pdf.pdf": {
+      "sha256": "317ea202bbd7c68c9c9c3cda0cb5413a613e1b5aeca6a035b5a40e3aba469d74",
+      "bytes": 212491
+    },
+    "cad/fz-k-dwg.dwg": {
+      "sha256": "f2223c3d65a672a14dfc032f1d7bf5d2268c3619550de8fec2b635d26fce19c3",
+      "bytes": 120352
+    },
+    "cad/fz-kj118-pdf.pdf": {
+      "sha256": "7eb5d50cba9472313a62eb0bd6399ad9b7a7407aa7f3e7339b7000cd49d38f1d",
+      "bytes": 92683
+    },
+    "cad/fz-m0111-pdf.pdf": {
+      "sha256": "5a16dd58870020580e26f5a79b5249cac8e783da739017e6116f16013ed17dce",
+      "bytes": 153438
+    },
+    "cad/fz-m1000-pdf.pdf": {
+      "sha256": "1876578f533229c04abe450dd879ebef0f36d65cb5afca679d318c285a2c426b",
+      "bytes": 107647
+    },
+    "cad/fz-msdd08-90-usb3-0-pdf.pdf": {
+      "sha256": "45a33620680d8f1f550f990007000e532c390f07dd77a192237bfe24a0454b66",
+      "bytes": 77784
+    },
+    "cad/fz-msdd08-cat6-pdf.pdf": {
+      "sha256": "758aa3b06963151fa5c137bc7376bc1ee1c0a8647765352f08850dd53b731131",
+      "bytes": 94363
+    },
+    "cad/fz-msdd08-cat6a-90-pdf.pdf": {
+      "sha256": "8438af1ed3097fe07b993d07cfc9acf32aa1cbced4925b69a2a90926beaf897a",
+      "bytes": 93442
+    },
+    "cad/fz-msdd08-cat6a-pdf.pdf": {
+      "sha256": "89f325079b47bb0961251c470a76c01895ad435c5e1ee2422e487b64b65b9672",
+      "bytes": 94162
+    },
+    "cad/fz-msdd08-usb-ab-pdf.pdf": {
+      "sha256": "82326ef38e9d9656867d4304e961e0f83344913f966ed03bfbe5b1ead46ef222",
+      "bytes": 94399
+    },
+    "cad/fz-msdd228-cat5e-pdf.pdf": {
+      "sha256": "99470f430540acaf0cf00c5b4c6a7deddaed423c96ea40eeea20c75f6a62f14c",
+      "bytes": 93252
+    },
+    "cad/fz-msdd30581-dwg.dwg": {
+      "sha256": "7babcac2ed6fc98494653e5b92031b1844e6c98d0287410ebd3a47b109754352",
+      "bytes": 1499776
+    },
+    "cad/fz-msdd30581-pdf.pdf": {
+      "sha256": "6cc2797fde7de1410de8913c42dea7a2ae7991e80c3c7f87cbc8268626631b06",
+      "bytes": 116208
+    },
+    "cad/fz-msdd90325-cat6a-pdf.pdf": {
+      "sha256": "086161f65688502adf64e4ca71d63fb3ad43c46747aec08106d30bbd21b3e758",
+      "bytes": 98151
+    },
+    "cad/fz-msdd90325-typec-pdf.pdf": {
+      "sha256": "60a7a1af98f1e21e4968f6decaf19476c09c035241abc3aaa812fb122929d5c3",
+      "bytes": 97370
+    },
+    "cad/fz-msdd90325-usb2-0aa-pcb-pdf.pdf": {
+      "sha256": "7d3bc33ded19fbfa6ec89feaf077ca1e09d2d0782140bbcf740c1e98322d0785",
+      "bytes": 106157
+    },
+    "cad/fz-msdd90341-2-0-pdf.pdf": {
+      "sha256": "2bcd850fcccbe1c589380ae80055eb28ec42d33bc271fe9e7667df4357189191",
+      "bytes": 460463
+    },
+    "cad/fz-msdd90341-3-0-pdf.pdf": {
+      "sha256": "192d1efd6d165879441c80f6c44d19f4b7d4da59cc1c4c5bfd5ec453b1d29fe2",
+      "bytes": 450897
+    },
+    "cad/fz-msdd90341f-3-0aa-pdf.pdf": {
+      "sha256": "b81b4e0c3233576297f7564a02eb91a7cbf3edffc1afd2ca50fc1676b12d3e9b",
+      "bytes": 300646
+    },
+    "cad/fz-p-11110-808-pdf.pdf": {
+      "sha256": "45b1be1bcd9661c07d389fafce012497aa8df61f8bfa3e1fdeb5f427090f3f6f",
+      "bytes": 247115
+    },
+    "cad/fz-x5rj45-cat6a-dwg.dwg": {
+      "sha256": "fec3ae71a23693f09f6489c4775f2956a4f8fe2a4455e6d8bc2781adf94c2f3c",
+      "bytes": 887964
+    },
+    "cad/fz-x5rj45-cat6a-pdf.pdf": {
+      "sha256": "830218f88c68fe861145d6c4bcffbc2a642e6a824653fec730026080315f6662",
+      "bytes": 59779
+    },
+    "cad/hd0043-drawing.pdf": {
+      "sha256": "dcda71ff64c4053b8aa07cb39f92d5747540bb2b17dd26f0fd085c8ef5462a9a",
+      "bytes": 107903
+    },
+    "cad/msdd228-cat6-drawing.pdf": {
+      "sha256": "a9d55cf2c7ec9761e1841cfbf637d668e14d11eff8482356e586bf7d754a1539",
+      "bytes": 121278
+    },
+    "cad/msdd90325l-cat6a-drawing.pdf": {
+      "sha256": "395703dae60368cea081e209d01e5e03ce6d02a678bd9b8a80312c1d096d845c",
+      "bytes": 101435
+    },
+    "cad/msdd90325l-usb3-0aa-drawing.pdf": {
+      "sha256": "8d90052dbc18562bbe11a3eee84bb29fcd37e162657f200aac82ad44ae6af0ae",
+      "bytes": 108679
+    },
+    "cad/msdd90401m-cat5e-drawing.pdf": {
+      "sha256": "8bfc6fbb0a571020404b942879cb02372b0e41fbe8725cab33ed03d05aec99be",
+      "bytes": 144686
+    },
+    "cad/msdd90401m-cat5e-reference.stp": {
+      "sha256": "f27320192063b1699efe3215abe2fb19392523129ba4c6a8f94addac08e109fb",
+      "bytes": 8396595
+    },
+    "cad/msdd90401s-cat5e-drawing.pdf": {
+      "sha256": "763af27d35f387e07d571073ac93d2b43a0a6986aeccf03ae72ab2edcc0379ec",
+      "bytes": 108231
+    },
+    "cad/msdd90401s-cat6a-drawing.pdf": {
+      "sha256": "6029c5f1a3d0e1f88cd3993868a14816e42d1bbaa6738a0679e96be41a786539",
+      "bytes": 104327
+    },
+    "cad/msdd90401s-cat6a-pn-drawing.pdf": {
+      "sha256": "b843a6b898a916b613eeec58fc97a0384de8ca98cc6021a7351dd72d8e54bbf7",
+      "bytes": 134754
+    },
+    "cad/msdd90401s-series.step": {
+      "sha256": "14f5fd0af6bb4f11b4dba3b6b1493c865f4aa9c2664ec743e64525b7bd728646",
+      "bytes": 1210867
+    },
+    "cad/msdd90600-1-drawing.pdf": {
+      "sha256": "6764030850f5eba9eca694b9a24e09876d98800f3a7c874ce90f429126678102",
+      "bytes": 159402
+    },
+    "cad/msdd90600-50cm-reference.stp": {
+      "sha256": "bc733c876dbd9d9b6e201c460ea3f88ad02f711704a12efd986ae1cf7e71c2c3",
+      "bytes": 6897159
+    },
+    "cad/msdd90600-90-reference.stp": {
+      "sha256": "d1c245a300a5ed2600daac3b9b76b05f05ebb3f071a3b2b8a70db53a249d7bb3",
+      "bytes": 9776045
+    },
+    "cad/msdd90600-usb2-0-reference.stp": {
+      "sha256": "803c298ffbd473eda02ce32c5154f39f4be36b6ad8cfd66644728b967d3a0636",
+      "bytes": 10991688
+    },
+    "cad/ref-msdd08-cat5e.pdf": {
+      "sha256": "328c15044ab0e0200d92807fd3e06220d600ddf78f4d2195f8a14c4e0901d71d",
+      "bytes": 115340
+    },
+    "cad/ref-msdd90322-hdmi.pdf": {
+      "sha256": "fe849638cc44b733c6d902f762523e4d9083f287e61a7964510024fe3f63ec5b",
+      "bytes": 200745
+    },
+    "cad/ref-msdd90322-sc.pdf": {
+      "sha256": "3b7c998885272c13f9fc03d4ba33270d068bf5131784fe915619eba27f7c7ab3",
+      "bytes": 146228
+    },
+    "packs/fz-08-12-tv-stp.zip": {
+      "sha256": "033512e970ec4ad4fee2269100cac5c7559fa48978046de43899f9131472b92c",
+      "bytes": 1169349,
+      "members": [
+        "8e56dd0101dcf2e52a771899982a34510c59c64d39374f4b4e52222262b28e11"
+      ]
+    },
+    "packs/fz-08-20-usb3-0-90-stp.zip": {
+      "sha256": "8e5fd19154bb035f535e1324cb06f48e65e6c2d0572c005c42fcaa01a72ee06d",
+      "bytes": 851971,
+      "members": [
+        "3fac0a105bb413437747dabc9c1c1a79bf0876aced55eb068722e0ad30cfd43d"
+      ]
+    },
+    "packs/fz-08-7-type-c-stp.zip": {
+      "sha256": "df1f33546606fdd7cb313bc778e11ba554d5c778cf94e28aca36d2c25497d88a",
+      "bytes": 1107356,
+      "members": [
+        "20b9e46d2dd96313de8ee9ebc10dd4c99d0794a8f55e5a3f3e4e4b17e5db0cf7"
+      ]
+    },
+    "packs/fz-08-8-hdmi-stp.zip": {
+      "sha256": "c69737defb28d798e01402862840b533c7eeda323ca9fff73c5dbe79108bdd97",
+      "bytes": 1366968,
+      "members": [
+        "6d6d8a5c70d449667162fdca197bc6d14fed168952c900ab09e6b443f1314eaf"
+      ]
+    },
+    "packs/fz-a828-stp.zip": {
+      "sha256": "93c93099686be494f58d680e324f8bf11de168f19d4d40e8a20487820036d9df",
+      "bytes": 8072016,
+      "members": [
+        "081e5a1ca4b49946c4da94bb73395b23847f63ee785a2c689e914d3d785898b9"
+      ]
+    },
+    "packs/fz-bes10-stp.zip": {
+      "sha256": "dc015aa04b284844125f135c30d420bb3f681812b0d8d2e78d073da127f531f8",
+      "bytes": 1193061,
+      "members": [
+        "fa7c5f2aeeb7ae6faed55730bbfeb11fe83723be33f53b07a05f986382a88fa5"
+      ]
+    },
+    "packs/fz-bes16-step.zip": {
+      "sha256": "0a2f140b5139fe04768157d35a137d7f28d4ab061156c231285dc876b6954522",
+      "bytes": 764926,
+      "members": [
+        "f212e41e85c0d3361558be2366201945eb6de87c11f7ba03190e1ca98fb7bc97"
+      ]
+    },
+    "packs/fz-bes24-step.zip": {
+      "sha256": "ed76d6ae9a694502b6f52bc89ed1f4f4c36a36c6bff9b5d5ba61453895a721bb",
+      "bytes": 953969,
+      "members": [
+        "d76b42bb523756f0eb7a5623416dcdcb0b31498c5bfa37073f620e8dddab2bac"
+      ]
+    },
+    "packs/fz-k-01110-5110050-stp.zip": {
+      "sha256": "baebc6e060e21b885e5bbeb2d70efdf19e99021fc730addd2f0e6299b2072bac",
+      "bytes": 4485688,
+      "members": [
+        "0f3b8d7ac590b5e7963bf1fb8b2ce735b8957e65039f32868038483db62b2a0d"
+      ]
+    },
+    "packs/fz-k-step.zip": {
+      "sha256": "84979fd066a4edcf1ce98d6e473d3fd4d936c37eab39235ed37222371d2d3a87",
+      "bytes": 390068,
+      "members": [
+        "bcc67fe24578bbfd357c2df320f8d25afdd4e40785d8187a13da99a296a2e8b3"
+      ]
+    },
+    "packs/fz-kj118-step.zip": {
+      "sha256": "53aca703c329d30f3f466165938d5b32903e58e3273bc5a1940c8f46032bb9f0",
+      "bytes": 455667,
+      "members": [
+        "9ef54e2df6a30d19a39200cd9185b0274768b465f8fedc9521b0b93f39e06854"
+      ]
+    },
+    "packs/fz-m0111-stp.zip": {
+      "sha256": "29fae89c7cd07f211baf4b6d567d886c5bfbff90f1a25ed88975e0591a1eb2f9",
+      "bytes": 4364326,
+      "members": [
+        "cc613458bae85d3fdd0762ab97b862a3a56b9d9c76ebf1f18d874d2755bdd0b2"
+      ]
+    },
+    "packs/fz-m1000-stp.zip": {
+      "sha256": "e7f8aafc308350c9e9b68ff21d5d175a86fe992c417b08da1766f87b5a965961",
+      "bytes": 3266482,
+      "members": [
+        "7bd877749e3275005694c5bfd33e908b01679ca490bd9cec68d89669f8952266"
+      ]
+    },
+    "packs/fz-msdd08-cat5e-stp.zip": {
+      "sha256": "d503379a08a494b3b72c14d08a1489d0f804889df592a910995ed6cba5993fc2",
+      "bytes": 1425540,
+      "members": [
+        "c03740a572061dd0e44ab6d7324526122853a7e19c213b6b6e9740ab23193dd1"
+      ]
+    },
+    "packs/fz-msdd08-cat6a-90-stp.zip": {
+      "sha256": "4a6c8fa303e9b20b9b622d4c11842f155bf4b7c6bf2feb532926a77335aaa78b",
+      "bytes": 1382101,
+      "members": [
+        "faddf141138033d251082d368e8d130d2b729480b9f56df5cbd1a2ae721a80f0"
+      ]
+    },
+    "packs/fz-msdd08-cat6a-stp.zip": {
+      "sha256": "e3f2c5c6f984ff61bee627696b50424238aac340807fcea0d08fe3be9cb251eb",
+      "bytes": 83180,
+      "members": [
+        "5239eebb21642bcac93788443b143757eb40a513a2f281875abb351f7d54de4b"
+      ]
+    },
+    "packs/fz-msdd08-usb-ab-stp.zip": {
+      "sha256": "4fa9fe508afe6cf98e0de7ba598c97190a5cb08d94c8b18e4bbfaf674b786247",
+      "bytes": 796790,
+      "members": [
+        "9b181daa937372c45c6e8a5f7c08915f7536b249558f97272b960647ce58fab1"
+      ]
+    },
+    "packs/fz-msdd30581-stp.zip": {
+      "sha256": "85042b0ec4f2dde2b4b42e780f1df85bb87999bd226a9db023c793ff39ce4cd9",
+      "bytes": 6478406,
+      "members": [
+        "a169c46f5409d10b557268a9fb0572dc9d87c82a33bdf66ee9abc9d6f96ed14c"
+      ]
+    },
+    "packs/fz-msdd90325-2usb3-0aa-0-5m-step.zip": {
+      "sha256": "00bdc21047b822483a6e2a3ecc737f756a7e10a700d1cd758bb14acbb3765e1f",
+      "bytes": 354181,
+      "members": [
+        "756912e65a2cb835d6669bf6f60123c7c71b625ce45fd1ea5bfee82c1de0bacd"
+      ]
+    },
+    "packs/fz-msdd90325-typec-stp.zip": {
+      "sha256": "0131005942a66f120b96e9d4b530af8b477f2dc4424863ccce6935d8cfff9055",
+      "bytes": 470592,
+      "members": [
+        "b297b8809eeb8f67ffb5f61cabdf0057cbb3abfe0658f7ffbe471b66260a761c"
+      ]
+    },
+    "packs/fz-msdd90325-usb3-0-0-5m-step.zip": {
+      "sha256": "024e709498d75f691ce69bce0d451fb3a6cdf8ec497a2050bc830b13d4910cea",
+      "bytes": 881582,
+      "members": [
+        "72ce9e8f9c939184ef7a66cd7d7be279ad823a1bc6d9ac60387bcce7684b32ac"
+      ]
+    },
+    "packs/fz-msdd90350-stp.zip": {
+      "sha256": "7f5bc3f3fe46b153050e09cb54d767526642a97f44c44aaaed3661da2aa1b19b",
+      "bytes": 512560,
+      "members": [
+        "fd919fa26eebb167a293d52139839831cb1b194d809af5b9274ec2535a6e7269"
+      ]
+    },
+    "packs/fz-p-step.zip": {
+      "sha256": "27e02d12787d6dff9d1b96730176f29538e437ec0f6ebca24f9c613fcf783a53",
+      "bytes": 384245,
+      "members": [
+        "ce87a98f917399e1e752244babe41b22e39cccc08f1b9bbd4aa673262833a805"
+      ]
+    },
+    "packs/fz-plug-stp.zip": {
+      "sha256": "000184e2af1d5b70b8c9d251e3b8573b4ba1741fe41f2b6a624b4fea6d02f277",
+      "bytes": 523362,
+      "members": [
+        "65578f13b363ff73fe2a0fe5c1edfcf406791cb8b27c8160068651053fdbb0c3"
+      ]
+    },
+    "packs/fz-x5rj45-cat6a-step.zip": {
+      "sha256": "3ef0ef5a84d06c2cad84d4e8e20ff2881f743189b60ccb9cf99a669d2a40675c",
+      "bytes": 190918,
+      "members": [
+        "dc11973d2c5fb68bd5a69cf22c0f932bad3b8504308420ebfd4725fb1ca740b7"
+      ]
+    },
+    "packs/m0111-reference.zip": {
+      "sha256": "e09b003c28ec873d5bb55b7172ad28ab171d04ee45d0eae56ba1c698726febdd",
+      "bytes": 4512730,
+      "members": [
+        "5a16dd58870020580e26f5a79b5249cac8e783da739017e6116f16013ed17dce",
+        "cc613458bae85d3fdd0762ab97b862a3a56b9d9c76ebf1f18d874d2755bdd0b2"
+      ]
+    },
+    "packs/msdd90401m-cat5e-reference.zip": {
+      "sha256": "334c06bd1e727fcea9290bb439aa1a8d4f436ad923c545f58f4fe9c8a0c6195f",
+      "bytes": 1542302,
+      "members": [
+        "8bfc6fbb0a571020404b942879cb02372b0e41fbe8725cab33ed03d05aec99be",
+        "f27320192063b1699efe3215abe2fb19392523129ba4c6a8f94addac08e109fb"
+      ]
+    }
+  },
+  "ocr": {
+    "Apache-2.0.txt": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
+    "eng.traineddata.gz": "45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91",
+    "NOTICE.txt": "2b4bc3c8899da7bf9f46311054fa81b846b31e31e13efe754a4ca1a7283b4934",
+    "tesseract-core-lstm.js": "6510efc4e8b45c5465df30679b9911ffe0071cd2ee982fa064e6f5136ef2de85",
+    "tesseract-core-lstm.wasm": "66b17df6e20c5329a17ffa9c202a47eaa3e32500b253d4c7f38e7f2bc01457c3",
+    "tesseract.min.js": "000c27d9cd0def655f77b36c72a389c0ab13793aa31cb4d7aab56d09c0afbc7e",
+    "tesseract.min.js.LICENSE.txt": "cdf963ced7d25a0f98901a547647b4d6e2dbe0197fd78c87a059a87b0e542fe2",
+    "worker.min.js": "576b7df7e3393e137e51849357c9adb53fe7ac1bb69bfa06cf3d61520f182c6d",
+    "worker.min.js.LICENSE.txt": "45f54171aeaa1d10c0c1a66f374b7bba1f02472b1487fbe892eec04f840002ac"
+  }
+}

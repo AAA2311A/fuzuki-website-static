@@ -79,6 +79,13 @@ const drawingReview = (() => {
     return lines.join('\n');
   }
 
+  function revisionFor(doc) {
+    const digest = doc.sha256.slice(0, 8);
+    const printed = titleDates[digest];
+    const revision = firstRevisions.has(digest) ? '第 1 版' : '待核';
+    return (legacy08(doc) ? '历史原图 ' : '') + revision + (printed ? ' · 图框日期 ' + printed : '');
+  }
+
   function show(doc) {
     const row = byId('drawingReview');
     row.classList.toggle('needsCheck', onHold(doc));
@@ -86,10 +93,8 @@ const drawingReview = (() => {
     const generic = doc.series;
     byId('scope').textContent = doc.model + (generic ? ' · 系列参考' : legacy08(doc) ? ' · 历史原图' : is08(doc) ? ' · 全系列通用开孔' : ' · 批次待核');
     byId('drawingNo').textContent = '待核';
-    const digest = doc.sha256.slice(0, 8);
-    const printed = titleDates[digest];
-    const revision = firstRevisions.has(digest) ? '第 1 版' : '待核';
-    byId('revision').textContent = (legacy08(doc) ? '历史原图 ' : '') + revision + (printed ? ' · 图框日期 ' + printed : '');
+    const fileDate = drawingFileDates[doc.sha256];
+    byId('revision').textContent = revisionFor(doc) + (fileDate ? ' · 入库更新 ' + fileDate : '');
     const input = byId('fullModel');
     input.value = '';
     input.hidden = !generic;
@@ -102,8 +107,8 @@ const drawingReview = (() => {
         toast('请填写所需的完整型号及后缀');
         return;
       }
-      const reference = (doc.packed || doc.localPdf) && !location.hostname ? '本机参考资料 '+doc.model+' · '+doc.format+'，请提供当前供货版。' : '参考资料 ' + doc.model + ' · ' + doc.format +
-        ' · /drawings/?file=' + encodeURIComponent(doc.id);
+      const reference = '参考资料 ' + doc.model + ' · ' + doc.format +
+        ' · ' + location.origin + '/drawings/?file=' + encodeURIComponent(doc.id);
       copyRequest(request(model, '加工图及安装公差', reference));
     };
     showPack(doc);
@@ -123,5 +128,5 @@ const drawingReview = (() => {
       encodeURIComponent('申请富崎图纸 ' + model) + '&body=' + encodeURIComponent(contents);
   }
 
-  return { onHold, show, missing };
+  return { onHold, show, missing, revisionFor, versionNoteFor };
 })();

@@ -7,7 +7,12 @@ const families=[
  ['小型面板',35,'外形相似，后缀差在哪里？','M0117、M0118、M0119 都列有网口和 USB，另一个接口分别为 Type-C、HDMI 和 DP。拍一张正面照，再补一张背面接线照，便于逐项核对。','开孔、第三接口、背面接线和插头净空'],
  ['电源插座',97,'出口设备先确认插头制式','K4500001 为德标单网口，K4500004 为德标双网口。英标要看 K452 系列，美标要看 K454 系列。请按设备铭牌核对额定参数和接地要求。','目的国、插头制式、额定电压与电流、接地和网口数量']
 ];
-const pool=window.parts, selected=new Set();
+// Catalog 20250506 second edition, panel cutout only. Do not extend to KMSDD08.
+const commonCutout=p=>/^MSDD08(?:-|$)/i.test(p.code);
+const pool=window.parts.map(p=>commonCutout(p)
+  ? {...p,specs:{...p.specs,'开孔参考':'18.3 × 22.9 mm','安装孔':'2 × Ø4 mm，上下中心距 29 mm'}}
+  : p);
+const selected=new Set();
 let family=0,shown=4;
 const photo=p=>{const im=elem('img','');im.src=p.pic;im.alt=p.code;im.loading='lazy';im.width=180;im.height=132;return im};
 const pickPart=i=>pool.find(p=>p.i===i);
@@ -67,6 +72,7 @@ function inspectParts(items){
     specs.append(elem('dt',label),elem('dd',p.i===0&&label==='适用板厚'?'现款最大 6 mm，旧图标 5 mm，请核对版本':value));
   }
   box.append(specs);
+  if(commonCutout(p))box.append(link('MSDD08 通用开孔图 PDF','/drawings/cad/MSDD08-panel-cutout.pdf'));
   fzProductFaq.append(box, p.code);
   const aid=p.code.normalize('NFKC').trim().toUpperCase(),pid=fzModelLinks.products[aid],drawing=fzModelLinks.drawings[aid];
   const refs=elem('div','','fz-doc-links');
@@ -79,8 +85,16 @@ function inspectParts(items){
   b.onclick=()=>{togglePart(p.i);$('inspect').close()};box.append(b);$('selection').append(box);
  }
  $('askSelection').onclick=()=>{
-   $('inspect').close();openMail(selectedPart);
-   $('conditions').value='想核对的富崎型号　'+items.map(p=>p.code).join('、')+'\n'+[...new Set(items.map(p=>families[p.g][4]))].join('\n')+'\n';
+   const codes=items.map(p=>p.code);
+   const row=match(all,input.value.trim(),brand.value).row;
+   const activeReview=row&&row===shownReview?.row&&!result.hidden?shownReview:null;
+   const paired=activeReview&&(activeReview.candidate||activeReview.excluded);
+   const review=paired&&!codes.includes(paired)?null:activeReview;
+   $('inspect').close();
+   openMail(review?selectedPart:'',review,codes.filter(code=>code!==paired));
+   const notes=new Set(items.map(p=>families[p.g][4]));
+   if(items.some(commonCutout))notes.add('MSDD08 开孔通用，请按具体后缀核对产品外形及背部净空。');
+   $('conditions').value=[...notes].join('\n')+'\n';
  };
  $('inspect').showModal();$('inspect').scrollTop=0;
 }

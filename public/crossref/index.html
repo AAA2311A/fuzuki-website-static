@@ -1,12 +1,16 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>工业品替代选型 · 富崎 FUZUKI</title><meta name="description" content="按穆尔、浩亭、施耐德完整订货号核对原厂规格、富崎替代记录和安装条件，生成工程核对邮件。">
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工业品替代选型 · 富崎 FUZUKI</title><meta name="description" content="按穆尔、浩亭、施耐德完整订货号核对原厂规格、富崎替代记录和安装条件，批量核对条件、读取铭牌并导出对照表。">
 <link rel="icon" href="assets/logo.webp"><link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="guide.css">
-<script defer src="./product-faq.js"></script><script defer src="./model-links.js"></script><script src="catalogue.js" defer></script><script src="parts.js" defer></script><script src="search.js" defer></script><script src="app.js" defer></script><script src="guide.js" defer></script><link rel="stylesheet" href="./network.css"><script defer src="./network.js"></script>
+<link rel="stylesheet" href="./specialist-intake.css"><script defer src="./specialist-intake.js"></script>
+<script defer src="./product-faq.js"></script><script defer src="./model-links.js"></script><script src="catalogue.js" defer></script><script src="parts.js" defer></script><script src="search.js" defer></script><script defer src="review.js"></script><script src="app.js" defer></script><script src="guide.js" defer></script><link rel="stylesheet" href="./network.css"><script defer src="./network.js"></script>
+<link rel="stylesheet" href="projects.css">
+<script defer src="projects.js"></script>
 </head>
 <body>
-<div id="fz-network" role="navigation" aria-label="富崎网站导航"><div class="fz-inner"><a class="fz-home" data-fz-home href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg><span class="fz-zh">富崎官网</span><span class="fz-en" lang="en">FUZUKI home</span><span class="fz-domain">fuzuki.cn</span></a><div class="fz-sites"><a href="./" aria-current="location"><span class="fz-zh">替代选型</span><span class="fz-en" lang="en">Cross-reference</span></a><a href="/export/"><span class="fz-zh">海外询盘</span><span class="fz-en" lang="en">Export inquiries</span></a><a href="/drawings/"><span class="fz-zh">工程图纸</span><span class="fz-en" lang="en">Engineering drawings</span></a></div><details class="fz-choose"><summary><span class="fz-zh">切换站点</span><span class="fz-en" lang="en">Switch site</span></summary><div class="fz-pop"><a href="./" aria-current="location"><span class="fz-zh">替代选型</span><span class="fz-en" lang="en">Cross-reference</span></a><a href="/export/"><span class="fz-zh">海外询盘</span><span class="fz-en" lang="en">Export inquiries</span></a><a href="/drawings/"><span class="fz-zh">工程图纸</span><span class="fz-en" lang="en">Engineering drawings</span></a></div></details></div></div>
+<div id="fz-network" role="navigation" aria-label="富崎网站导航"><div class="fz-inner"><a class="fz-home" data-fz-home href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg><span class="fz-zh">富崎官网</span><span class="fz-en" lang="en">FUZUKI home</span><span class="fz-domain">fuzuki.cn</span></a><div class="fz-sites"><a href="/crossref/" aria-current="location"><span class="fz-zh">替代选型</span><span class="fz-en" lang="en">Cross-reference</span></a><a href="/export/"><span class="fz-zh">海外询盘</span><span class="fz-en" lang="en">Export inquiries</span></a><a href="/drawings/"><span class="fz-zh">工程图纸</span><span class="fz-en" lang="en">Engineering drawings</span></a></div><details class="fz-choose"><summary><span class="fz-zh">切换站点</span><span class="fz-en" lang="en">Switch site</span></summary><div class="fz-pop"><a href="/crossref/" aria-current="location"><span class="fz-zh">替代选型</span><span class="fz-en" lang="en">Cross-reference</span></a><a href="/export/"><span class="fz-zh">海外询盘</span><span class="fz-en" lang="en">Export inquiries</span></a><a href="/drawings/"><span class="fz-zh">工程图纸</span><span class="fz-en" lang="en">Engineering drawings</span></a></div></details></div></div>
 <header><div class="wrap nav"><a class="mark" data-fz-home aria-label="富崎官网首页" href="/"><img src="assets/logo.webp" alt="富崎标志"><strong>FUZUKI</strong><span>型号对照</span></a>
 <nav><a href="#guide">按接口选型</a><a href="#library">原厂资料</a><a href="#pairs">易混型号</a><button class="outline engineer" type="button">联系工程师</button></nav></div></header>
 <main>
@@ -16,11 +20,51 @@
 <form id="finder"><label class="select"><select id="brand" aria-label="原厂品牌"><option value="">全部品牌</option><option value="穆尔">穆尔</option><option value="浩亭">浩亭</option><option value="施耐德">施耐德</option><option value="其他">其他品牌</option></select></label>
 <input id="input" type="search" maxlength="90" autocapitalize="characters" autocomplete="off" aria-label="原厂订货号、富崎型号或关键词" placeholder="输入型号或关键词" required>
 <button class="primary" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l6 6"/></svg>查询</button></form>
-<div class="examples"><span>试一试</span><button data-code="4000-68000-9040012">4000-68000-9040012</button><button data-code="09330102601">09 33 010 2601</button></div></div>
+<div class="examples"><span>试一试</span><button data-code="4000-68000-9040012">4000-68000-9040012</button><button data-code="09330102601">09 33 010 2601</button><a href="#comparisons">查看核对案例 ↓</a></div></div>
 <div class="visual" aria-hidden="true"><div class="frame"><i></i><i></i><i></i><i></i><img src="assets/adapter.webp" alt=""><span>RJ45 &nbsp; / &nbsp; 面板安装连接器</span></div></div></div></section>
 <div class="wrap">
+<div class="project-nav" aria-label="选型工具" role="group">
+<a href="#batch" aria-controls="batch"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 10v10"/></svg><span>批量核对<small>粘贴清单，导出报告</small></span></a>
+<a href="#nameplate" aria-controls="nameplate"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5M1 12h22"/></svg><span>识别铭牌<small>本机读取照片中的料号</small></span></a>
+<a href="#legacy" aria-controls="legacy"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2"/></svg><span>老件换型<small>停产件、旧设备改造</small></span></a>
+</div>
+<section class="project-tool" id="batch" hidden aria-labelledby="batchHeading">
+<div class="project-head"><h2 id="batchHeading">批量核对</h2><button class="project-close" type="button">收起</button></div>
+<form id="batchForm">
+<label for="batchInput">原厂订货号 <small>每行一个，最多 20 行。数量可用逗号或制表符隔开，省略时按 1 件。</small></label>
+<textarea id="batchInput" rows="4" maxlength="2200" spellcheck="false" placeholder="穆尔 4000-68000-9040012, 5&#10;浩亭 09 45 545 1560, 2"></textarea>
+<fieldset id="fieldChecks"><legend>共同使用条件 <small>选填，仅用于排除已知冲突。如各件要求不同，请分批核对。</small></legend></fieldset>
+<div class="project-buttons"><button type="submit" class="primary">生成对照表</button><button id="batchExample" type="button" class="outline">填入示例</button><button type="reset">清空</button></div>
+<p id="batchError" role="alert"></p></form>
+<div id="batchReport" hidden tabindex="-1"><h3>富崎 · 选型核对报告</h3>
+<p id="reportMeta" role="status"></p>
+<div id="batchRows"></div>
+<div class="project-buttons"><button class="primary" id="batchRequest">请工程师核对清单</button><button class="outline" id="batchCsv">导出 CSV</button><button id="batchPrint" class="outline">打印 / 存为 PDF</button></div>
+</div></section>
+<section class="project-tool" id="nameplate" hidden aria-labelledby="photoHeading">
+<div class="project-head"><h2 id="photoHeading">识别铭牌</h2><button class="project-close" type="button">收起</button></div>
+<p>请只拍清晰、正向的型号区域，避开序列号。照片留在本机，首次使用会加载约 6 MB 识别文件。</p>
+<div class="project-buttons"><input type="file" id="plateFile" aria-label="选择铭牌照片" accept="image/jpeg,image/png,image/webp" hidden><button id="choosePlate" class="primary">拍照或选择图片</button><button id="clearPlate" hidden>清除照片</button></div>
+<div class="plate-edit"><img id="platePreview" alt="当前铭牌照片" hidden>
+<div><p role="status" id="plateStatus"></p><div id="platePicks"></div>
+<form id="plateForm"><label for="plateCode">确认完整料号 <small>留意前导零、O / 0、B / 8 和后缀</small></label>
+<div class="project-buttons"><input id="plateCode" required maxlength="90" placeholder="可手动输入或修正"><button class="outline">确认并查询</button></div></form>
+</div></div></section>
+<section class="project-tool" id="legacy" hidden aria-labelledby="legacyHeading">
+<div class="project-head"><h2 id="legacyHeading">停产件与老设备换型</h2><button class="project-close" type="button">收起</button></div>
+<p>只知道部分料号时也可申请核对。请注明旧设备要保留的安装件、接口或接线方式。</p>
+<form id="legacyForm">
+<label>旧件品牌及料号<input name="model" maxlength="90" required placeholder="如 穆尔 7000-08101-2210060"></label>
+<fieldset><legend>更换范围</legend>
+<label><input name="mode" type="radio" value="需沿用原开孔与原框" checked>沿用原开孔与原框</label>
+<label><input name="mode" type="radio" value="可更换整套面板">可更换整套面板</label>
+<label><input name="mode" type="radio" value="尚未确认更换范围">还不确定</label></fieldset>
+<label>现场情况（选填）<textarea rows="2" name="note" maxlength="250" placeholder="如原件已停产，必须保留旧插头，现有开孔宽度……"></textarea></label>
+<div id="legacyHint" aria-live="polite"></div>
+<div class="project-buttons"><button type="submit" class="primary">申请换型核对</button><button type="button" id="legacyExample">查看穆尔原厂换型记录</button></div>
+</form></section>
 <section id="result" aria-live="polite" tabindex="-1" hidden></section>
-<details id="comparisons"><summary>查看已比对的原厂与富崎型号</summary><ul id="comparison-list"></ul></details>
+<details id="comparisons"><summary>选型核对案例 <span id="caseCount"></span></summary><p>点选料号查看尺寸差异、资料来源和待确认项。候选件需核实安装条件，只有具备验证依据和适用范围的记录才标为已核实。</p><ul id="comparison-list"></ul></details>
 <section id="guide">
 <div class="heading"><div><h2>按接口选型</h2><p id="intro"></p></div><button class="outline" id="compareOpen" disabled>已选对比 · 0</button></div>
 <div id="families" role="group" aria-label="富崎产品类别"></div>
@@ -38,7 +82,7 @@
 <div id="rows"></div><div class="bar"><span id="amount"></span><div><button id="prev" class="outline">上一页</button> <button id="next" class="outline">下一页</button></div></div></section>
 <section class="contact"><div><h2>旧件铭牌看不清？</h2><p>准备好铭牌、接口和安装面照片，请工程师核对型号及安装条件。</p></div><button class="outline engineer">准备核对邮件</button></section></div>
 </main>
-<footer><div class="wrap">富崎 FUZUKI &nbsp; · &nbsp; 品牌名称仅用于识别原件。替代前请核对原件版本、开孔、接线和使用环境。 <a style="white-space:nowrap;color:inherit" href="tel:+8613961210199">+86 13961210199</a> </div></footer>
+<footer><div class="wrap">富崎 FUZUKI &nbsp; · &nbsp; 品牌名称仅用于识别原件。替代前请核对原件版本、开孔、接线和使用环境。</div><a class="fz-phone" href="tel:+8613961210199">业务电话 13961210199</a></footer>
 <dialog id="request" aria-labelledby="contact-title"><button id="close" aria-label="关闭">×</button><h2 id="contact-title">工程核对</h2>
 <form id="mail">
 <label>原厂品牌及订货号<input id="part" maxlength="110" placeholder="填写铭牌上的品牌和型号"></label>

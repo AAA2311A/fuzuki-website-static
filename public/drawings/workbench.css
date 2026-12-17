@@ -272,3 +272,37 @@ body:has(#partBrowser[open]){overflow:hidden}
 #empty:has(#emptyOpening:not([hidden])) #missingPart:not([hidden]){display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
 #empty:has(#emptyOpening:not([hidden])) #missingPart img{width:54px;height:54px}
 #empty:has(#emptyOpening:not([hidden])) #missingPart strong{font-size:1rem}
+
+/* Three fixed positions for a part's files. A reference or a missing format
+   stays visible even when another file is being previewed. */
+#variants.assetOptions,#missingPart .assetOptions{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+ width:100%;font-variant-numeric:tabular-nums
+}
+#missingPart .assetOptions{max-width:540px}
+#variants.assetOptions .assetOption,#missingPart .assetOption{
+ display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+ border:1px solid var(--rule);background:white;color:var(--accent);
+ min-width:0;min-height:56px;padding:8px 13px;border-radius:6px;
+ white-space:normal;text-align:left;line-height:1.35;font-size:.875rem;opacity:1
+}
+#variants.assetOptions .assetOption strong,#empty #missingPart .assetOption strong{font-size:inherit;font-weight:650}
+.assetOption span{font-size:.8rem}
+#variants.assetOptions .assetOption[aria-current=true]{background:var(--paint);border-color:var(--accent)}
+#variants.assetOptions .assetOption:is([data-state=暂无],[data-state=待核]),
+#empty #missingPart .assetOption:is([data-state=暂无],[data-state=待核]){
+ border-style:dashed;color:var(--sub)
+}
+#variants.assetOptions .assetOption:not(:disabled):hover,#empty #missingPart .assetOption:hover{
+ background:var(--paint);border-color:var(--accent);color:var(--accent)
+}
+.partInfo .assetShortage{font-size:.8rem;line-height:1.5}
+#coverage{font-variant-numeric:tabular-nums;max-width:100%;text-wrap:pretty}
+@media(min-width:651px){.partRow .partLinks{max-width:50%}}
+@media(max-width:650px){
+ #variants.assetOptions,#missingPart .assetOptions{gap:5px}
+ #variants.assetOptions .assetOption,#empty #missingPart .assetOption{padding:6px 3px;align-items:center;text-align:center;font-size:.8rem;min-height:48px}
+ .assetOption span{font-size:.74rem}
+ .partInfo .assetShortage{font-size:.75rem}
+ #coverage{line-height:1.5}
+}
