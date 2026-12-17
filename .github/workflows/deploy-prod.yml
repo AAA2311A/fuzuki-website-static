@@ -23,7 +23,7 @@ jobs:
   deploy:
     if: github.repository == 'AAA2311A/fuzuki-website-static' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 45
     environment:
       name: production
     steps:
