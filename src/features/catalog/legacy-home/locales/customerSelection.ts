@@ -1,5 +1,5 @@
 export const customerSelectionZh = {
-  'homeSearch.placeholder': '输入型号或需求，例如 MSDD90401S',
+  'homeSearch.placeholder': '输入型号、接口或开孔尺寸',
   'homeSearch.hint': '例如：MSDD90401S、30mm网口、USB母对母',
   'homeSearch.submit': '查找产品',
   'homeSearch.results': '相关产品',
@@ -55,7 +55,7 @@ export const customerSelectionZh = {
 };
 
 export const customerSelectionEn = {
-  'homeSearch.placeholder': 'Model or requirement, e.g. MSDD90401S',
+  'homeSearch.placeholder': 'Model, port or cutout',
   'homeSearch.hint': 'Try MSDD90401S, 30mm RJ45, or USB female to female',
   'homeSearch.submit': 'Find products',
   'homeSearch.results': 'Related products',

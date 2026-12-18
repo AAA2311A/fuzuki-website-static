@@ -1,7 +1,8 @@
 import React from 'react';
-import { useIntl } from './presentation';
+import { Link, useIntl } from './presentation';
 export default function HomeProductSearch() {
   const intl = useIntl();
+  const en = intl.locale === 'en';
   const t = (id: string) => intl.formatMessage({ id });
   return (
     <div className="home-product-search mb-4 text-left">
@@ -12,7 +13,10 @@ export default function HomeProductSearch() {
         >
           {t('customer.homeSearch')}
         </label>
-        <div className="flex gap-2">
+        <div className="hero-query">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <circle cx="10.5" cy="10.5" r="7" /><path d="m16 16 5 5" />
+          </svg>
           <input
             id="home-product-search"
             name="search"
@@ -28,7 +32,13 @@ export default function HomeProductSearch() {
           </button>
         </div>
         <input name="locale" value={intl.locale} type="hidden" />
-        <p id="home-search-hint">{t('homeSearch.hint')}</p>
+        <div id="home-search-hint">
+          <span>{en ? 'Try' : '试试'}</span>
+          {['MSDD08', 'MSDD90401S', 'USB'].map(term => (
+            <button type="button" key={term} data-home-example={term}>{term}</button>
+          ))}
+          <Link to="/products-list?cutout=30mm">{en ? 'Ø30 mm cutout' : '开孔 30 mm'}</Link>
+        </div>
       </form>
     </div>
   );

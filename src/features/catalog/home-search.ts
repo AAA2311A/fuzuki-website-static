@@ -167,6 +167,30 @@ async function search() {
     }
   }
 }
+// Use the same local suggestions for examples and typed queries.
+form?.querySelectorAll<HTMLButtonElement>('[data-home-example]').forEach(button => {
+  button.addEventListener('click', event => {
+    if (!input) return;
+    event.preventDefault();
+    input.value = button.dataset.homeExample ?? '';
+    input.focus();
+    clearTimeout(timer);
+    void search();
+  });
+});
+
+const showcase = document.querySelector('.hero-showcase');
+const controls = showcase?.querySelector<HTMLElement>('.hero-switch');
+if (showcase && controls) {
+  const links = showcase.querySelectorAll<HTMLAnchorElement>('.hero-product');
+  const buttons = controls.querySelectorAll('button');
+  controls.hidden = false;
+  buttons.forEach((button, index) => button.addEventListener('click', () => {
+    buttons.forEach((item, i) => item.setAttribute('aria-pressed', String(i === index)));
+    links.forEach((item, i) => { item.hidden = i !== index; });
+  }));
+}
+
 input?.addEventListener('input', () => {
   clearTimeout(timer);
   timer = setTimeout(() => void search(), 180);

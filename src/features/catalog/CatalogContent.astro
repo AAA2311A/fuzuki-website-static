@@ -25,10 +25,10 @@ const { query, releaseId, listing, filters, error, details = [] } = Astro.props;
 const english = query.locale === 'en';
 const categories = [
   { value: '', label: english ? 'All' : '全部' },
-  { value: 'panel', label: english ? 'Front panel interfaces' : '前置面板接口' },
-  { value: 'adapter', label: english ? 'Panel mount adapters' : '面板安装适配器' },
-  { value: 'wire', label: english ? 'Panel mount cables' : '面板安装线束' },
-  { value: 'other', label: english ? 'Others' : '其他' },
+  { value: 'panel', compact: english ? 'Panels' : '前置面板', label: english ? 'Front panel interfaces' : '前置面板接口' },
+  { value: 'adapter', compact: english ? 'Adapters' : '适配器', label: english ? 'Panel mount adapters' : '面板安装适配器' },
+  { value: 'wire', compact: english ? 'Cables' : '线束', label: english ? 'Panel mount cables' : '面板安装线束' },
+  { value: 'other', compact: english ? 'Other' : '其他', label: english ? 'Others' : '其他' },
 ];
 const totalPages = listing?.data ? Math.ceil(listing.data.total / listing.data.pageSize) : 0;
 const currentPage = listing?.data?.page ?? query.page;
@@ -94,17 +94,18 @@ const filterGroups = [
         {english ? 'Selection assistant' : '智能选型'} <span aria-hidden="true">→</span>
       </a>
     </header>
-    <div class="product-flow-types flex mb-5 flex-wrap gap-2">
+    <nav class="product-flow-types flex mb-5 flex-wrap gap-2" aria-label={english ? 'Product groups' : '产品分组'}>
       {categories.map((option) => (
         <a
           role="button"
           aria-pressed={query.categoryId === option.value}
           href={catalogLink({ ...query, releaseId, categoryId: option.value, page: 1 })}
         >
-          {option.label}
+          <span class="category-full">{option.label}</span>
+          <span class="category-short">{option.compact ?? option.label}</span>
         </a>
       ))}
-    </div>
+    </nav>
     <form
       action="/products-list"
       method="get"
@@ -119,13 +120,17 @@ const filterGroups = [
         {english ? 'Model or keywords' : '型号或关键词'}
       </label>
       <div class="catalog-query flex gap-2">
+        <svg class="query-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.75" /><path d="m16 16 5 5" />
+        </svg>
         <input
           id="product-search"
           name="q"
           type="search"
           maxlength="500"
           value={query.q}
-          placeholder={english ? 'Model, port or cutout' : '搜型号、接口或开孔尺寸'}
+          placeholder={english ? 'Model, port or cutout' : '型号、接口或开孔尺寸'}
+          aria-describedby="catalog-query-hint"
         />
         <button>{english ? 'Search' : '搜索'}</button>
       </div>
@@ -144,8 +149,8 @@ const filterGroups = [
           {query.cutout || query.interface || query.material || query.mounting ? '−' : '+'}
         </span>
       </button>
-      <p class="catalog-query-hint">
-        {english ? 'Try “MSDD08” or “30 mm RJ45”.' : '试试“MSDD08”“30mm 网口”或“2个网口1个USB”'}
+      <p class="catalog-query-hint" id="catalog-query-hint">
+        {english ? 'Try “MSDD08” or “30 mm RJ45”.' : '例如 MSDD08、30mm 网口'}
       </p>
       <div
         class="product-flow-cutout mt-4"
@@ -219,7 +224,7 @@ const filterGroups = [
                 ? `${listing.data.total} products found`
                 : `找到 ${listing.data.total} 个产品`}
             </p>
-            <small class="text-xs text-gray-500 dark:text-gray-300">
+            <small class="text-xs text-gray-500 dark:text-gray-300" data-sort-hint>
               {query.q
                 ? english
                   ? 'Best match first, then frequently used models'
@@ -233,7 +238,7 @@ const filterGroups = [
             <a data-inquiry-link data-inquiry-access-link href="/inquiry">
               {english ? 'Enquiry list' : '询价清单'} →
             </a>
-            <span>{english ? 'Saved locally until submitted' : '无需登录 · 提交前保存在本机'}</span>
+            <span>{english ? 'Saved on this device' : '清单保存在本机'}</span>
           </div>
           {query.q && (
             <a
@@ -243,13 +248,13 @@ const filterGroups = [
               {english ? 'Find drawings / files for this search' : '用此关键词找图纸 / 资料'} →
             </a>
           )}
-          {(query.q || filterGroups.some((group) => query[group.name])) && (
+          <span data-clear-filters hidden={!query.q && !filterGroups.some((group) => query[group.name])}>
             <a class="clear-filters" href={catalogLink({ locale: query.locale, releaseId })}>
               {english ? 'Clear filters' : '清除筛选'}
             </a>
-          )}
+          </span>
         </div>
-        <p class="product-flow-result-hint">
+        <p class="sr-only">
           {english
             ? 'Open a product to check its specifications, then continue browsing.'
             : '点击产品图可查看型号、规格与图纸'}
@@ -352,6 +357,15 @@ const filterGroups = [
   </div>
 </div>
 <script>
+  // Search can replace every card after the first render.
+  const cards = document.querySelector('.product-flow-grid');
+  cards?.addEventListener('error', (event) => {
+    if (event.target instanceof HTMLImageElement) event.target.hidden = true;
+  }, true);
+  cards?.querySelectorAll('img').forEach((image) => {
+    if (image.complete && !image.naturalWidth) image.hidden = true;
+  });
+
   const toggle = document.querySelector<HTMLButtonElement>('[data-catalog-filter-toggle]');
   toggle?.addEventListener('click', () => {
     const open = toggle.getAttribute('aria-expanded') !== 'true';
