@@ -13,7 +13,7 @@ const serviceQuery = new URLSearchParams({ locale, pid: product.legacyPid ?? pro
 
 <div class="products-detail-page bg-light dark:bg-gray-800">
   <div class="container mx-auto px-4">
-    <p class="detail-service-links">
+    <div class="detail-service-links">
       <a
         class="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-[var(--site-ink)] underline underline-offset-4"
         href={`/products-list?${new URLSearchParams({ locale, ...(releaseId ? { releaseId } : {}) })}`}
@@ -21,9 +21,14 @@ const serviceQuery = new URLSearchParams({ locale, pid: product.legacyPid ?? pro
         <span aria-hidden="true">←</span>
         {english ? 'Back to results' : '返回筛选结果'}
       </a>
-      <a href={'/support?' + serviceQuery}>{english ? 'Technical support' : '技术支持'}</a>
+      <nav class="product-detail-sections" aria-label={english ? 'On this page' : '本页内容'}>
+        <a href="#product-specifications">{english ? 'Specs' : '产品参数'}</a>
+        <a href="#product-attachments">{english ? 'Drawings' : '图纸与资料'}</a>
+        <a href="#product-contact">{english ? 'Enquiries' : '咨询与订购'}</a>
+      </nav>
+      <a href={'/support?' + serviceQuery}>{english ? 'Support' : '技术支持'}</a>
       <a href={'/buy?' + serviceQuery}>{english ? 'Where to buy' : '购买渠道'}</a>
-    </p>
+    </div>
     <ProductDetails product={product} locale={locale} releaseId={releaseId} />
   </div>
 </div>
@@ -32,7 +37,8 @@ const serviceQuery = new URLSearchParams({ locale, pid: product.legacyPid ?? pro
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0 16px;
+    gap: 0 clamp(12px, 1.8vw, 24px);
+    border-bottom: 1px solid var(--site-border);
     font-size: 14px;
   }
   .detail-service-links a {
@@ -41,10 +47,22 @@ const serviceQuery = new URLSearchParams({ locale, pid: product.legacyPid ?? pro
     min-height: 44px;
     color: var(--site-ink);
   }
-  .detail-service-links a:first-child {
+  .detail-service-links > a:first-child {
+    color: var(--model-green);
+    text-decoration: none;
     margin-right: auto;
   }
   .detail-service-links a:hover {
     text-decoration: underline;
+  }
+  @media (max-width: 760px) {
+    .detail-service-links {
+      font-size: 13px;
+    }
+    .detail-service-links .product-detail-sections {
+      width: 100%;
+      justify-content: space-between;
+      order: 1;
+    }
   }
 </style>

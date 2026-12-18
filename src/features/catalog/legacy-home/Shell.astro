@@ -77,7 +77,7 @@ const wechat = 'https://work.weixin.qq.com/ca/cawcde4d18610434ac';
             width="40"
             height="40"
           />
-          <span class="text-xl md:text-3xl font-bold text-black dark:text-white">Fuzuki</span>
+          <span class="fuzuki-wordmark">FUZUKI</span>
         </a>
         <div class="site-nav-links hidden lg:flex items-center gap-3 xl:gap-4">
           {nav.map(([label, path, children]) => (
@@ -110,7 +110,8 @@ const wechat = 'https://work.weixin.qq.com/ca/cawcde4d18610434ac';
           ))}
           <a
             href={url('/buy')}
-            class="inline-flex min-h-[44px] items-center whitespace-nowrap font-semibold text-gray-700 dark:text-gray-300"
+            class="site-nav-link whitespace-nowrap"
+            aria-current={routePath === '/buy' ? 'page' : undefined}
           >
             {t('portal.buy')}
           </a>

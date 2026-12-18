@@ -73,7 +73,7 @@ const review =
 <article class="card product-flow-card">
   <a href={productLink(product.legacyPid ?? product.productId, locale, releaseId)}>
     <div class="product-flow-card-image">
-      {product.thumbnail ? (
+      {product.thumbnail && (
         <img
           src={product.thumbnail.url}
           srcset={product.thumbnail.variants
@@ -87,9 +87,8 @@ const review =
           fetchpriority={priority ? 'high' : 'auto'}
           decoding="async"
         />
-      ) : (
-        <div class="image-unavailable">{english ? 'Image not yet provided' : '图片暂未提供'}</div>
       )}
+      <div class="image-unavailable">{english ? 'Image unavailable' : '图片暂不可用'}</div>
     </div>
     <div class="product-flow-card-copy">
       <h2>
@@ -107,7 +106,7 @@ const review =
           </>
         )}
       </h2>
-      <p class="summary">{product.summary}</p>
+      {product.summary && <p class="summary">{product.summary}</p>}
       {specs && (
         <div class="catalog-card-specs">
           {cutoutLabel && !cutoutConflict && (
@@ -130,20 +129,23 @@ const review =
           )}
         </div>
       )}
-      <PublicPrice
-        price={detail?.publicPrice}
-        locale={locale}
-        pid={product.legacyPid ?? product.productId}
-        compact
-      />
     </div>
+    <PublicPrice
+      price={detail?.publicPrice}
+      locale={locale}
+      pid={product.legacyPid ?? product.productId}
+      compact
+    />
   </a>
   <div class="product-actions">
     <a
       class="product-flow-document-link"
       href={`${productLink(product.legacyPid ?? product.productId, locale, releaseId)}#product-attachments`}
     >
-      {english ? 'Drawings & documents' : '图纸与资料'} <span>→</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+        <path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8M8 17h6" />
+      </svg>
+      {english ? 'Files' : '图纸资料'}
     </a>
     <button
       class="journey-compare-toggle"

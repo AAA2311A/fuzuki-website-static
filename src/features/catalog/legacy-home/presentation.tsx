@@ -15,6 +15,7 @@ export function Link({
   const locale = useContext(LocaleContext);
   const url = new URL(to, 'https://fuzuki.invalid');
   if (locale === 'en') url.searchParams.set('locale', 'en');
+  else if (url.pathname === '/global') url.searchParams.set('locale', 'zh-CN');
   return (
     <a href={url.pathname + url.search + url.hash} {...props}>
       {children}

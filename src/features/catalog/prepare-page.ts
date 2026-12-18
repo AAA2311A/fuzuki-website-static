@@ -16,7 +16,9 @@ async function fragment(path:string) {
 async function listing() {
   const params=url.searchParams;
   const input=catalogQuery(url);
-  if(!input.q && !input.cutout && !input.interface && !input.mounting && !input.material && !params.has('type') && input.page===1)return;
+  const hasFilters=!!(input.cutout || input.interface || input.mounting || input.material);
+  const filtered=!!(input.q || input.categoryId || hasFilters);
+  if(!filtered && input.page===1)return;
   const grid=document.querySelector('.product-flow-grid');
   const form=document.querySelector<HTMLFormElement>('[data-catalog-search]');
   if(!grid || !form)return;
@@ -50,10 +52,21 @@ async function listing() {
     if(i===page)link.setAttribute('aria-current','page');
     nav.append(link);
   }
+  // Static catalogue HTML starts unfiltered, even on a link to a specific family.
   for(const link of document.querySelectorAll<HTMLAnchorElement>('.product-flow-types a')) {
     const target=new URL(link.href);
+    link.setAttribute('aria-pressed',String(catalogQuery(target).categoryId===input.categoryId));
     for(const [k,v] of params)if(!['categoryId','type','page'].includes(k))target.searchParams.set(k,v);
     link.href=target.href;
+  }
+  document.querySelector('[data-clear-filters]')?.toggleAttribute('hidden',!filtered);
+  const hint=document.querySelector('[data-sort-hint]');
+  if(input.q && hint)hint.textContent=tr('匹配程度优先，同等匹配按常用型号排列','Best match first, then frequently used models');
+  const toggle=form.querySelector('[data-catalog-filter-toggle]');
+  if(hasFilters && toggle){
+    toggle.setAttribute('aria-expanded','true');
+    if(toggle.lastElementChild)toggle.lastElementChild.textContent='−';
+    document.getElementById('product-flow-cutout-controls')?.removeAttribute('hidden');
   }
 }
 

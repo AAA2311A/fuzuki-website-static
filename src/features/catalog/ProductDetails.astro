@@ -98,26 +98,40 @@ const imageCaptions = images.map((image, index) => {
     type="application/ld+json"
     set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')}
   />
-  <nav class="product-detail-sections" aria-label={english ? 'On this page' : '本页内容'}>
-    <a href="#product-specifications">{english ? 'Specifications' : '产品参数'}</a>
-    <a href="#product-attachments">{english ? 'Drawings & documents' : '图纸与资料'}</a>
-    <a href="#product-contact">{english ? 'Contact & order' : '咨询与订购'}</a>
-  </nav>
   <div class="detail-head mt-7 grid items-start gap-8 lg:grid-cols-2 lg:gap-12">
+    <div class="model-heading min-w-0">
+      <div class="model-meta">
+        <span class="model-brand">{spec.brand?.value || product.brandKey}</span>
+        {product.summary && <span>{product.summary}</span>}
+      </div>
+      <h1>
+        {modelPrefix ? (
+          <>
+            <strong>{product.displayName.slice(0, model.length)}</strong>
+            <span>{product.displayName.slice(model.length).trim()}</span>
+          </>
+        ) : (
+          product.displayName
+        )}
+      </h1>
+      {!modelPrefix && model && <p class="model-caption">{model}</p>}
+    </div>
     <section
       class="product-visual-guide min-w-0"
       aria-label={english ? 'Product gallery' : '产品图片'}
     >
       <figure class="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900">
-        <div class="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3 text-sm dark:border-gray-800">
-          <span class="font-bold text-gray-800 dark:text-gray-100">
-            {english ? 'Product images' : '产品图片'}
-          </span>
-          <span class="text-xs text-gray-500 dark:text-gray-400" data-gallery-count>
-            1 / {Math.max(1, images.length)}
-          </span>
-        </div>
-        {heroImage ? (
+        {images.length > 1 && (
+          <div class="product-gallery-heading">
+            <span class="font-bold text-gray-800 dark:text-gray-100">
+              {english ? 'Product images' : '产品图片'}
+            </span>
+            <span class="text-xs text-gray-500 dark:text-gray-400" data-gallery-count>
+              1 / {Math.max(1, images.length)}
+            </span>
+          </div>
+        )}
+        {heroImage && (
           <a
             class="product-image-link"
             data-gallery-main
@@ -148,38 +162,39 @@ const imageCaptions = images.map((image, index) => {
               {english ? 'Zoom' : '放大'}
             </span>
           </a>
-        ) : (
-          <div class="image-unavailable">
-            {english ? 'Contact us for product images' : '图片暂未提供，请联系我们获取'}
-          </div>
         )}
-        <figcaption
-          class="border-t border-gray-100 bg-gray-50 px-4 py-3 text-sm leading-6 dark:border-gray-800 dark:bg-gray-800"
-          aria-live="polite"
-        >
-          {(imageCaptions.length ? imageCaptions : [undefined]).map((caption, index) => (
-            <div data-gallery-caption={index + 1} hidden={index !== 0}>
-              <p class="font-semibold break-words text-gray-900 dark:text-gray-100">
-                {caption?.source ? caption.label : product.displayName}
-              </p>
-              <p class="mt-1 text-gray-600 dark:text-gray-300">
-                {caption?.description ??
-                  (galleryFacts.length
-                    ? english
-                      ? 'Use the connector and configuration details below to identify this product.'
-                      : '结合下方接口与配置，核对本款产品外观。'
-                    : english
-                      ? 'Appearance reference; confirm the configuration using the full model.'
-                      : '产品外观参考，请结合完整型号核对配置。')}
-              </p>
-              {caption?.source && (
-                <a href={caption.source.url} class="underline">
-                  {english ? 'Reviewed against the supplied SKU image' : caption.source.title}
-                </a>
-              )}
-            </div>
-          ))}
-        </figcaption>
+        <div class="image-unavailable">
+          {english ? 'Contact us for product images' : '图片暂未提供，请联系我们获取'}
+        </div>
+        {imageCaptions.some((caption) => caption.source || caption.description) && (
+          <figcaption
+            class="border-t border-gray-100 bg-gray-50 px-4 py-3 text-sm leading-6 dark:border-gray-800 dark:bg-gray-800"
+            aria-live="polite"
+          >
+            {(imageCaptions.length ? imageCaptions : [undefined]).map((caption, index) => (
+              <div data-gallery-caption={index + 1} hidden={index !== 0}>
+                <p class="font-semibold break-words text-gray-900 dark:text-gray-100">
+                  {caption?.source ? caption.label : product.displayName}
+                </p>
+                <p class="mt-1 text-gray-600 dark:text-gray-300">
+                  {caption?.description ??
+                    (galleryFacts.length
+                      ? english
+                        ? 'Use the connector and configuration details below to identify this product.'
+                        : '结合下方接口与配置，核对本款产品外观。'
+                      : english
+                        ? 'Appearance reference; confirm the configuration using the full model.'
+                        : '产品外观参考，请结合完整型号核对配置。')}
+                </p>
+                {caption?.source && (
+                  <a href={caption.source.url} class="underline">
+                    {english ? 'Reviewed against the supplied SKU image' : caption.source.title}
+                  </a>
+                )}
+              </div>
+            ))}
+          </figcaption>
+        )}
       </figure>
       {images.length > 1 && (
         <div
@@ -216,19 +231,6 @@ const imageCaptions = images.map((image, index) => {
       )}
     </section>
     <div class="product-summary min-w-0">
-      <p class="model-brand">{spec.brand?.value || product.brandKey}</p>
-      <h1>
-        {modelPrefix ? (
-          <>
-            <strong>{product.displayName.slice(0, model.length)}</strong>
-            <span>{product.displayName.slice(model.length).trim()}</span>
-          </>
-        ) : (
-          product.displayName
-        )}
-      </h1>
-      {!modelPrefix && model && <p class="model-caption">{model}</p>}
-      {product.summary && <p class="model-summary">{product.summary}</p>}
       <SeriesChoices product={product} locale={locale} releaseId={releaseId} />
       <div class="model-actions">
         <button
@@ -470,3 +472,15 @@ const imageCaptions = images.map((image, index) => {
   </div>
   <ProductResources product={product} locale={locale} />
 </article>
+<script>
+  const main = document.querySelector<HTMLAnchorElement>('[data-gallery-main]');
+  const image = main?.querySelector('img');
+  if (main && image) {
+    const updateGallery = () => {
+      main.hidden = image.complete && !image.naturalWidth;
+    };
+    image.addEventListener('error', updateGallery);
+    image.addEventListener('load', updateGallery);
+    updateGallery();
+  }
+</script>
