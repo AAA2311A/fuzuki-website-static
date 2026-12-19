@@ -32,7 +32,16 @@ export function parseQuery(message: string, rows: Row[]) {
   const full = parts.filter(p => (p.model && tokens.includes(p.model)) || (p.alias && tokens.includes(p.alias)) || (p.alternative && tokens.includes(p.alternative)));
   // Exclude whole part numbers before parsing ports. Otherwise e.g. the 5 in
   // X5RJ45 is read as a five-port requirement.
-  const residual = text.replace(token, s => full.some(p => s === p.model || s === p.alias || s === p.alternative) ? ' ' : s);
+  const requirements = text.replace(token, s => full.some(p => s === p.model || s === p.alias || s === p.alternative) ? ' ' : s);
+  // Remove ratings before parsing counts. For example, "IP 54 Ethernet" is
+  // a protection rating, not a request for 54 ports.
+  const ratings = new Set<string>();
+  const residual = requirements.replace(/\bip[\s-]*([0-9x]{2}k?)\b/g, (_, value: string) => {
+    ratings.add('IP' + value.toUpperCase());
+    return ' ';
+  });
+  const ipRating = ratings.size === 1 ? [...ratings][0] : undefined;
+  const asksRating = !!ratings.size || /防护等级|\bip\b/.test(requirements);
   const code = residual.match(token)?.find(s => /[a-z]/.test(s) && /\d/.test(s) &&
     !/^(?:usb[23](?:\.0)?|cat\d[a-z]?|rj45|ip\d+|\d+(?:\.\d+)?(?:mm|cm|m|x|x\d+(?:\.\d+)?(?:mm)?|x?(?:usb|rj45|hdmi|ethernet))|x\d+(?:\.\d+)?(?:mm)?)$/.test(s));
   // Only a bare series identifier can expand to variants. Never expand CAT6
@@ -40,8 +49,10 @@ export function parseQuery(message: string, rows: Row[]) {
   const family = code && /^[a-z]+\d+[a-z]*$/.test(code)
     ? parts.filter(p => [p.model, p.alias, p.alternative].some(n => n.startsWith(code + '-'))) : [];
   const hits = full.length ? full : family;
-  const thickness = residual.match(/(?:板厚|门厚|厚度|(?:panel\s+)?thickness)\s*[:=为是]?\s*(\d+(?:\.\d+)?)\s*(?:mm|毫米)?|(?:^|[^.\d])(\d+(?:\.\d+)?)\s*(?:mm|毫米)\s*(?:厚|板厚|门厚|thick|(?:cabinet\s+)?panel)/);
-  const panel = thickness?.[1] ?? thickness?.[2];
+  // Prefer a labelled thickness so "开孔30mm 板厚6mm" is not read as a 30 mm panel.
+  const thickness = residual.match(/(?:板厚|门厚|厚度|厚|(?:panel\s+)?thickness)\s*[:=为是]?\s*(\d+(?:\.\d+)?)\s*(?:mm|毫米)?/) ??
+    residual.match(/(?<![.\d])(\d+(?:\.\d+)?)\s*(?:mm|毫米)\s*(?:厚|板厚|门厚|thick|plate|(?:cabinet\s+)?panel)/);
+  const panel = thickness?.[1];
   const rest = thickness ? residual.replace(thickness[0], ' ') : residual;
   const rectangle = rest.match(/(\d+(?:\.\d+)?)\s*(?:mm|毫米)?\s*x\s*(\d+(?:\.\d+)?)/);
   const circle = rest.match(/(?:开孔|孔径|圆孔|cutout|diameter|[φø⌀])\s*[:=为是]?\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:mm\b|毫米|(?:的)?(?:圆孔|孔)|round hole)/);
@@ -55,7 +66,8 @@ export function parseQuery(message: string, rows: Row[]) {
   const material = /塑料|plastic|\babs\b/.test(rest) ? 'plastic' : /金属|metal/.test(rest) ? 'metal' : '';
   const grade = rest.match(/\b(?:cat(?:5e?|6a?|7)|usb[23](?:\.0)?)\b/)?.[0];
   const exclusion = /(?:不要|不含|不带|无需|不用|without|exclude|no)\s*(?:网口|以太网|网络接口|rj45|ethernet|usb|hdmi)/.test(rest);
-  return { text, tokens, hits, full, code, ports, material, grade, cutout, panel, residual, exclusion };
+  return { text, tokens, hits, full, code, ports, material, grade, cutout, panel, residual, exclusion,
+    ipRating, asksRating, multipleRatings: ratings.size > 1 };
 }
 
 export type Query = ReturnType<typeof parseQuery>;

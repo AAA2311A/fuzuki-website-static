@@ -34,6 +34,7 @@ for (const locale of ['zh-CN', 'en']) {
       assert.notEqual(original.product.specifications.cutout.value, null);
       assert.equal(p.specifications.cutout.verification, 'conflict');
       assert.equal(p.specifications.cutout.value, null);
+      assert.equal(p.purchaseUrl, undefined);
       assert.doesNotMatch(JSON.stringify(p), /25\s*mm/i);
       assert.equal(p.documentBundle, undefined);
       assert.ok(documents(p).every(f => documentGroup(f) === 'CERTIFICATE'));
@@ -45,6 +46,7 @@ for (const locale of ['zh-CN', 'en']) {
     }
     const unchanged = rows.find(r => r.product.model === 'MSDD08-CAT5E').product;
     assert.deepEqual(get('MSDD08-CAT5E').specifications, unchanged.specifications);
+    assert.equal(get('MSDD08-CAT5E').purchaseUrl, unchanged.purchaseUrl);
   });
 
   test(locale + ' – confirm the model before quoting, purchasing or downloading files', () => {

@@ -129,6 +129,8 @@ export function reviewCatalog(catalog: Catalog): Catalog {
     }
     if (!cutout) return { ...row, product };
 
+    // The detail, series and purchase views must not offer an unresolved option.
+    product.purchaseUrl = undefined;
     product.specifications = holdCutout(p.specifications);
     product.configurations = p.configurations.map((c) => ({ ...c, specifications: holdCutout(c.specifications) }));
     const mentionsCutout = /开孔|切孔|CUT[- ]?OUT/i;

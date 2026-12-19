@@ -120,3 +120,40 @@ test('a grade or dimension is not a port count, and a port count is not a part n
   assert.ok(!panel.context.requirements.some(r => r.name === 'cutout'));
   assert.deepEqual(await candidates('1x USB + 2x RJ45'), await candidates('双网口一个USB'));
 });
+
+test('direct purchase requires one exact code and resolved requirements, not just a title or family match', async () => {
+  for (const input of ['CES-BES16', 'MSDD90341-2.0-1m', 'MSDD90331-3.0-1m', 'MSDD08', 'CES-BES',
+    'MSDD08-CAT6 MSDD08-CAT6A', 'MSDD08-CAT6 板厚2mm']) {
+    const response = await ask(input);
+    assert.ok(eligibleCandidates(response).length, input);
+    assert.ok(response.decision.followupQuestions.length, input);
+    assert.ok(response.decision.candidates.every(c => !canOfferPurchase(response, c.product.productId)), input);
+  }
+  for (const input of ['MSDD08-CAT6', 'MSDD08-CAT6 开孔18.3×22.9mm', 'MSDD90401S-CAT5E 开孔30mm 板厚6mm']) {
+    const response = await ask(input);
+    assert.ok(canOfferPurchase(response, response.decision.candidates[0].product.productId), input);
+  }
+});
+
+test('explicit IP ratings require the exact public label, never inferred protection or port counts', async () => {
+  const ok = await ask('MSDD08-CAT6 IP 54');
+  assert.equal(ok.decision.engineeringResults[0].comparison, 'satisfied');
+  assert.equal(ok.decision.engineeringResults[0].unit, null);
+  assert.ok(canOfferPurchase(ok, ok.decision.candidates[0].product.productId));
+  assert.ok(enquiryNote(ok, eligibleCandidates(ok)[0], false).includes('IP54'));
+  const mismatch = await ask('IP67', en, 'MSDD08-CAT6');
+  assert.equal(mismatch.decision.engineeringResults[0].documentedValue, 'IP54');
+  assert.equal(mismatch.decision.candidates[0].match, 'unmet');
+  assert.deepEqual(eligibleCandidates(mismatch), []);
+  const unknown = await ask('CES-BES16 IP65');
+  assert.equal(unknown.decision.engineeringResults[0].comparison, 'unknown');
+  assert.ok(unknown.decision.followupQuestions.some(q => q.includes('防护等级')));
+  assert.equal(canOfferPurchase(unknown, unknown.decision.candidates[0].product.productId), false);
+  const unclear = await ask('MSDD08-CAT6 IP54/IP67');
+  assert.ok(unclear.decision.followupQuestions.length);
+  assert.equal(canOfferPurchase(unclear, unclear.decision.candidates[0].product.productId), false);
+  const broad = await ask('IP 54 Ethernet', en);
+  assert.ok(!broad.context.requirements.some(r => r.name === 'interfaceCount'));
+  assert.ok(broad.decision.candidates.length);
+  assert.ok(broad.decision.engineeringResults.every(r => r.documentedValue === 'IP54'));
+});

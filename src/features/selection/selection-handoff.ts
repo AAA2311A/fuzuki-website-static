@@ -84,7 +84,8 @@ export function eligibleCandidates(response: SelectionResponse) {
 // and no unresolved check for the selected configuration.
 export function canOfferPurchase(response: SelectionResponse, productId: string) {
   const item = eligibleCandidates(response).find(c => c.product.productId === productId);
-  if (!item?.product.model || (item.match !== 'exact' && response.decision.followupQuestions.length))
+  if (!item?.product.model.trim() || item.match !== 'exact' ||
+      response.decision.candidates.length !== 1 || response.decision.followupQuestions.length)
     return false;
   return !response.decision.engineeringResults.some(check =>
     (check.modelRef === productId || check.modelRef.toUpperCase() === item.product.model.toUpperCase()) &&
