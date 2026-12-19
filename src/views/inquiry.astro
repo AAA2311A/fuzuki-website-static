@@ -6,6 +6,8 @@ import InquirySubmit from '../features/catalog/InquirySubmit.astro';
 import { publicApi, apiMessage } from '../lib/api';
 import { localeOf, productLink } from '../features/catalog/product-navigation';
 import { cleanIds, validQuantity } from '../features/catalog/journey-state';
+import { getIndex } from '../lib/local-request';
+import { inquiryLine, sharedModels } from '../features/catalog/inquiry-line';
 // Public selections contain only URL-specified products; browser caching preserves quick return visits.
 Astro.response.headers.set('Cache-Control', 'private, max-age=30');
 const locale = localeOf(Astro.locals.pageUrl);
@@ -22,6 +24,7 @@ const result =
     : undefined;
 if (result && !result.data) Astro.response.status = result.response.status;
 const products = result?.data?.items ?? [];
+const shared = products.length ? sharedModels((await getIndex(locale)).rows) : new Set<string>();
 ---
 
 <SiteLayout title={english ? 'Product enquiry' : '询价清单'} releaseId={releaseId}>
@@ -54,7 +57,7 @@ const products = result?.data?.items ?? [];
       )}
       {products.length ? (
         <>
-          <p class="text-sm journey-muted">
+          <p class="text-sm journey-muted" data-inquiry-count>
             {english
               ? `${products.length} / 20 models; confirm quantity units with our team.`
               : `已选 ${products.length} / 20 款；数量单位请与技术人员确认。`}
@@ -66,21 +69,24 @@ const products = result?.data?.items ?? [];
                   ? product.legacyPid
                   : product.productId;
               const index = ids.indexOf(id);
-              const label = product.displayName.toUpperCase().includes(product.model.toUpperCase())
-                ? product.displayName
-                : [product.model, product.displayName].filter(Boolean).join(' · ');
+              const { label, name, check, hint } = inquiryLine(product, shared, english);
               return (
                 <article class="product-inquiry-row">
-                  <div class="product-inquiry-image">
+                  <div class="product-inquiry-image" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+                      <path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5V13" />
+                    </svg>
                     {product.thumbnail && (
                       <img
                         src={product.thumbnail.variants[0]?.url ?? product.thumbnail.url}
-                        alt={product.displayName}
-                        style="width:100%;height:100%;object-fit:contain"
+                        alt=""
                       />
                     )}
                   </div>
-                  <a href={productLink(id, locale, releaseId ?? '')}>{label}</a>
+                  <div class="inquiry-identity">
+                    <a href={productLink(id, locale, releaseId ?? '')}>{label}</a>
+                    {check && <span class="inquiry-review">{hint}</span>}
+                  </div>
                   <label for={`inquiry-${id}`}>
                     {english ? 'Quantity' : '数量'}
                     <input
@@ -90,8 +96,9 @@ const products = result?.data?.items ?? [];
                       maxlength="6"
                       value={validQuantity(quantities[index] ?? '') ?? 1}
                       data-inquiry-quantity={id}
-                      data-inquiry-model={product.model}
-                      data-product-name={label}
+                      data-inquiry-model={name}
+                      data-review={check ? 'true' : undefined}
+                      data-product-name={(check ? (english ? '[To verify] ' : '【待核】') : '') + label}
                       data-product-url={productLink(id, locale, releaseId ?? '')}
                     />
                     <p class="product-inquiry-error" data-quantity-error hidden>

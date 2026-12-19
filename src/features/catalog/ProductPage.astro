@@ -1,6 +1,7 @@
 ---
 import type { components } from '@fuzuki/api-client/public';
 import ProductDetails from './ProductDetails.astro';
+import { productQuestion } from '../selection/product-question';
 interface Props {
   product: components['schemas']['ProductDetail'];
   locale: string;
@@ -11,7 +12,10 @@ const english = locale === 'en';
 const serviceQuery = new URLSearchParams({ locale, pid: product.legacyPid ?? product.productId });
 ---
 
-<div class="products-detail-page bg-light dark:bg-gray-800">
+<div
+  class="products-detail-page bg-light dark:bg-gray-800"
+  data-product-question={productQuestion(product, english)}
+>
   <div class="container mx-auto px-4">
     <p class="detail-service-links">
       <a

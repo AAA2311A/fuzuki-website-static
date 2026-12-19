@@ -78,6 +78,19 @@ export function openSelection(
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog) close();
   });
-  root.render(<SelectionPanel releaseId={releaseId} locale={locale} onClose={close} />);
+  // Only a standalone product page has this wrapper. Previews and other
+  // pages must not reuse a previous product or a query from browser storage.
+  const question = document.querySelector<HTMLElement>(
+    '.products-detail-page[data-product-question]',
+  )?.dataset.productQuestion;
+  root.render(
+    <SelectionPanel
+      releaseId={releaseId}
+      locale={locale}
+      onClose={close}
+      initialQuestion={question}
+      initialBrand={question ? 'fuzuki' : 'all'}
+    />,
+  );
   dialog.showModal();
 }

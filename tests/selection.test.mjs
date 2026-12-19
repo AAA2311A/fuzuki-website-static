@@ -12,7 +12,11 @@ const hooks = registerHooks({
 });
 const { selectLocal } = await import('../src/lib/rules.ts');
 const { reviewCatalog } = await import('../src/lib/product-review.ts');
-const { eligibleCandidates, enquiryNote, canOfferPurchase } = await import('../src/features/selection/selection-handoff.ts');
+const { approvedOptionCode, productFaq } = await import('../src/features/catalog/product-faq.ts');
+const { productQuestion } = await import('../src/features/selection/product-question.ts');
+const { eligibleCandidates, enquiryNote, canOfferPurchase, listURL } = await import('../src/features/selection/selection-handoff.ts');
+const { sharedModels, inquiryLine } = await import('../src/features/catalog/inquiry-line.ts');
+const { saveSelectionNote, takeSelectionNote } = await import('../src/features/catalog/journey-state.ts');
 hooks.deregister();
 
 // CI runs tests before building the search indexes. Use only published rows.
@@ -23,10 +27,78 @@ function catalog(locale) {
 }
 const cn = catalog('zh-CN');
 const en = catalog('en');
+
+test('every public enquiry line is non-empty, distinguishable and fits the purchase API', () => {
+  for (const c of [cn,en]) {
+    const shared = sharedModels(c.rows);
+    const wire = new Set();
+    for (const {product} of c.rows) {
+      const {name,check} = inquiryLine(product,shared,c===en);
+      assert.ok(name.trim() && name.length <= 100 && !/[\p{Cc}<>]|^[=+@]/u.test(name),name);
+      assert.ok(!wire.has(name),name);
+      wire.add(name);
+      if (!product.model.trim()) assert.ok(check && name.includes(product.legacyPid));
+      if (check) assert.match(name,/^\[(?:待核|CHECK)#[a-f0-9]{32}\] .+/u);
+      if (product.model === 'MSDD90331' && /^MSDD90331-3\.0-[12]m /i.test(product.displayName)) {
+        assert.equal(name,product.displayName.split(' ')[0].toUpperCase());
+        assert.equal(check,false);
+      }
+    }
+    const side=c.rows.find(x=>/MSDD08-CAT6A-90/i.test(x.product.displayName)).product;
+    assert.ok(inquiryLine(side,shared,c===en).check);
+  }
+});
+
+test('selection handoff keeps structured conditions for one tab and exact list only', async () => {
+  const storage = new Map();
+  const tab = {getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
+  const result = await selectLocal(cn,{message:'板厚 6mm',history:[
+    {role:'user',content:'MSDD90401S-CAT5E 数量20件 demo@example.invalid'},
+    {role:'user',content:'开孔 30mm'},
+  ]});
+  const [item]=eligibleCandidates(result);
+  const qty=result.context.requirements.find(r=>r.name==='quantity')?.value;
+  assert.equal(qty,'20');
+  const url=listURL([{pid:'existing',quantity:17}],item,'zh-CN','demo',qty);
+  assert.equal(new URL(url,'https://example.invalid').searchParams.get('quantities'),'17,20');
+  const note=enquiryNote(result,item,false,true);
+  assert.match(note,/开孔 30 mm/);
+  assert.match(note,/板厚 6 mm/);
+  assert.doesNotMatch(note+url,/example|数量20/);
+  saveSelectionNote(tab,url,note);
+  assert.equal(takeSelectionNote(tab,url+'x'),'');
+  saveSelectionNote(tab,url,note);
+  assert.equal(takeSelectionNote(tab,url),note);
+  assert.equal(takeSelectionNote(tab,url),'');
+  const unknown=await selectLocal(cn,{message:'MSDD90600 净重多少？',history:[]});
+  assert.match(enquiryNote(unknown,eligibleCandidates(unknown)[0],false,true),/待核对 · 净重/);
+  const wrong=await selectLocal(cn,{message:'MSDD08-CAT6，要求公对母',history:[]});
+  assert.equal(eligibleCandidates(wrong).length,0);
+  assert.match(enquiryNote(wrong,undefined,false),/请重新选型 · MSDD08-CAT6/);
+});
+
+test('order quantity ignores cable length, panel size, ports, and ambiguous quantities', async () => {
+  for (const [message,expected] of [
+    ['MSDD08-CAT6，10件','10'],['MSDD08-CAT6 22 pcs','22'],
+    ['MSDD90331-3.0-1m'],['MSDD08-CAT6 1个网口'],['MSDD08-CAT6 10件 20件'],
+    ['MSDD90401S-CAT5E 板厚6mm'],['MSDD08-CAT6 100001件'],
+  ]) {
+    const r=await selectLocal(cn,{message,history:[]});
+    assert.equal(r.context.requirements.find(x=>x.name==='quantity')?.value,expected,message);
+  }
+});
 const ask = (message, c = cn, previous) => selectLocal(c, {
   message, releaseId: c.releaseId, history: previous ? [{ role: 'user', content: previous }] : [],
 });
 const candidates = async (q, c) => (await ask(q, c)).decision.candidates;
+
+function followUp(c, message, ...questions) {
+  const history = questions.flatMap(content => [
+    { role: 'user', content },
+    { role: 'assistant', content: 'MSDD08-CAT6A 板厚99mm' },
+  ]);
+  return selectLocal(c, { message, releaseId: c.releaseId, history });
+}
 
 test('all non-empty public part numbers round-trip, including embedded USB, HDMI and RJ45', async () => {
   for (const c of [cn, en]) {
@@ -156,4 +228,134 @@ test('explicit IP ratings require the exact public label, never inferred protect
   assert.ok(!broad.context.requirements.some(r => r.name === 'interfaceCount'));
   assert.ok(broad.decision.candidates.length);
   assert.ok(broad.decision.engineeringResults.every(r => r.documentedValue === 'IP54'));
+});
+
+test('only the three reviewed MSDD08 order codes answer the accessory question', async () => {
+  for (const model of ['MSDD08-CAT5E', 'MSDD08-CAT6', 'MSDD08-CAT6A']) {
+    const result = await ask(model + ' 随货配件有哪些，送螺丝和网线吗？');
+    assert.match(result.summary, /前后都是 RJ45 母座.*安装螺丝.*不含网线/);
+    assert.equal(result.decision.candidates[0].match, 'exact');
+    const english = await followUp(en, 'Does it come with an Ethernet cable?', model);
+    assert.match(english.summary, /female RJ45 socket on each side.*screws are included.*cables are not included/i);
+    assert.deepEqual(english.decision.unmetRequirements, []);
+    assert.deepEqual((await ask(model + ' 自带线吗？')).decision.unmetRequirements, []);
+  }
+  for (const model of ['MSDD08', 'MSDD08-CAT6-P', 'MSDD08-CAT5E-ZCW', 'MSDD08-CAT6A-90',
+    'KMSDD08-CAT6', 'MSDD08-CAT6 MSDD08-CAT6-P', 'MSDD08-HDMI']) {
+    const result = await ask(model + ' 送网线吗？');
+    assert.doesNotMatch(result.summary, /安装螺丝|不含网线|RJ45 母座/, model);
+    assert.ok(result.decision.candidates.every(x => !canOfferPurchase(result, x.product.productId)), model);
+    assert.match(result.summary, /核对/);
+  }
+  const original = cn.rows.find(r => r.product.model === 'MSDD08-CAT6').product;
+  assert.equal(productFaq({ ...original, brandKey: 'other' }), undefined);
+  assert.equal(productFaq({ ...original, displayName: 'MSDD08-CAT6-P 塑料网口' }), undefined);
+});
+
+test('an incompatible plug or cable requirement blocks both recommendation and purchase', async () => {
+  for (const [c, question] of [
+    [cn, '要求公对母'], [cn, '母转公'], [cn, '必须自带线'], [cn, '需要带一米网线'],
+    [en, 'Male-to-female'], [en, 'I need a female to male lead'], [en, 'With an attached cable'],
+    [en, 'The cable must be included'],
+  ]) {
+    const result = await followUp(c, question, 'MSDD08-CAT6', 'IP54');
+    const [item] = result.decision.candidates;
+    assert.equal(item.match, 'unmet', question);
+    assert.deepEqual(eligibleCandidates(result), []);
+    assert.equal(canOfferPurchase(result, item.product.productId), false);
+    assert.ok(result.decision.engineeringResults.some(check =>
+      ['connection', 'cable'].includes(check.ruleId) && check.comparison === 'unmet' && check.unit === null));
+    assert.match(result.summary, /RJ45/);
+  }
+  const compatible = await ask('MSDD08-CAT6 需要母对母，不要公对母，不需要带线');
+  assert.deepEqual(compatible.decision.unmetRequirements, []);
+  assert.ok(compatible.context.requirements.some(r => r.name === 'connection' && r.value === '母对母'));
+  const broad = await ask('CAT6 网口 需要自带尾线');
+  assert.ok(!broad.decision.candidates.some(c => c.product.model === 'MSDD08-CAT6'));
+});
+
+test('unverified net weight and temperature require technical confirmation without reporting a value', async () => {
+  for (const model of ['MSDD90600', 'MSDD228M-CAT5E', 'MSDD228M-CAT6', 'MSDD90401S-CAT6']) {
+    for (const [c, question] of [[cn, '净重是多少克？'], [en, 'What is the net weight?']]) {
+      const result = await followUp(c, question, model);
+      assert.match(result.summary, c === en ? /Net weight.*technical support/ : /净重.*技术支持/);
+      assert.doesNotMatch(result.summary, /\d\s*(?:克|g\b)/);
+      assert.equal(result.decision.candidates.length, model === 'MSDD90401S-CAT6' ? 0 : 1);
+      for (const item of result.decision.candidates) {
+        assert.equal(item.product.model, model);
+        assert.equal(item.match, 'candidate');
+        assert.equal(canOfferPurchase(result, item.product.productId), false);
+        const check = result.decision.engineeringResults.find(r => r.ruleId === 'netWeight');
+        assert.equal(check.comparison, 'unknown');
+        assert.equal(check.documentedValue, null);
+      }
+    }
+  }
+  for (const [c, question] of [[cn, '工作温度'], [cn, '零下40度能用吗'], [cn, '−40℃'], [en, '-40°C'],
+    [en, 'Operating temperature'], [en, '–40 to 80 °C']]) {
+    const result = await ask('MSDD90401M-CAT6A ' + question, c);
+    const [item] = result.decision.candidates;
+    assert.equal(item.match, 'candidate', question);
+    assert.equal(canOfferPurchase(result, item.product.productId), false);
+    assert.match(result.summary, c === en ? /temperature.*technical support/ : /温度.*技术支持/);
+    assert.doesNotMatch(result.summary, /40/);
+    const check = result.decision.engineeringResults.find(r => r.ruleId === 'temperature');
+    assert.equal(check.comparison, 'unknown');
+    assert.equal(check.documentedValue, null);
+    assert.equal(check.requestedValue, null);
+  }
+});
+
+test('consecutive follow-ups retain the model and active dimensions but respect resets and new searches', async () => {
+  const model = 'MSDD90401S-CAT5E';
+  const result = await followUp(cn, '板厚6mm装得下吗？', model, '开孔30mm');
+  assert.deepEqual(result.context.requestedModels, [model]);
+  assert.deepEqual(result.decision.engineeringResults.map(r => [r.ruleId, r.documentedValue, r.comparison]),
+    [['cutout', '30', 'satisfied'], ['panelThickness', '6', 'satisfied']]);
+  const unknown = await followUp(en, 'Maximum panel thickness?', 'MSDD08-CAT6', 'What is the cutout?');
+  assert.deepEqual(unknown.context.requestedModels, ['MSDD08-CAT6']);
+  assert.equal(unknown.decision.engineeringResults.find(r => r.ruleId === 'panelThickness').comparison, 'unknown');
+  const mismatch = await followUp(en, 'Panel thickness 6 mm', model, 'Cutout 22 mm');
+  assert.equal(mismatch.decision.candidates[0].match, 'unmet');
+  const changed = await followUp(cn, '板厚6mm', model, '开孔20mm', '换成 MSDD90401S-CAT6A');
+  assert.deepEqual(changed.context.requestedModels, ['MSDD90401S-CAT6A']);
+  assert.deepEqual(changed.decision.engineeringResults.map(r => r.documentedValue), ['5']);
+  assert.equal(changed.decision.candidates[0].match, 'unmet');
+  for (const reset of ['本次完整需求更正为：开孔30mm', 'My complete revised requirements are: Cutout 30 mm',
+    '换款', 'USB', 'CAT6', '需要金属', 'MSDD08-INVALID', '另一个问题']) {
+    const latest = await followUp(cn, '板厚6mm', model, '开孔20mm', reset);
+    assert.deepEqual(latest.context.requestedModels, [], reset);
+    assert.ok(!latest.context.requirements.some(r => r.value === '20'));
+    assert.ok(latest.decision.candidates.every(c => !canOfferPurchase(latest, c.product.productId)));
+  }
+});
+
+test('legacy options require an approved PID, stored family and complete leading order code', () => {
+  for (const c of [cn, en]) {
+    for (const code of ['MSDD90331-3.0-0.5M', 'MSDD90331-3.0-1M', 'MSDD90331-3.0-1.5M',
+      'MSDD90331-3.0-2M', 'MSDD227-USB3.0AA', 'CES-BES16']) {
+      const { model, displayName, legacyPid } = c.rows.find(r => r.product.displayName.toUpperCase().startsWith(code)).product;
+      const item = { model, displayName, legacyPid };
+      assert.equal(approvedOptionCode(item), code);
+      assert.equal(approvedOptionCode({ ...item, model: code }), undefined);
+      assert.equal(approvedOptionCode({ ...item, legacyPid: 'unlisted' }), undefined);
+      assert.equal(approvedOptionCode({ ...item, displayName: code + '-OTHER' }), undefined);
+      assert.equal(approvedOptionCode({ ...item, brandKey: 'other' }), undefined);
+    }
+  }
+  assert.equal(approvedOptionCode(cn.rows.find(r => r.product.model === 'MSDD08-CAT6').product), undefined);
+});
+
+test('product entry keeps the current variant without interpreting the title as user requirements', async () => {
+  for (const c of [cn, en]) {
+    for (const code of ['MSDD08-CAT6', 'MSDD90331-3.0-1.5M', 'CES-BES16', 'MSDD08-CAT6A-90']) {
+      const { product } = c.rows.find(r => r.product.displayName.toUpperCase().startsWith(code));
+      const question = productQuestion(product, c === en);
+      assert.ok(question.toUpperCase().includes(code), question);
+      const result = await ask(question, c);
+      assert.deepEqual(result.context.requirements, [], question);
+      assert.deepEqual(result.decision.candidates.map(item => item.product.productId), [product.productId], question);
+    }
+    assert.ok(productQuestion({ model: '', displayName: 'Panel adapter' }, c === en).includes('Panel adapter'));
+  }
 });
