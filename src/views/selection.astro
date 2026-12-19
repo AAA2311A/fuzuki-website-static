@@ -1,6 +1,7 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import SelectionPanel from '../features/selection/SelectionPanel';
+import { productQuestion } from '../features/selection/product-question';
 import { publicApi, apiMessage } from '../lib/api';
 import { localeOf } from '../features/catalog/product-navigation';
 const locale = localeOf(Astro.locals.pageUrl);
@@ -14,10 +15,7 @@ if (!initialQuestion && productId && releaseId) {
   const product = await publicApi.GET('/public/products/{id}', {
     params: { path: { id: productId }, query: { releaseId, locale } },
   });
-  if (product.data?.product.model)
-    initialQuestion = english
-      ? `I would like to ask about FUZUKI ${product.data.product.displayName}. Please explain its interface and mounting requirements and help me check suitability for my equipment.`
-      : `我想咨询 FUZUKI ${product.data.product.displayName}。请介绍这款的接口和安装要求，帮我确认是否适合我的设备。`;
+  if (product.data?.product) initialQuestion = productQuestion(product.data.product, english);
 }
 ---
 

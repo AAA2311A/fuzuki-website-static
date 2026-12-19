@@ -1,6 +1,27 @@
 export type InquiryItem = { pid: string; quantity: number };
 export const COMPARE_KEY = 'fuzuki.compare.v1';
 export const INQUIRY_KEY = 'fuzuki.inquiry.v2';
+const NOTE_KEY = 'fuzuki.selection-note.v1';
+
+// Tab-local, single-use handoff to exactly the list being opened. No conversation or contact data.
+export function saveSelectionNote(storage: Storage, url: string, note: string) {
+  storage.removeItem(NOTE_KEY);
+  if (note && note.length <= 500) {
+    storage.setItem(NOTE_KEY, JSON.stringify({ url, note, until: Date.now() + 60000 }));
+  }
+}
+
+export function takeSelectionNote(storage: Storage, url: string): string {
+  const raw = storage.getItem(NOTE_KEY);
+  if (!raw) return '';
+  storage.removeItem(NOTE_KEY);
+  try {
+    const entry = JSON.parse(raw);
+    if (entry.url === url && entry.until > Date.now() && typeof entry.note === 'string' &&
+      entry.note.length <= 500) return entry.note;
+  } catch { /* An invalid draft must not prevent checkout. */ }
+  return '';
+}
 export function cleanIds(ids: string[], limit: number): string[] {
   return [...new Set(ids.filter((id) => /^[a-zA-Z0-9_-]{1,100}$/.test(id)))].slice(0, limit);
 }

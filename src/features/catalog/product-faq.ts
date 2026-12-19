@@ -1,16 +1,17 @@
 type Answer = { question: string; answer: string };
-type ProductFaq = { zh: Answer; en: Answer; panelLimitMm?: number };
-type Identity = { brandKey: string; model: string; displayName: string; legacyPid?: string | null };
+type ProductFaq = { zh: Answer; en: Answer; panelLimitMm?: number; standardRJ45?: boolean };
+type Identity = { brandKey?: string; model: string; displayName: string; legacyPid?: string | null };
 
 const ethernet: ProductFaq = {
+  standardRJ45: true,
   zh: {
     question: '两端怎么接？随货有哪些配件？',
-    answer: '前后都是 RJ45 母座。随货附安装螺丝，连接两侧的网线需自备。',
+    answer: '标准款前后都是 RJ45 母座（母对母）。随货附安装螺丝，不含网线，两侧网线请自备。',
   },
   en: {
     question: 'What are the ports, and what comes in the box?',
     answer:
-      'There is an RJ45 socket on each side. Mounting screws are included. Supply your own Ethernet cables.',
+      'The standard version has a female RJ45 socket on each side. Mounting screws are included. Ethernet cables are not included.',
   },
 };
 
@@ -105,15 +106,26 @@ const legacyOptions = new Map<string, [string, string]>([
   ['5857afaabd2bb9cf9fa993a669096e41', ['CES-BES', 'CES-BES16']],
 ]);
 
-export function productFaq(product: Identity) {
-  if (product.brandKey.toLowerCase() !== 'fuzuki') return;
-  const model = product.model.trim().toUpperCase();
+function leadingCode(product: Identity) {
   const title = product.displayName.trim().normalize('NFKC').toUpperCase();
-  const firstCode = title.match(/^[A-Z0-9][A-Z0-9.+_/\-‐‑–—]*/u)?.[0];
+  return title.match(/^[A-Z0-9][A-Z0-9.+_/\-‐‑–—]*/u)?.[0];
+}
+
+export function approvedOptionCode(product: Identity): string | undefined {
+  if (product.brandKey !== undefined && product.brandKey.toLowerCase() !== 'fuzuki') return;
+  const option = legacyOptions.get(product.legacyPid ?? '');
+  if (option && product.model.trim().toUpperCase() === option[0] && leadingCode(product) === option[1])
+    return option[1];
+}
+
+export function productFaq(product: Identity) {
+  if (product.brandKey?.toLowerCase() !== 'fuzuki') return;
+  const model = product.model.trim().toUpperCase();
   if (byCode.has(model)) {
-    if (firstCode && /^(?:MSDD|CES-BES)/.test(firstCode) && firstCode !== model) return;
+    const firstCode = leadingCode(product);
+    if (firstCode && /^(?:K?MSDD|CES-BES)/.test(firstCode) && firstCode !== model) return;
     return byCode.get(model);
   }
-  const option = legacyOptions.get(product.legacyPid ?? '');
-  if (option && model === option[0] && firstCode === option[1]) return byCode.get(option[1]);
+  const code = approvedOptionCode(product);
+  if (code) return byCode.get(code);
 }

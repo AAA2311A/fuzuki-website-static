@@ -1,6 +1,7 @@
 ---
 import type { components } from '@fuzuki/api-client/public';
 import { displayTerm, fileDescription } from '../catalog/presentation';
+import { productFaq } from '../catalog/product-faq';
 
 interface Props {
   product?: components['schemas']['ProductDetail'];
@@ -22,6 +23,7 @@ const documents = (product?.resources ?? [])
       Number(b.associationState === 'confirmed') - Number(a.associationState === 'confirmed'),
   );
 const spec = product?.specifications;
+const reviewedPanel = product && productFaq(product)?.panelLimitMm;
 const fields: [keyof components['schemas']['Specifications'], string][] = [
   ['cutout', t('开孔尺寸', 'Panel cutout')],
   ['cutoutDiameterMm', t('开孔直径', 'Cutout diameter')],
@@ -38,6 +40,9 @@ const fields: [keyof components['schemas']['Specifications'], string][] = [
 ];
 const facts = fields.flatMap(([key, label]) => {
   const fact = spec?.[key];
+  if (key === 'maxPanelThicknessMm' && reviewedPanel !== undefined) {
+    return [{ label, value: reviewedPanel + ' mm', pending: false }];
+  }
   if (!fact) return [];
   const conflict =
     fact.verification === 'conflict' ||

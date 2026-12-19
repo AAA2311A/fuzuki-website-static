@@ -9,6 +9,7 @@ export interface ProductEvidenceProps {
   locale: string;
   releaseId: string;
   compact?: boolean;
+  showPurchase: boolean;
 }
 type Specifications = components['schemas']['Specifications'];
 type Field = { key: keyof Specifications | 'rearClearance'; label: string; note?: string };
@@ -18,6 +19,7 @@ export function ProductEvidence({
   locale,
   releaseId,
   compact = false,
+  showPurchase,
 }: ProductEvidenceProps) {
   const english = locale === 'en';
   const t = (zh: string, en: string) => (english ? en : zh);
@@ -175,9 +177,17 @@ export function ProductEvidence({
   return (
     <section
       className={`selection-product-evidence${compact ? ' is-compact' : ''}`}
-      aria-label={t('本型号选型与购买资料', 'Selection and purchase evidence for this model')}
+      aria-label={t('本型号选型资料', 'Selection evidence for this model')}
     >
-      <div className="spe-purchase">
+      {!showPurchase && (
+        <a
+          className="spe-button"
+          href={'/support?' + new URLSearchParams({ locale, pid: product.legacyPid ?? product.productId })}
+        >
+          {t('带型号咨询技术支持', 'Check this model with technical support')} →
+        </a>
+      )}
+      {showPurchase && <div className="spe-purchase">
         <p className="spe-status">
           {reviewed
             ? t('淘宝规格已对应', 'Taobao option matched')
@@ -240,7 +250,7 @@ export function ProductEvidence({
             onFocus={(event) => event.currentTarget.select()}
           />
         )}
-      </div>
+      </div>}
       <details
         className="spe-section"
         onToggle={(event) => setVisualOpen(event.currentTarget.open)}

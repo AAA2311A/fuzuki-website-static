@@ -1,5 +1,7 @@
+import { hasCutoutConflict, hasModelConflict } from '../../lib/product-review';
 import type { SelectionResponse } from './conversation-state';
 import type { InquiryItem } from '../catalog/journey-state';
+import { validQuantity } from '../catalog/journey-state';
 
 type Requirement = SelectionResponse['context']['requirements'][number];
 type Candidate = SelectionResponse['decision']['candidates'][number];
@@ -44,7 +46,8 @@ function description(item: Requirement, english: boolean) {
   if (item.name === 'fixedCutout')
     text = english ? (value === 'true' ? 'Yes' : 'No') : value === 'true' ? '不可改孔' : '可改孔';
   if (item.name === 'connection' && english)
-    text = value === '母对母' ? 'Female to female' : value === '公对母' ? 'Male to female' : value;
+    text = value === '母对母' ? 'Female to female' : value === '公对母' ? 'Male to female'
+      : value === '公对公' ? 'Male to male' : value;
   if (item.name.startsWith('interface')) {
     const [kind, count] = value.split(':');
     const port = kind === 'ethernet' ? (english ? 'Ethernet' : '网口') : kind?.toUpperCase();
@@ -58,15 +61,37 @@ function description(item: Requirement, english: boolean) {
   return label + ' ' + text;
 }
 
+export function selectionName(product: Candidate['product']) {
+  // The name may contain a variant suffix missing from the series-level model.
+  const { model, displayName } = product;
+  const variant = displayName.toLowerCase().startsWith(model.toLowerCase()) &&
+    /^(?:\d|-|[AB]{2}|\(MSDD)/i.test(displayName.slice(model.length));
+  return !model || variant ? displayName : model;
+}
+
 export function eligibleCandidates(response: SelectionResponse) {
   return response.decision.candidates.filter(
     ({ product, match }) =>
       match !== 'unmet' &&
+      !hasModelConflict(product.legacyPid ?? '') && !hasCutoutConflict(product.model) &&
       !response.decision.engineeringResults.some(
         (check) =>
-          check.modelRef.toUpperCase() === product.model.toUpperCase() &&
-          check.comparison === 'unmet',
+          (check.modelRef.toUpperCase() === product.model.toUpperCase() || check.modelRef === product.productId) &&
+          (check.comparison === 'unmet' || check.comparison === 'conflict'),
       ),
+  );
+}
+
+// A quotation may ask for clarification. Direct purchase needs a usable model
+// and no unresolved check for the selected configuration.
+export function canOfferPurchase(response: SelectionResponse, productId: string) {
+  const item = eligibleCandidates(response).find(c => c.product.productId === productId);
+  if (!item?.product.model.trim() || item.match !== 'exact' ||
+      response.decision.candidates.length !== 1 || response.decision.followupQuestions.length)
+    return false;
+  return !response.decision.engineeringResults.some(check =>
+    (check.modelRef === productId || check.modelRef.toUpperCase() === item.product.model.toUpperCase()) &&
+    check.comparison !== 'satisfied',
   );
 }
 
@@ -75,6 +100,7 @@ export function enquiryNote(
   response: SelectionResponse,
   selected: Candidate | undefined,
   english: boolean,
+  forList = false,
 ) {
   const model = selected?.product.model;
   const scoped = response.context.requirements.filter(
@@ -99,16 +125,41 @@ export function enquiryNote(
     const prior = current.get(key);
     if (!prior || item.sourceTurn >= prior.sourceTurn) current.set(key, item);
   }
-  const fields = [...current.values()].filter(
-    (item) => item.name !== 'interface' || !current.has('interfaceCount/' + item.value),
-  );
+  const fields = [...current.values()].filter(item => {
+    if (forList && !['interface','interfaceCount','interfaceOption','ipRating','connection',
+      'cable','material','cutout','panelThickness','orientation','environment'].includes(item.name)) return false;
+    return item.name !== 'interface' || !current.has('interfaceCount/' + item.value);
+  });
   const missing = fields
     .filter((item) => item.confirmation === 'unknown')
     .map((item) => labels[item.name]?.[english ? 1 : 0])
     .filter(Boolean);
+  const reviewLabels: Record<string, string> = {
+    netWeight: english ? 'Net weight' : '净重',
+    temperature: english ? 'Operating temperature' : '工作温度',
+    includedItems: english ? 'Included items' : '随附配件',
+    connection: english ? 'Connector pairing' : '接口公母',
+    panelThickness: english ? 'Panel thickness' : '板厚',
+    cutout: english ? 'Cutout' : '开孔',
+    ipRating: english ? 'IP rating' : '防护等级',
+    orientation: english ? 'Cable exit direction' : '出线方向',
+  };
+  for (const check of response.decision.engineeringResults) {
+    if (selected && check.modelRef !== selected.product.productId &&
+        check.modelRef.toUpperCase() !== model?.toUpperCase()) continue;
+    const label = reviewLabels[check.ruleId];
+    if (label && ['unknown','conflict'].includes(check.comparison) && !missing.includes(label))
+      missing.push(label);
+  }
+  if (forList && !fields.length && !missing.length) return '';
   const conditions = fields.map((item) => description(item, english)).filter(Boolean);
+  const reference = !selected && !forList && response.context.requestedModels.length === 1 &&
+    response.decision.candidates.length === 1 &&
+    response.decision.engineeringResults.some(c => c.comparison === 'unmet' || c.comparison === 'conflict');
   return [
-    model && (english ? 'Model to verify · ' : '意向型号（待核对） · ') + model,
+    selected && (english ? 'Model to verify · ' : '意向型号（待核对） · ') + selectionName(selected.product),
+    reference && (english ? 'Reference only, please reselect · ' : '原型号仅供参考，请重新选型 · ') +
+      response.context.requestedModels[0],
     conditions.join(english ? ', ' : '，'),
     missing.length
       ? (english ? 'Please check · ' : '待核对 · ') + missing.join(english ? ', ' : '、')
@@ -143,7 +194,7 @@ export function guidanceOptions(response: SelectionResponse | undefined, english
         item.confirmation === 'confirmed',
     )
       ? []
-      : ['CAT5E', 'CAT6', 'CAT6A'];
+      : /CAT5E.*CAT6A/i.test(prompt) ? ['CAT5E', 'CAT6A'] : ['CAT5E', 'CAT6', 'CAT6A'];
   if (/开孔尺寸|孔径|cutout size/i.test(prompt))
     return known('cutout')
       ? []
@@ -166,6 +217,7 @@ export function listURL(
   selected: Candidate,
   locale: string,
   releaseId: string,
+  quantity?: string | null,
 ) {
   const id = selected.product.legacyPid ?? selected.product.productId;
   const ids = items.map((item) => item.pid);
@@ -173,6 +225,9 @@ export function listURL(
     if (ids.length >= 20) return null;
     ids.push(id);
   }
-  // The list restores quantities from storage. Do not overwrite existing quantities with a default.
-  return '/inquiry?' + new URLSearchParams({ ids: ids.join(','), locale, releaseId });
+  const params = new URLSearchParams({ ids: ids.join(','), locale, releaseId });
+  const requested = validQuantity(quantity ?? '');
+  if (requested) params.set('quantities', ids.map(pid =>
+    pid === id ? requested : items.find(item => item.pid === pid)?.quantity ?? 1).join(','));
+  return '/inquiry?' + params;
 }

@@ -1,6 +1,7 @@
 import { cleanIds, validQuantity } from './journey-state';
 import { catalogQuery } from './product-navigation';
 import { getIndex,findRows } from '../../lib/local-request';
+import { catalogSearch } from '../../lib/catalog-search';
 import { comparisonFields, comparisonState } from './specification-view';
 const url = new URL(location.href);
 const english=document.documentElement.lang==='en';
@@ -16,29 +17,52 @@ async function fragment(path:string) {
 async function listing() {
   const params=url.searchParams;
   const input=catalogQuery(url);
-  if(!input.q && !input.cutout && !input.interface && !input.mounting && !input.material && !params.has('type') && input.page===1)return;
+  if(!input.q && !input.categoryId && !input.cutout && !input.interface && !input.mounting && !input.material && input.page===1)return;
   const grid=document.querySelector('.product-flow-grid');
   const form=document.querySelector<HTMLFormElement>('[data-catalog-search]');
   if(!grid || !form)return;
   for(const field of form.querySelectorAll<HTMLInputElement|HTMLSelectElement>('input,select')) {
     if (field.name in input)field.value=String(input[field.name as keyof typeof input]);
   }
+  const count=document.querySelector('.product-flow-results-toolbar [role=status]');
+  const hint=document.querySelector('.product-flow-results-toolbar small');
+  const assistant=document.querySelector<HTMLAnchorElement>('.catalog-assistant');
+  if (assistant && input.q) {
+    const target = new URL(assistant.href);
+    target.searchParams.set('question',input.q);
+    assistant.href=target.href;
+  }
+  grid.replaceChildren();
+  document.querySelector('.catalog-pagination')?.replaceChildren();
+  if(count)count.textContent='';
+  if(hint)hint.textContent='';
   const [db,doc]=await Promise.all([getIndex(locale),fragment('/cards/'+locale+'.html')]);
   const matched=findRows(db,params);
   const pages=Math.ceil(matched.length/input.pageSize);
   const page=Math.min(input.page,Math.max(1,pages));
   const templates=new Map([...doc.querySelectorAll<HTMLTemplateElement>('template[data-id]')].map(el=>[el.dataset.id,el]));
-  grid.replaceChildren();
   for(const {product} of matched.slice((page-1)*input.pageSize,page*input.pageSize)) {
     const card=templates.get(product.legacyPid ?? '');
     if(card)grid.append(card.content.cloneNode(true));
   }
-  const count=document.querySelector('.product-flow-results-toolbar [role=status]');
+  if(hint) {
+    const {cutouts, ports} = catalogSearch(input.q);
+    const labels = [...cutouts].map(size=>tr('开孔 ', 'Cutout ')+size.replace('x',' × ').replace('mm',' mm'));
+    for (const port of ports) labels.push(port==='ethernet'?tr('RJ45 / 网口','RJ45 / Ethernet'):'USB');
+    hint.textContent=labels.join(' · ') || (input.q ? tr('匹配程度优先','Best match first') : tr('常用型号优先','Frequently used models first'));
+  }
   if(count)count.textContent=english?`${matched.length} products found`:`找到 ${matched.length} 个产品`;
   if(!matched.length) {
     const text=document.createElement('p');
     text.textContent=tr('暂无匹配产品，请尝试其他型号或放宽筛选条件。','No matching products. Try another model or relax the filters.');
     grid.append(text);
+    if(assistant && input.q) {
+      const link=document.createElement('a');
+      link.href=assistant.href;
+      link.textContent=tr('带着这条需求去选型 →','Check these requirements with the assistant →');
+      link.className='underline';
+      text.append(document.createElement('br'),link);
+    }
   }
   const nav=document.querySelector('.catalog-pagination')??document.createElement('nav');
   nav.className='pagination catalog-pagination';
@@ -106,7 +130,7 @@ async function journey(kind:'inquiry'|'compare') {
 export async function preparePage() {
   if(document.querySelector('meta[name="fuzuki-view"][content="indexed"]'))return;
   const path=url.pathname.slice(1);
-  if(path==='products-list')return listing();
+  if(path==='products-list')return listing().finally(()=>document.documentElement.classList.remove('catalog-pending'));
   if(path==='compare'||path==='inquiry')return journey(path);
   if(['global','support','buy'].includes(path) && url.searchParams.get('q')) {
     const form=document.querySelector<HTMLFormElement>('main form[method=get],main form[action]');

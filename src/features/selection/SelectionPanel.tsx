@@ -6,8 +6,8 @@ import { useConversation } from './useConversation';
 import { selectionAssistantEn, selectionAssistantZh } from './labels';
 import OfficialBrandResources from './OfficialBrandResources';
 import SelectionInquiry from './SelectionInquiry';
-import { eligibleCandidates, enquiryNote, guidanceOptions, listURL } from './selection-handoff';
-import { readInquiry } from '../catalog/journey-state';
+import { eligibleCandidates, enquiryNote, guidanceOptions, listURL, selectionName } from './selection-handoff';
+import { readInquiry, saveSelectionNote } from '../catalog/journey-state';
 import './selection.css';
 import './selection-handoff.css';
 import { ConnectorDrawing, ExampleDrawing, SelectionIcon } from './SelectionArt';
@@ -40,7 +40,7 @@ export default function SelectionPanel({
   initialQuestion?: string;
   initialBrand?: string;
 }) {
-  if (import.meta.env.SSR === false) {
+  if (!onClose && import.meta.env.SSR === false) {
     initialQuestion = new URLSearchParams(location.search).get('question') || initialQuestion;
   }
   const labels: Record<string, string> =
@@ -132,13 +132,18 @@ export default function SelectionPanel({
   const openList = () => {
     if (!latest || !selected) return;
     try {
-      const url = listURL(readInquiry(localStorage), selected, locale, latest.response.releaseId);
+      const quantity = latest.response.context.requirements.find(
+        item => item.name === 'quantity' && item.confirmation === 'confirmed' && !item.modelRef,
+      )?.value;
+      const url = listURL(readInquiry(localStorage), selected, locale, latest.response.releaseId, quantity);
       if (!url) {
         setListError(
           english ? 'The list has 20 models. Remove one first.' : '清单已有 20 款，请先移除一款。',
         );
         return;
       }
+      // Keep structured conditions visible for review. Never put chat or contact text in URLs.
+      saveSelectionNote(sessionStorage, url, enquiryNote(latest.response, selected, english, true));
       flushDraft();
       window.location.assign(url);
     } catch {
@@ -154,7 +159,7 @@ export default function SelectionPanel({
     note,
     ...(selected ? [selected] : candidates).map(
       ({ product }) =>
-        `${product.model} · https://fuzuki.cn/products-item?pid=${product.legacyPid ?? product.productId}`,
+        `${selectionName(product)} · https://fuzuki.cn/products-item?pid=${product.legacyPid ?? product.productId}`,
     ),
     ...(!latest ? requirements.slice(-1) : []),
     locale === 'en'
@@ -514,7 +519,7 @@ export default function SelectionPanel({
                     ) : (
                       <span>
                         {english ? 'Model to check' : '待核对型号'} ·{' '}
-                        <b>{selected?.product.model}</b>
+                        <b>{selected && selectionName(selected.product)}</b>
                       </span>
                     )}
                     {selected && (

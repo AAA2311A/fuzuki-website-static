@@ -26,6 +26,8 @@ export function filterDocuments(root:ParentNode,url:URL) {
     const label=section.querySelector<HTMLElement>('p[aria-live]');
     if(label && items.length && (query || format!=='all'))label.textContent=english?`${count} of ${items.length} results`:`找到 ${count} 项，共 ${items.length} 项`;
     if(!lang) {
+      const empty = section.querySelector<HTMLElement>('[data-cad-empty]');
+      if (empty) empty.hidden = count > 0;
       section.querySelector('[data-cad-more]')?.remove();
       if(count>limit) {
         const next=new URL(url);next.searchParams.set('limit',String(limit+12));

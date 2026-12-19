@@ -1,5 +1,5 @@
 import { publicApi as api } from '../../lib/api';
-import { INQUIRY_KEY, validQuantity } from './journey-state';
+import { INQUIRY_KEY, validQuantity, takeSelectionNote } from './journey-state';
 
 
 
@@ -15,7 +15,23 @@ export function setupInquiry(section: HTMLElement) {
   const status = section.querySelector<HTMLElement>('[role="status"]');
   const restart = section.querySelector<HTMLButtonElement>('[data-restart]');
   if (!contact || !note || !consent || !send || !error || !status || !restart) return;
-  const quantities = [...document.querySelectorAll<HTMLInputElement>('[data-inquiry-quantity]')];
+  const page = section.closest('[data-journey-page]') ?? document;
+  for (const img of page.querySelectorAll<HTMLImageElement>('.product-inquiry-image img')) {
+    const loaded = () => { if (img.naturalWidth) img.dataset.loaded = 'true'; };
+    if (img.complete) loaded();
+    else img.addEventListener('load', loaded, { once: true });
+  }
+  const quantities = [...page.querySelectorAll<HTMLInputElement>('[data-inquiry-quantity]')];
+  const count = page.querySelector<HTMLElement>('[data-inquiry-count]');
+  const review = quantities.filter(field => field.dataset.review === 'true').length;
+  if (quantities.length && !note.value) {
+    try { note.value = takeSelectionNote(sessionStorage, location.pathname + location.search); }
+    catch { /* A browser may block tab storage. The list can still be submitted. */ }
+  }
+  if (count) count.textContent = t(
+    '已选 ' + quantities.length + ' / 20 款' + (review ? '，其中 ' + review + ' 款待核' : '') + '。数量单位请与技术人员确认。',
+    quantities.length + ' / 20 items' + (review ? ' · ' + review + ' to verify' : '') + '. Confirm quantity units with our team.',
+  );
   const download = document.querySelector<HTMLButtonElement>('[data-export-summary]');
   const summary = document.querySelector<HTMLTextAreaElement>('[data-summary]');
   download?.addEventListener('click', () => {

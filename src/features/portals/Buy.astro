@@ -30,7 +30,8 @@ const targets: Record<
   (typeof references.purchaseTargets)[keyof typeof references.purchaseTargets]
 > = references.purchaseTargets;
 const reviewed = product?.legacyPid ? targets[product.legacyPid] : undefined;
-const purchase = reviewed && reviewed.url === product?.purchaseUrl ? reviewed : undefined;
+const held = product?.specifications.cutout?.verification === 'conflict';
+const purchase = !held && reviewed && reviewed.url === product?.purchaseUrl ? reviewed : undefined;
 const option = purchase?.kind === 'option' ? purchase.optionLabel : null;
 ---
 
@@ -56,7 +57,11 @@ const option = purchase?.kind === 'option' ? purchase.optionLabel : null;
           </p>
         )}
         <p class="hint">
-          {option
+          {held
+            ? en
+              ? 'Check the panel cutout with technical support before ordering.'
+              : '开孔尺寸待确认，请先联系技术支持核对安装图。'
+            : option
             ? en
               ? 'Check the selected option, accessories and quantity on Taobao before ordering.'
               : '打开淘宝后，请核对选中的规格、配件和数量再下单。'
@@ -69,6 +74,11 @@ const option = purchase?.kind === 'option' ? purchase.optionLabel : null;
                 : '此型号暂未核实购买链接。可加入询价清单，向销售确认规格和交期。'}
         </p>
         <div class="actions">
+          {held && (
+            <a class="primary" href={`/support?${new URLSearchParams({ ...params, pid })}`}>
+              {en ? 'Check this model with support' : '带型号咨询技术支持'} →
+            </a>
+          )}
           {purchase && (
             <a class="primary" href={purchase.url} target="_blank" rel="noopener noreferrer">
               {option
@@ -83,7 +93,7 @@ const option = purchase?.kind === 'option' ? purchase.optionLabel : null;
           )}
           <button
             type="button"
-            class:list={[{ primary: !purchase }]}
+            class:list={[{ primary: !purchase && !held }]}
             disabled
             data-add-inquiry={pid}
           >

@@ -1,5 +1,6 @@
 ---
 import metadata from '../../data/public-cad-metadata.json';
+import { hasCutoutConflict } from '../../lib/product-review';
 interface Props {
   locale: string;
   releaseId?: string;
@@ -9,9 +10,10 @@ interface Props {
 const { locale, releaseId, query, compact = false } = Astro.props;
 const english = locale === 'en';
 const format = Astro.locals.pageUrl.searchParams.get('format') ?? 'all';
-const preview = metadata.documents.find(
-  (doc) => doc.id === Astro.locals.pageUrl.searchParams.get('drawing') && doc.format === 'PDF',
-);
+const available = metadata.documents.filter((doc) => !doc.models.some(hasCutoutConflict));
+const requested = metadata.documents.find((doc) => doc.id === Astro.locals.pageUrl.searchParams.get('drawing'));
+const held = requested?.models.some(hasCutoutConflict);
+const preview = !held && requested?.format === 'PDF' ? requested : undefined;
 const limit = 10000;
 const normalize = (value: string) =>
   value
@@ -20,7 +22,7 @@ const normalize = (value: string) =>
     .replace(/[‐‑‒–—−]/g, '-')
     .replace(/\s+/g, '');
 const tokens = query.trim().split(/\s+/u).map(normalize).filter(Boolean);
-const documents = metadata.documents
+const documents = available
   .filter((doc) =>
     tokens.every((token) =>
       normalize(
@@ -140,7 +142,21 @@ const size = (bytes: number) =>
       </a>
     )}
   </form>
-  {preview ? (
+  {held ? (
+    <div class="mb-4 rounded-xl bg-[var(--site-soft)] p-4" data-cad-preview>
+      <p class="font-semibold">
+        {requested?.models.join(' / ')} · {english
+          ? 'Confirm the panel cutout before machining.'
+          : '开孔尺寸待确认，请先核对图纸再加工。'}
+      </p>
+      <a href={'/support?locale=' + locale} class="inline-flex min-h-[44px] items-center underline">
+        {english ? 'Contact support for a drawing' : '联系技术人员获取图纸'} →
+      </a>
+      <a href={href({ drawing: '' })} class="ml-4 inline-flex min-h-[44px] items-center underline">
+        {english ? 'Back to files' : '返回图纸列表'}
+      </a>
+    </div>
+  ) : preview ? (
     <div class="mb-5 rounded-xl border border-gray-200 p-3 dark:border-gray-700" data-cad-preview>
       <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
         <a
@@ -247,13 +263,14 @@ const size = (bytes: number) =>
           {english ? 'Show more files' : '显示更多文件'}
         </a>
       )}
-      {!documents.length && (
-        <p class="rounded-lg bg-gray-50 p-5 text-sm leading-6 text-gray-600 dark:bg-gray-800 dark:text-gray-300">
-          {english
-            ? 'No matching file. Try the series prefix or contact the technical team with the full model.'
-            : '未找到对应文件。可先输入系列前缀，或带着完整型号联系技术人员获取；请勿用相近型号图纸直接替代。'}
-        </p>
-      )}
+      <p data-cad-empty hidden={documents.length > 0} class="rounded-lg bg-gray-50 p-5 text-sm leading-6 text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+        {english
+          ? 'No matching file. Confirm the full model before machining.'
+          : '未找到对应文件。加工前请先核对完整型号。'}
+        <a href={'/support?locale=' + locale} class="underline">
+          {english ? 'Contact support for a drawing' : '联系技术人员获取图纸'} →
+        </a>
+      </p>
     </>
   )}
 </section>
