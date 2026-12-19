@@ -131,12 +131,14 @@ async function search() {
       }
       const text = node('div', undefined, 'min-w-0');
       text.append(node('strong', item.displayName), node('span', item.summary));
-      const cutout = product?.specifications.cutout?.value;
+      const cutout = product?.specifications.cutout;
       text.append(
         node(
           'small',
           (en ? 'Cutout: ' : '开孔：') +
-            (cutout ? String(cutout).replace(/x/g, ' × ') : en ? 'Not stated' : '未标注'),
+            (cutout?.verification === 'conflict'
+              ? en ? 'To confirm' : '待确认'
+              : cutout?.value ? cutout.value.replace(/x/g, ' × ') : en ? 'Not stated' : '未标注'),
         ),
       );
       if (product) text.append(compactPrice(product));

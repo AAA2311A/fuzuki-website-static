@@ -1,6 +1,7 @@
 import type { components } from '@fuzuki/api-client/public';
 import { inquiryBody } from './inquiry-body';
 import { selectLocal } from './rules';
+import { reviewCatalog } from './product-review';
 type Locale = components['schemas']['Locale'];
 type Product = components['schemas']['ProductDetail'];
 export type Row = {
@@ -21,7 +22,7 @@ async function loadIndex(locale: Locale): Promise<Catalog> {
 export function getIndex(locale: Locale) {
   let value = indexes.get(locale);
   if (!value) {
-    value = loadIndex(locale).catch(error => { indexes.delete(locale); throw error; });
+    value = loadIndex(locale).then(reviewCatalog).catch(error => { indexes.delete(locale); throw error; });
     indexes.set(locale,value);
   }
   return value;
@@ -34,7 +35,10 @@ export function findRows(catalog:Catalog,query:URLSearchParams) {
   const order=catalog.orders[key];
   if(order && !['material','mounting','interface'].some(k=>query.get(k))){
     const byId=new Map(catalog.rows.map(r=>[r.product.legacyPid,r]));
-    return order.map(id=>byId.get(id)).filter((row):row is Row=>row!==undefined);
+    const cutout = query.get('cutout');
+    return order.map(id=>byId.get(id)).filter((row):row is Row=>
+      row !== undefined && (!cutout || cutout === 'all' || row.specs.cutout === cutout),
+    );
   }
   const rows = catalog.rows.filter(({product:p,specs}) => {
     if (category && category !== 'all' && category!==p.categoryId) return false;

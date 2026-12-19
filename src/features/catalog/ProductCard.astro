@@ -125,7 +125,9 @@ const review =
           {descriptors.length > 0 && <p class="card-facets">{descriptors.join(' · ')}</p>}
           {review && (
             <p class="card-facets">
-              {english ? 'Some specifications need confirmation' : '部分参数有冲突，请核对'}
+              {cutoutConflict
+                ? english ? 'Confirm the panel cutout' : '开孔尺寸待确认'
+                : english ? 'Some specifications need confirmation' : '部分参数待确认'}
             </p>
           )}
         </div>

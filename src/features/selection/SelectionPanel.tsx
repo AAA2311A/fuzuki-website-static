@@ -6,7 +6,7 @@ import { useConversation } from './useConversation';
 import { selectionAssistantEn, selectionAssistantZh } from './labels';
 import OfficialBrandResources from './OfficialBrandResources';
 import SelectionInquiry from './SelectionInquiry';
-import { eligibleCandidates, enquiryNote, guidanceOptions, listURL } from './selection-handoff';
+import { eligibleCandidates, enquiryNote, guidanceOptions, listURL, selectionName } from './selection-handoff';
 import { readInquiry } from '../catalog/journey-state';
 import './selection.css';
 import './selection-handoff.css';
@@ -154,7 +154,7 @@ export default function SelectionPanel({
     note,
     ...(selected ? [selected] : candidates).map(
       ({ product }) =>
-        `${product.model} · https://fuzuki.cn/products-item?pid=${product.legacyPid ?? product.productId}`,
+        `${selectionName(product)} · https://fuzuki.cn/products-item?pid=${product.legacyPid ?? product.productId}`,
     ),
     ...(!latest ? requirements.slice(-1) : []),
     locale === 'en'
@@ -514,7 +514,7 @@ export default function SelectionPanel({
                     ) : (
                       <span>
                         {english ? 'Model to check' : '待核对型号'} ·{' '}
-                        <b>{selected?.product.model}</b>
+                        <b>{selected && selectionName(selected.product)}</b>
                       </span>
                     )}
                     {selected && (

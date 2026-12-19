@@ -272,6 +272,13 @@ const imageCaptions = images.map((image, index) => {
         pid={product.legacyPid ?? product.productId}
       />
       <section aria-labelledby="product-specifications" class="mt-8">
+        {spec.cutout?.verification === 'conflict' && (
+          <p class="mb-4 rounded-xl bg-[var(--site-soft)] p-4 font-semibold">
+            {english
+              ? 'Panel cutout pending confirmation. Contact technical support for the dimensioned drawing before machining.'
+              : '开孔尺寸待确认。加工前请联系技术人员核对该型号的尺寸图。'}
+          </p>
+        )}
         <h2
           id="product-specifications"
           class="mb-3 text-xl font-bold text-gray-900 dark:text-white"
@@ -372,6 +379,7 @@ const imageCaptions = images.map((image, index) => {
           )}
         </details>
       </section>
+      {product.purchaseUrl && (
       <section
         class="mt-6 rounded-xl border border-[var(--site-border)] bg-[var(--site-surface)] p-4"
         data-purchase-summary
@@ -435,6 +443,7 @@ const imageCaptions = images.map((image, index) => {
         </div>
         <p role="status" class="mt-2 text-sm text-[var(--site-muted)]"></p>
       </section>
+      )}
       <section
         aria-labelledby="product-contact"
         class="mt-8 rounded-xl border border-[var(--site-border)] bg-[var(--site-surface)] p-5"

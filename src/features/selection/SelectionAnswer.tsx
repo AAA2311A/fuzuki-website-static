@@ -3,6 +3,7 @@ import { type Message } from './conversation-state';
 import { legacySourceCard, sourceCard, type SourceCard } from './source-card';
 import { useProductDetails } from './useProductDetails';
 import ProductEvidence from './ProductEvidence';
+import { canOfferPurchase } from './selection-handoff';
 import SelectionChecks from './SelectionChecks';
 import {
   comparisonFields,
@@ -63,7 +64,7 @@ export default function Answer({
       .filter(
         (row) =>
           row.comparison === 'unmet' &&
-          decision.candidates.some(({ product }) => product.model === row.modelRef),
+          decision.candidates.some(({ product }) => product.model === row.modelRef || product.productId === row.modelRef),
       )
       .map(
         (row) =>
@@ -210,6 +211,7 @@ export default function Answer({
                   {detail && (
                     <ProductEvidence
                       product={detail}
+                      showPurchase={canOfferPurchase(response, product.productId)}
                       locale={locale}
                       releaseId={response.releaseId}
                     />

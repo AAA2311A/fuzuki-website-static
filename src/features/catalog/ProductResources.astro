@@ -1,6 +1,7 @@
 ---
 import type { components } from '@fuzuki/api-client/public';
 import { fileDescription } from './presentation';
+import { documentFormat as format, documentGroup } from '../../lib/product-review';
 interface Props {
   product: components['schemas']['ProductDetail'];
   locale: string;
@@ -8,32 +9,20 @@ interface Props {
 const { product, locale } = Astro.props;
 const en = locale === 'en';
 const docs = product.resources.filter((r) => !['image', 'image-variant'].includes(r.relationKind));
-const format = (r: (typeof docs)[number]) =>
-  r.mimeType.includes('pdf')
-    ? 'PDF'
-    : /\.(stp|step)/i.test(r.displayName)
-      ? 'STEP'
-      : /\.(dwg|dxf)/i.test(r.displayName)
-        ? r.displayName.split('.').pop()!.toUpperCase()
-        : r.mimeType.startsWith('image/')
-          ? 'IMAGE'
-          : 'LINK';
-const purpose = (r: (typeof docs)[number]) =>
-  format(r) === 'STEP'
-    ? en
-      ? '3D model · assembly reference'
-      : '三维模型 · 装配参考'
-    : format(r) === 'PDF'
-      ? en
-        ? '2D drawing · dimension review'
-        : '二维图纸 · 尺寸核对'
-      : ['DWG', 'DXF'].includes(format(r))
-        ? en
-          ? 'CAD drawing · engineering reference'
-          : 'CAD 图纸 · 工程参考'
-        : en
-          ? 'Product document · specification reference'
-          : '产品资料 · 参数参考';
+const purpose = (file: (typeof docs)[number]) => {
+  switch (documentGroup(file)) {
+    case 'CERTIFICATE':
+      return en ? 'Certificate or patent · check scope' : '证书或专利 · 请核对适用范围';
+    case 'STEP':
+      return en ? '3D model · assembly reference' : '三维模型 · 装配参考';
+    case 'PDF':
+      return en ? '2D drawing · dimension review' : '二维图纸 · 尺寸核对';
+    case 'CAD':
+      return en ? 'CAD drawing · engineering reference' : 'CAD 图纸 · 工程参考';
+    default:
+      return en ? 'Product document · specification reference' : '产品资料 · 参数参考';
+  }
+};
 const scope = (r: (typeof docs)[number]) =>
   r.associationState === 'confirmed'
     ? en
@@ -65,8 +54,8 @@ const scope = (r: (typeof docs)[number]) =>
   </p>
   <p class="mb-5 mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">
     {en
-      ? 'For assembly design, download a STEP / STP model. For dimensions, check the corresponding 2D drawing. Choose by the applicability shown below; series references require suffix, dimension and interface checks. Copy document links to share with your engineering colleague.'
-      : '做装配设计，可下载 STEP / STP 三维模型；核对尺寸，可查看对应二维图纸。请按下方适用范围选择，系列资料需核对后缀、尺寸和接口。资料链接可直接复制给技术同事。'}
+      ? 'Check the full model, suffix and drawing revision before machining. Contact support if you need a missing file or confirmation of a dimension.'
+      : '加工前请核对完整型号、后缀和图纸版本。缺少资料或对尺寸有疑问时，可联系技术人员确认。'}
   </p>
   <div
     class="product-document-coverage"
@@ -78,11 +67,10 @@ const scope = (r: (typeof docs)[number]) =>
         ['PDF', en ? '2D dimension drawing' : '二维尺寸图'],
         ['STEP', en ? 'STEP / STP model' : 'STEP / STP 三维图'],
         ['CAD', en ? 'DWG / DXF drawing' : 'DWG / DXF 图纸'],
-        ['LINK', en ? 'Catalogue and other references' : '目录与其他参考'],
+        ['CERTIFICATE', en ? 'Certificates and patents' : '证书与专利'],
+        ['OTHER', en ? 'Manuals and other references' : '说明书与其他参考'],
       ].map(([key, label]) => {
-        const files = docs.filter((r) =>
-          key === 'CAD' ? ['DWG', 'DXF'].includes(format(r)) : format(r) === key,
-        );
+        const files = docs.filter((r) => documentGroup(r) === key);
         const exact = files.filter((r) => r.associationState === 'confirmed').length;
         return (
           <li>
@@ -151,8 +139,9 @@ const scope = (r: (typeof docs)[number]) =>
   ) : (
     <p class="mb-5 rounded-xl bg-gray-50 px-4 py-3 text-sm leading-6 text-gray-600 dark:bg-gray-800 dark:text-gray-300">
       {en
-        ? 'A drawing or catalogue bundle is not available for this model yet.'
-        : '该型号暂未整理可打包的图纸或目录页。已有单份资料仍可在下方查看，缺少的文件可带完整型号联系技术人员获取。'}
+        ? 'No bundle available. Contact support with the complete model for the current files.'
+        : '暂无可下载的资料包。请提供完整型号，联系技术人员获取适用版本。'}
+      <a href="#product-contact" class="underline">{en ? 'Contact support' : '联系技术人员'} →</a>
     </p>
   )}
   <div data-document-preview-panel hidden></div>

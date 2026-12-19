@@ -38,6 +38,8 @@ type SpecificationFact = NonNullable<
   components['schemas']['Specifications'][keyof components['schemas']['Specifications']]
 >;
 export function specificationValue(fact: SpecificationFact | undefined, locale: string): string {
+  if (fact?.verification === 'conflict')
+    return locale === 'en' ? 'Check with engineering' : '请联系技术确认';
   if (!fact || fact.value === null)
     return locale === 'en' ? 'Not stated · to confirm' : '未标注 · 待确认';
   if (fact.displayLabel) return fact.displayLabel;

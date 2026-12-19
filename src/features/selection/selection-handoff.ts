@@ -1,3 +1,4 @@
+import { hasCutoutConflict, hasModelConflict } from '../../lib/product-review';
 import type { SelectionResponse } from './conversation-state';
 import type { InquiryItem } from '../catalog/journey-state';
 
@@ -58,15 +59,36 @@ function description(item: Requirement, english: boolean) {
   return label + ' ' + text;
 }
 
+export function selectionName(product: Candidate['product']) {
+  // The name may contain a variant suffix missing from the series-level model.
+  const { model, displayName } = product;
+  const variant = displayName.toLowerCase().startsWith(model.toLowerCase()) &&
+    /^(?:\d|-|[AB]{2}|\(MSDD)/i.test(displayName.slice(model.length));
+  return !model || variant ? displayName : model;
+}
+
 export function eligibleCandidates(response: SelectionResponse) {
   return response.decision.candidates.filter(
     ({ product, match }) =>
       match !== 'unmet' &&
+      !hasModelConflict(product.legacyPid ?? '') && !hasCutoutConflict(product.model) &&
       !response.decision.engineeringResults.some(
         (check) =>
-          check.modelRef.toUpperCase() === product.model.toUpperCase() &&
-          check.comparison === 'unmet',
+          (check.modelRef.toUpperCase() === product.model.toUpperCase() || check.modelRef === product.productId) &&
+          (check.comparison === 'unmet' || check.comparison === 'conflict'),
       ),
+  );
+}
+
+// A quotation may ask for clarification. Direct purchase needs a usable model
+// and no unresolved check for the selected configuration.
+export function canOfferPurchase(response: SelectionResponse, productId: string) {
+  const item = eligibleCandidates(response).find(c => c.product.productId === productId);
+  if (!item?.product.model || (item.match !== 'exact' && response.decision.followupQuestions.length))
+    return false;
+  return !response.decision.engineeringResults.some(check =>
+    (check.modelRef === productId || check.modelRef.toUpperCase() === item.product.model.toUpperCase()) &&
+    check.comparison !== 'satisfied',
   );
 }
 
@@ -108,7 +130,7 @@ export function enquiryNote(
     .filter(Boolean);
   const conditions = fields.map((item) => description(item, english)).filter(Boolean);
   return [
-    model && (english ? 'Model to verify · ' : '意向型号（待核对） · ') + model,
+    selected && (english ? 'Model to verify · ' : '意向型号（待核对） · ') + selectionName(selected.product),
     conditions.join(english ? ', ' : '，'),
     missing.length
       ? (english ? 'Please check · ' : '待核对 · ') + missing.join(english ? ', ' : '、')

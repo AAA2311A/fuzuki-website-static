@@ -1,6 +1,7 @@
 import type { components } from '@fuzuki/api-client/public';
 import { displayTerm } from '../catalog/presentation';
 import { specificationLabel } from '../catalog/specification-view';
+import { selectionName } from './selection-handoff';
 import './SelectionChecks.css';
 
 type Decision = components['schemas']['SelectionDecision'];
@@ -8,7 +9,7 @@ type Check = components['schemas']['EngineeringResult'];
 type Locale = components['schemas']['Locale'];
 const labels = {
   satisfied: ['此项满足', 'Meets requirement'],
-  documented: ['已核实参数', 'Documented'],
+  documented: ['资料标注', 'Documented'],
   unknown: ['待核对', 'To verify'],
   conflict: ['资料冲突', 'Conflicting data'],
   unmet: ['不满足', 'Does not meet'],
@@ -72,11 +73,11 @@ export default function SelectionChecks({
   return (
     <div className="selection-checks">
       {decision.candidates.map(({ product, match }) => {
-        const rows = decision.engineeringResults.filter((item) => item.modelRef === product.model);
+        const rows = decision.engineeringResults.filter((item) => item.modelRef === product.model || item.modelRef === product.productId);
         return (
-          <section key={product.productId} aria-label={product.model} data-match={match}>
+          <section key={product.productId} aria-label={selectionName(product)} data-match={match}>
             <h3>
-              <strong>{product.model || product.displayName}</strong>
+              <strong>{selectionName(product)}</strong>
               <span>{status[match][locale === 'en' ? 1 : 0]}</span>
             </h3>
             {rows.length > 0 && <CheckTable rows={rows} locale={locale} />}
