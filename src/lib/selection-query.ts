@@ -1,3 +1,4 @@
+import { cableLength, ethernetGrades, panelThickness } from './catalog-dimensions';
 import type { Row } from './local-request';
 
 const normalize = (s: string) => s.normalize('NFKC').toLowerCase()
@@ -27,7 +28,6 @@ const countWords: Record<string, number> = {
   单: 1, 一: 1, 两: 2, 二: 2, 双: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10,
 };
 const portPattern = /(?:(?<![a-z0-9.])(\d+|[单一二两双三四五六七八九十])\s*(?:个|路|口|x)?\s*)?(网口|以太网|网络接口|rj45|ethernet|usb|hdmi)/g;
-
 function supportQuestions(text: string) {
   const asksWeight = /净重|重量|单重|多重|多少[千公]?克|几[千公]?克|几斤|克重/.test(text) ||
     /\b(?:weights?|weighs?|how heavy|mass|net wt)\b|\d\s*(?:[千公]?克|k?g\b|grams?\b)/.test(text);
@@ -68,7 +68,9 @@ export function parseQuery(message: string, rows: Row[]) {
   const full = parts.filter(p => (p.model && tokens.includes(p.model)) || (p.alias && tokens.includes(p.alias)) || (p.alternative && tokens.includes(p.alternative)));
   // Exclude whole part numbers before parsing ports. Otherwise e.g. the 5 in
   // X5RJ45 is read as a five-port requirement.
-  const requirements = text.replace(token, s => full.some(p => s === p.model || s === p.alias || s === p.alternative) ? ' ' : s);
+  const requirements = text.replace(token, s => full.some(p => s === p.model || s === p.alias || s === p.alternative) ? ' ' : s)
+    .replace(/(\dmm)(?=rj[\s-]*45|ethernet|usb|cat\s*[567])/g, '$1 ')
+    .replace(/\brj[\s-]+45\b/g, 'rj45').replace(/\bcat\s+(?=[567])/g, 'cat');
   // Remove ratings before parsing counts. For example, "IP 54 Ethernet" is
   // a protection rating, not a request for 54 ports.
   const ratings = new Set<string>();
@@ -92,14 +94,16 @@ export function parseQuery(message: string, rows: Row[]) {
     !/^(?:usb[23](?:\.0)?|cat\d[a-z]?|rj45|ip\d+|\d+(?:\.\d+)?(?:mm|cm|m|k?g|[cf]|x|x\d+(?:\.\d+)?(?:mm)?|x?(?:usb|rj45|hdmi|ethernet))|x\d+(?:\.\d+)?(?:mm)?)$/.test(s));
   // Only a bare series identifier can expand to variants. Never expand CAT6
   // to CAT6A or an unknown suffix to a different part.
-  const family = code && /^[a-z]+\d+[a-z]*$/.test(code)
-    ? parts.filter(p => [p.model, p.alias, p.alternative].some(n => n.startsWith(code + '-'))) : [];
+  // Customers often omit the MSDD prefix (e.g. 90401S). Only expand a
+  // complete family token; a suffix must match a stored model in full.
+  const short = code && /^\d{5}[a-z](?:-[a-z0-9.]+)*$/.test(code) ? 'msdd' + code : '';
+  const family = short
+    ? parts.filter(p => p.model === short || (!short.includes('-') && p.model.startsWith(short + '-')))
+    : code && /^[a-z]+\d+[a-z]*$/.test(code)
+      ? parts.filter(p => [p.model, p.alias, p.alternative].some(n => n.startsWith(code + '-'))) : [];
   const hits = full.length ? full : family;
-  // Prefer a labelled thickness so "开孔30mm 板厚6mm" is not read as a 30 mm panel.
-  const thickness = residual.match(/(?:板厚|门厚|厚度|厚|(?:panel\s+)?thickness)\s*[:=为是]?\s*(\d+(?:\.\d+)?)\s*(?:mm|毫米)?/) ??
-    residual.match(/(?<![.\d])(\d+(?:\.\d+)?)\s*(?:mm|毫米)\s*(?:厚|板厚|门厚|thick|plate|(?:cabinet\s+)?panel)/);
-  const panel = thickness?.[1];
-  const rest = thickness ? residual.replace(thickness[0], ' ') : residual;
+  const { panel, rest: withoutPanel } = panelThickness(residual);
+  const { rest, cableMm } = cableLength(withoutPanel);
   const rectangle = rest.match(/(\d+(?:\.\d+)?)\s*(?:mm|毫米)?\s*x\s*(\d+(?:\.\d+)?)/);
   const circle = rest.match(/(?:开孔|孔径|圆孔|cutout|diameter|[φø⌀])\s*[:=为是]?\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:mm\b|毫米|(?:的)?(?:圆孔|孔)|round hole)/);
   const cutout = rectangle ? Number(rectangle[1]) + 'x' + Number(rectangle[2])
@@ -110,11 +114,12 @@ export function parseQuery(message: string, rows: Row[]) {
     if (count || !ports.has(name)) ports.set(name, count ? countWords[count] ?? Number(count) : null);
   }
   const material = /塑料|plastic|\babs\b/.test(rest) ? 'plastic' : /金属|metal/.test(rest) ? 'metal' : '';
-  const grade = rest.match(/\b(?:cat(?:5e?|6a?|7)|usb[23](?:\.0)?)\b/)?.[0];
+  const grade = rest.match(/\b(?:cat(?:5e?|6a?|7)|usb[23](?:\.0)?)\b/)?.[0] ??
+    ethernetGrades[rest.match(/超?[五六56]类|[七7]类/)?.[0] ?? ''];
   const exclusion = /(?:不要|不含|不带|无需|不用|without|exclude|no)\s*(?:网口|以太网|网络接口|rj45|ethernet(?!\s+cables?\b)|usb|hdmi)/.test(rest);
   const asksCutout = !!cutout || /开孔|孔径|cutout|diameter/.test(residual);
   const asksPanel = !!panel || /板厚|门厚|厚度|厚的?板|thickness/.test(residual);
-  return { text, tokens, hits, full, code, ports, material, grade, cutout, panel, asksCutout, asksPanel, exclusion,
+  return { text, tokens, hits, full, code, ports, material, grade, cutout, panel, cableMm, asksCutout, asksPanel, exclusion,
     quantity, hasQuantity: quantities.length > 0,
     ...supportQuestions(residual),
     ipRating, asksRating, multipleRatings: ratings.size > 1 };
@@ -128,7 +133,7 @@ function supplemental(q: Query) {
   if (q.ports.size && !(q.ports.size === 1 && q.ports.get('ethernet') === null &&
       (q.asksConnection || q.asksAccessories))) return false;
   return q.asksPanel || q.asksCutout || q.asksRating || q.asksWeight || q.asksTemperature ||
-    q.asksAccessories || q.asksConnection || q.hasQuantity;
+    q.asksAccessories || q.asksConnection || q.cableMm !== undefined || q.hasQuantity;
 }
 
 // Walk back through consecutive follow-ups only. A fresh search or correction
@@ -145,7 +150,7 @@ export function withHistory(current: Query, rows: Row[], history: { role: string
     q = {
       ...prior,
       ports: prior.ports.size ? prior.ports : q.ports,
-      panel: q.panel ?? prior.panel, cutout: q.cutout ?? prior.cutout,
+      panel: q.panel ?? prior.panel, cutout: q.cutout ?? prior.cutout, cableMm: q.cableMm ?? prior.cableMm,
       quantity: q.hasQuantity ? q.quantity : prior.quantity, hasQuantity: q.hasQuantity || prior.hasQuantity,
       asksPanel: q.asksPanel || !!prior.panel, asksCutout: q.asksCutout || !!prior.cutout,
       ipRating: q.asksRating ? q.ipRating : prior.ipRating,

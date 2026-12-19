@@ -140,6 +140,47 @@ test('diameter, rectangular dimensions, and Chinese port counts filter distinct 
       c.interfaceConfiguration.counts.usb === 1)));
 });
 
+test('30 mm Ethernet and the shortened series identify only the two 90401S feedthroughs', async () => {
+  const cat5e = 'MSDD90401S-CAT5E', cat6a = 'MSDD90401S-CAT6A';
+  for (const message of ['30mm网口', '30毫米网口', '30mm RJ45', '30mmRJ45', '30mm RJ-45', '90401S',
+    '90401S 30mm网口', '30mm网口90401S', 'MSDD90401S', '30 mm Ethernet']) {
+    const response = await ask(message, message.includes('Ethernet') ? en : cn);
+    const list = response.decision.candidates;
+    assert.deepEqual(list.map(c => c.product.model), [cat5e, cat6a], message);
+    assert.match(response.answer, /MSDD90401S-CAT5E.*6 mm.*MSDD90401S-CAT6A.*5 mm/);
+    assert.ok(list.every(c => !canOfferPurchase(response, c.product.productId)));
+  }
+  for (const [message, model] of [
+    ['90401S-CAT5E', cat5e], ['30毫米超五类网口', cat5e], ['30mm网口 CAT5E', cat5e],
+    ['30mm网口 板厚6mm', cat5e], ['30mm网口 6毫米板', cat5e], ['30mm网口 板厚不超过6mm', cat5e],
+    ['30mm网口 超5类', cat5e], ['30mm RJ-45 CAT 6A', cat6a],
+    ['30mm网口 超六类', cat6a], ['90401S 30mm网口 CAT6A', cat6a],
+  ]) assert.deepEqual((await candidates(message)).map(c => c.product.model), [model], message);
+  for (const message of ['30mm网口 CAT6', '90401S-CAT6', '30mm六类网口', '90401S-ZZ',
+    '30mm网口 7毫米板', '30mm网口 6毫米板 CAT6A', '90401S USB', '30mm网口 2米尾线'])
+    assert.deepEqual(await candidates(message), [], message);
+  const follow = await followUp(cn, '6毫米板能装吗', '30mm网口');
+  assert.deepEqual(follow.decision.candidates.map(c => c.product.model), [cat5e]);
+  assert.deepEqual(follow.decision.engineeringResults.map(r => [r.ruleId, r.requestedValue]),
+    [['cutout', '30'], ['panelThickness', '6']]);
+});
+
+test('cable lengths are distinct from openings, counts and plate thickness', async () => {
+  for (const message of ['USB3.0 2m', '2米 USB3.0 工业面板转接头', 'USB3.0 线长2000mm']) {
+    const response = await ask(message);
+    const list = response.decision.candidates;
+    assert.ok(list.length, message);
+    assert.ok(list.every(c => cn.rows.find(r => r.product.productId === c.product.productId)
+      .product.specifications.cable?.value === '2 m'));
+    assert.ok(!response.context.requirements.some(r => ['cutout','panelThickness','quantity','interfaceCount'].includes(r.name)));
+    assert.match(enquiryNote(response, eligibleCandidates(response)[0], false, true), /2000\s*mm/);
+  }
+  const specified = await ask('MSDD90401S-CAT5E 6毫米板可以装吗');
+  assert.deepEqual(specified.decision.engineeringResults.map(r => [r.ruleId, r.comparison]), [['panelThickness','satisfied']]);
+  const wrongLength = await ask('MSDD90401S-CAT5E 要带2米尾线');
+  assert.ok(!canOfferPurchase(wrongLength, wrongLength.decision.candidates[0].product.productId));
+});
+
 test('thickness uses only that specific model, handles follow-up and distinguishes missing values', async () => {
   const ok = await ask('MSDD90401S-CAT5E，板厚6mm');
   assert.equal(ok.decision.engineeringResults[0].comparison, 'satisfied');

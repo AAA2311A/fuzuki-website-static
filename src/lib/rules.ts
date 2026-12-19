@@ -25,13 +25,13 @@ export async function selectLocal(c:Catalog,body:Input):Promise<Result> {
       decision:{candidates:[],evidence:[],unmetRequirements:[],followupQuestions:[],confirmationReasons:['sourcePolicy'],engineeringResults:[]}};
   }
   query = withHistory(query, c.rows, body.history);
-  const { hits, full, cutout, panel, ports, material, grade, code, ipRating } = query;
+  const { hits, full, cutout, panel, cableMm, ports, material, grade, code, ipRating } = query;
   const named = full.length > 0;
   const ambiguous = full.length > 1 || (named && !!code);
   const source = query.exclusion ? [] : hits.length ? hits.map(hit => hit.row)
-    : !code && (ports.size || material || cutout || grade || ipRating) ? c.rows : [];
+    : !code && (ports.size || material || cutout || grade || ipRating || cableMm) ? c.rows : [];
   const matches = source.map(row => evaluate(row, query, en))
-    .filter(m => named || (!m.unmet && !m.conflict && !m.unknownCutout))
+    .filter(m => named || (!m.unmet && !m.conflict && !m.unknownDimension))
     .sort((a, b) => Number(a.pending) - Number(b.pending));
   const selected = matches.filter(m => named || matches[0]?.pending || !m.pending).slice(0, 5);
   const candidates: Result['decision']['candidates'] = selected.map(({ row, unmet, pending, evidenceRefs }) => ({
@@ -44,11 +44,17 @@ export async function selectLocal(c:Catalog,body:Input):Promise<Result> {
   const conflict = selected.some(m => m.conflict);
   const unmet = selected.some(m => m.unmet);
   const names = [...new Set(selected.map(m => m.name))].join(', ');
+  const summaryModels = selected.map(({ name, row }) => {
+    const max = row.product.specifications.maxPanelThicknessMm?.value;
+    return max == null ? name : name + say('（板厚 ≤ ', ' (panel ≤ ') + max + say(' mm）', ' mm)');
+  });
   const status = !names ? say('暂未找到符合条件的公开型号。', 'No verified match.')
     : conflict ? say('资料存在冲突，请核实型号或开孔图后再选用。', 'Conflicting data. Verify the part number or drawing before selection.')
     : unmet ? say('有型号不满足要求，请查看下方核对结果。', 'Some models do not meet your requirements. See the checks below.')
     : ambiguous || selected.some(m => m.pending) ? say('以下资料仅供定位，具体规格仍需核实。', 'Possible matches only. Verify the exact specification.')
     : named ? say('找到型号 ', 'Model found · ') + names
+    : (cutout || hits.length) && selected.length <= 3
+      ? say('符合当前筛选条件的型号：', 'Filtered models: ') + summaryModels.join(say('、', ', '))
     : say('按已提供条件筛选，安装前请核对具体配置。', 'Filtered by your requirements. Verify the configuration before installation.');
   const faq = named && !ambiguous && selected.length === 1 ? selected[0]?.ethernetFaq : undefined;
   const notices: string[] = [];
@@ -70,8 +76,10 @@ export async function selectLocal(c:Catalog,body:Input):Promise<Result> {
   } else if (ambiguous || (hits.length && !named) || selected.some(m => m.titleHit)) {
     followupQuestions.push(say('请确认所需的完整订货型号和规格后缀。', 'Please confirm the complete order code and variant suffix.'));
   } else if (!named && !hits.length && !notices.length) {
-    if ((!ports.size && !grade) || [...ports.values()].includes(null)) followupQuestions.push(say(
+    if (!ports.size && !grade) followupQuestions.push(say(
       '需要哪种接口及数量？', 'What interface types and port counts do you need?'));
+    else if ([...ports.values()].includes(null)) followupQuestions.push(say(
+      '每个面板需要几个接口？', 'How many ports do you need per panel?'));
     if (!cutout || cutout === '22' || !panel) followupQuestions.push(say(
       cutout === '22' ? '请确认实际孔径是否为 22 mm，并提供板厚。' :
         cutout ? '实际板厚是多少毫米？' : '面板开孔尺寸和板厚是多少毫米？',
@@ -100,7 +108,8 @@ export async function selectLocal(c:Catalog,body:Input):Promise<Result> {
   if (query.quantity && !ambiguous) requireValue('quantity', query.quantity);
   if (ipRating) requireValue('ipRating', ipRating);
   if (query.connection) requireValue('connection', query.connection);
-  if (query.needsCable) requireValue('cable', say('需带线', 'Cable required'));
+  if (cableMm !== undefined) requireValue('cable', String(cableMm), 'mm');
+  else if (query.needsCable) requireValue('cable', say('需带线', 'Cable required'));
   if (material) requireValue('material', material);
   if (grade) requireValue('interfaceOption', grade.toUpperCase());
   if (!query.exclusion) for (const [key, n] of ports) requireValue(n === null ? 'interface' : 'interfaceCount', (key === 'video' ? 'hdmi' : key) + ':' + (n ?? 'present'));
@@ -116,7 +125,7 @@ export async function selectLocal(c:Catalog,body:Input):Promise<Result> {
   if (query.asksCutout) requestedFields.push('cutout');
   if (query.asksRating) requestedFields.push('ipRating');
   if (query.asksConnection) requestedFields.push('connection');
-  if (query.asksAccessories) requestedFields.push('cable');
+  if (query.asksAccessories || cableMm !== undefined) requestedFields.push('cable');
   return { releaseId: c.releaseId, answer: summary, summary, mode: 'rules', needsHuman: true,
     context: { brand: body.brand || 'fuzuki', intent: named || code ? 'modelLookup' : 'requirementsSearch',
       requestedModels, requestedFields, requirements },
@@ -170,7 +179,12 @@ function evaluate(row: Row, query: Query, en: boolean) {
     check('connection', requested, ethernetFaq ? (en ? 'Female to female' : '母对母') : null,
       query.connection === '母对母');
   }
-  if (query.needsCable) {
+  if (query.cableMm !== undefined) {
+    const metres = p.specifications.cable?.value?.match(/^(\d+(?:\.\d+)?)\s*m$/i)?.[1];
+    const length = metres ? Number(metres) * 1000 : undefined;
+    const empty = ethernetFaq ? (en ? 'No cable included' : '不含网线') : null;
+    check('cable', query.cableMm + ' mm', length === undefined ? empty : length + ' mm', length === query.cableMm);
+  } else if (query.needsCable) {
     check('cable', en ? 'Cable required' : '需带线', ethernetFaq ? (en ? 'No cable included' : '不含网线') : null, false);
   } else if (query.asksAccessories) {
     check('includedItems', undefined, ethernetFaq ? (en ? 'Mounting screws, no Ethernet cables' : '安装螺丝，不含网线') : null, false);
@@ -178,8 +192,9 @@ function evaluate(row: Row, query: Query, en: boolean) {
   const portStatus = checkPorts(row, query);
   if (portStatus === 'unmet') limits.push(name + ' · ' + (en ? 'Port requirements' : '接口要求'));
   if (query.material && specs.material !== query.material) limits.push(name + (en ? ' · Material' : ' · 材质'));
-  const unknownCutout = !!query.cutout && checks.some(r => r.ruleId === 'cutout' && r.comparison === 'unknown');
+  const unknownDimension = checks.some(r => r.comparison === 'unknown' && r.requestedValue !== null &&
+    ['cutout', 'panelThickness', 'cable'].includes(r.ruleId));
   const pending = conflict || !!titleHit || query.multipleRatings || portStatus === 'unknown' || checks.some(r => r.comparison === 'unknown');
   return { row, name, titleHit, checks, evidenceRefs, conflict, pending, limits, ethernetFaq, unmet: !!limits.length,
-    unknownCount: portStatus === 'unknown', unknownCutout };
+    unknownCount: portStatus === 'unknown', unknownDimension };
 }

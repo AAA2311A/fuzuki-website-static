@@ -1,3 +1,12 @@
+.catalog-loading,
+.catalog-pending .catalog-browser :is(.product-flow-results-toolbar, .product-flow-result-hint, .product-flow-grid, .catalog-pagination) {
+  display: none;
+}
+.catalog-pending .catalog-loading {
+  display: block;
+  color: var(--catalog-accent);
+  padding: 1rem 0;
+}
 .product-flow-list.catalog-browser {
   --catalog-accent: #12634e;
   --catalog-tint: #e5f4ed;

@@ -24,6 +24,52 @@ for (const locale of ['zh-CN', 'en']) {
   const rows = db.products.filter(p => p.isPublic).map(p => ({ specs: p.specs, product: p.locales[locale] }));
   const catalog = reviewCatalog({ locale, rows, orders: {} });
   const get = model => catalog.rows.find(r => r.product.model === model).product;
+  const search = params => findRows(catalog, new URLSearchParams(params));
+
+  test(locale + ' – a 30 mm Ethernet search combines the cutout and port filters on both entry points', () => {
+    const models = ['MSDD90401S-CAT5E', 'MSDD90401S-CAT6A'];
+    for (const text of ['30mm网口', '网口30mm', '30 mm RJ45', '30mmRJ45', 'φ30 网口', '30毫米网口',
+      '开孔 30mm 的网口', '３０ＭＭ网口', '30 mm Ethernet', '网口 30mm 母转母', '30mm网口90401S', '90401S']) {
+      for (const param of ['search', 'q']) {
+        assert.deepEqual(search({ [param]: text }).map(r => r.product.model).sort(), models, text);
+      }
+    }
+    assert.deepEqual(search({ cutout: '30mm', interface: 'ethernet' }).map(r => r.product.model).sort(), models);
+    assert.equal(search({ q: '30mm' }).length, 4);
+    assert.equal(search({ q: '30mm USB' }).length, 2);
+    assert.equal(search({ q: '30mm网口', interface: 'usb' }).length, 0);
+    assert.equal(search({ search: '30mm网口', categoryId: 'panel' }).length, 0);
+    assert.equal(search({ q: '30mm网口', cutout: '22mm' }).length, 0);
+    assert.equal(search({ q: '30mm网口', material: 'metal' }).length, 0);
+    assert.equal(search({ q: '30mm网口', mounting: 'plug' }).length, 0);
+    for (const q of ['30mm网口 CAT6A', '30mm网口 超六类']) {
+      assert.deepEqual(search({ q }).map(r => r.product.model), [models[1]]);
+    }
+    for (const q of ['30mm网口 CAT5E', '30mm网口 板厚6mm', '30mm网口 6毫米板']) {
+      assert.deepEqual(search({ q }).map(r => r.product.model), [models[0]]);
+    }
+    for (const q of ['30mm网口 CAT6', 'MSDD90401S-CAT6', '板厚30mm 网口', '30mm网口 板厚7mm']) {
+      assert.deepEqual(search({ q }), [], q);
+    }
+  });
+
+  test(locale + ' – size and angle equivalents preserve variant identity and cable lengths', () => {
+    const ids = q => search({ q }).map(r => r.product.legacyPid);
+    assert.ok(ids('18.3x22.9').length > 0);
+    assert.deepEqual(ids('18.3 × 22.9 mm'), ids('18.3x22.9'));
+    assert.equal(ids('MSDD08-CAT6A-90°').length, 1);
+    assert.deepEqual(ids('MSDD08-CAT6A-90°'), ids('MSDD08-CAT6A-90度'));
+    const cable = search({ q: 'USB3.0 1m' });
+    assert.ok(cable.length);
+    assert.ok(cable.every(r => r.product.specifications.cable.value === '1 m'));
+    assert.deepEqual(ids('USB3.0 1米'), ids('USB3.0 1m'));
+    assert.ok(ids('USB母对母').length > 0);
+    assert.ok(search({ q: 'USB母对母' }).every(r => r.specs.interfaces.includes('usb')));
+    for (const row of catalog.rows) {
+      const model = row.product.model;
+      if (model) assert.ok(ids(model).includes(row.product.legacyPid), model);
+    }
+  });
 
   test(locale + ' – pending dimensions are never published as a cutout or as a filter hit', () => {
     assert.equal(hasCutoutConflict(' msdd90325l-cat6a '), true);

@@ -2,6 +2,7 @@ import type { components } from '@fuzuki/api-client/public';
 import { inquiryBody } from './inquiry-body';
 import { selectLocal } from './rules';
 import { reviewCatalog } from './product-review';
+import { catalogSearch } from './catalog-search';
 type Locale = components['schemas']['Locale'];
 type Product = components['schemas']['ProductDetail'];
 export type Row = {
@@ -27,11 +28,10 @@ export function getIndex(locale: Locale) {
   }
   return value;
 }
-const normalize = (s:string) => s.normalize('NFKC').toLowerCase().replace(/[\s_.‐‑–—-]/g,'');
 export function findRows(catalog:Catalog,query:URLSearchParams) {
   const category = query.get('categoryId') || query.get('type');
-  const terms = (query.get('q') || query.get('search') || '').trim().split(/\s+/).map(normalize).filter(Boolean);
-  const key=[query.get('q')||query.get('search')||'',category||'',query.get('cutout')||''].join('|').toLowerCase();
+  const text = query.get('q') || query.get('search') || '';
+  const key=[text,category||'',query.get('cutout')||''].join('|').toLowerCase();
   const order=catalog.orders[key];
   if(order && !['material','mounting','interface'].some(k=>query.get(k))){
     const byId=new Map(catalog.rows.map(r=>[r.product.legacyPid,r]));
@@ -40,7 +40,9 @@ export function findRows(catalog:Catalog,query:URLSearchParams) {
       row !== undefined && (!cutout || cutout === 'all' || row.specs.cutout === cutout),
     );
   }
-  const rows = catalog.rows.filter(({product:p,specs}) => {
+  const search = catalogSearch(text);
+  const rows = catalog.rows.filter(row => {
+    const { product: p, specs } = row;
     if (category && category !== 'all' && category!==p.categoryId) return false;
     for (const name of ['cutout','material','mounting'] as const) {
       const val=query.get(name);
@@ -48,15 +50,9 @@ export function findRows(catalog:Catalog,query:URLSearchParams) {
     }
     const port = query.get('interface');
     if (port && port!=='all' && !specs.interfaces.includes(port)) return false;
-    if (!terms.length) return true;
-    const haystack = normalize([p.model,p.displayName,p.summary,p.categoryId,p.sourceDescription,specs.cutout,specs.material,...specs.interfaces].join(' '));
-    return terms.every(term=>haystack.includes(term));
+    return search.matches(row);
   });
-  if(terms[0]) {
-    const term=terms[0];
-    const rank = (r:Row) => normalize(r.product.model)===term ? 0 : normalize(r.product.model).startsWith(term) ? 1 : 2;
-    rows.sort((a,b)=>rank(a)-rank(b));
-  }
+  if (text) rows.sort((a,b)=>search.rank(a)-search.rank(b));
   return rows;
 }
 export function listItem({model,summary,legacyPid,productId,thumbnail,categoryId,displayName,configurationState}:Product) {

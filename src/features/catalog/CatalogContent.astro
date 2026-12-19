@@ -73,6 +73,17 @@ const filterGroups = [
 ] as const;
 ---
 
+<script is:inline>
+  // Unindexed searches start with generic HTML. Hide unrelated products
+  // until the catalogue has been filtered, even on a slow first visit.
+  if (location.pathname === '/products-list' &&
+      !document.querySelector('meta[name="fuzuki-view"][content="indexed"]')) {
+    const params = new URLSearchParams(location.search);
+    if (['q','search','categoryId','type','cutout','interface','material','mounting','page'].some(key => params.get(key))) {
+      document.documentElement.classList.add('catalog-pending');
+    }
+  }
+</script>
 <div class="product-flow-list catalog-browser">
   <div class="container">
     {itemList && (
@@ -210,6 +221,7 @@ const filterGroups = [
           ))}
       </div>
     )}
+    <p class="catalog-loading" role="status">{english ? 'Finding matching models…' : '正在匹配型号与规格…'}</p>
     {listing?.data ? (
       <>
         <div class="product-flow-results-toolbar flex flex-wrap justify-between items-center gap-3 mb-5">
