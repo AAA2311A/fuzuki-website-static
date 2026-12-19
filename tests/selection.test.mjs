@@ -14,7 +14,7 @@ const { selectLocal } = await import('../src/lib/rules.ts');
 const { reviewCatalog } = await import('../src/lib/product-review.ts');
 const { approvedOptionCode, productFaq } = await import('../src/features/catalog/product-faq.ts');
 const { productQuestion } = await import('../src/features/selection/product-question.ts');
-const { eligibleCandidates, enquiryNote, canOfferPurchase, listURL } = await import('../src/features/selection/selection-handoff.ts');
+const { eligibleCandidates, enquiryNote, canOfferPurchase, guidanceOptions, listURL } = await import('../src/features/selection/selection-handoff.ts');
 const { sharedModels, inquiryLine } = await import('../src/features/catalog/inquiry-line.ts');
 const { saveSelectionNote, takeSelectionNote } = await import('../src/features/catalog/journey-state.ts');
 hooks.deregister();
@@ -163,6 +163,61 @@ test('30 mm Ethernet and the shortened series identify only the two 90401S feedt
   assert.deepEqual(follow.decision.candidates.map(c => c.product.model), [cat5e]);
   assert.deepEqual(follow.decision.engineeringResults.map(r => [r.ruleId, r.requestedValue]),
     [['cutout', '30'], ['panelThickness', '6']]);
+});
+
+test('guided Ethernet conversation narrows by grade and answers a bare thickness in context', async () => {
+  const history = [];
+  async function send(message) {
+    const response = await selectLocal(cn, { message, history });
+    history.push({ role: 'user', content: message },
+      { role: 'assistant', content: response.decision.followupQuestions[0] ?? '' });
+    return response;
+  }
+  const both = await send('30mm网口');
+  assert.equal(both.decision.followupQuestions.length, 1);
+  assert.deepEqual(guidanceOptions(both, false), ['CAT5E', 'CAT6A']);
+  const six = await send('CAT6A');
+  assert.deepEqual(six.decision.candidates.map(c => c.product.model), ['MSDD90401S-CAT6A']);
+  const blocked = await send('6mm');
+  assert.match(blocked.summary, /CAT6A.*6 mm.*超过.*5 mm/);
+  assert.deepEqual(blocked.decision.candidates, []);
+  assert.match(enquiryNote(blocked, undefined, false), /开孔 30 mm.*板厚 6 mm.*CAT6A/);
+  assert.match((await ask('MSDD90401S-CAT5E 6毫米板能装吗')).summary, /6 mm 符合板厚要求/);
+  assert.match((await ask('MSDD90401S-CAT6A 6毫米板能装吗')).summary, /超过.*5 mm/);
+  assert.deepEqual((await followUp(cn, 'CAT6', '30mm网口')).decision.candidates, []);
+});
+
+test('a side exit must match the complete code, not the standard socket or the wrong grade', async () => {
+  for (const [c, text] of [[cn, '90°侧出线'], [cn, '需要弯头'], [en, 'right angle'], [en, '90 degree side exit']]) {
+    for (const r of [await ask('MSDD08-CAT6A ' + text, c), await followUp(c, text, 'MSDD08-CAT6A 20个')]) {
+      assert.equal(r.decision.candidates.length, 1);
+      const [item] = eligibleCandidates(r);
+      assert.match(item.product.displayName, /^MSDD08-CAT6A-90/);
+      assert.match(r.summary, /MSDD08-CAT6A-90/);
+      assert.match(enquiryNote(r, item, c === en, true), /90°/);
+      assert.ok(!canOfferPurchase(r, item.product.productId));
+    }
+  }
+  const accessories = await followUp(cn, '送网线吗', 'MSDD08-CAT6A', '要90度侧出线');
+  assert.doesNotMatch(accessories.summary, /安装螺丝|不含网线/);
+  for (const text of ['MSDD08-CAT6 90°侧出线', 'MSDD08-CAT6A 不要弯头', 'MSDD08-CAT6A 90度或180度']) {
+    const r = await ask(text);
+    assert.ok(!r.decision.candidates.some(c => c.product.displayName.includes('CAT6A-90') || canOfferPurchase(r, c.product.productId)));
+  }
+  for (const text of ['90°C', '-90度', '90度高温']) {
+    const r = await ask('MSDD08-CAT6A ' + text);
+    assert.match(r.summary, /温度/);
+    assert.ok(!r.context.requirements.some(q => q.name === 'orientation'));
+  }
+});
+
+test('protection questions show the published rating without promising suitability', async () => {
+  const r = await followUp(cn, '户外能防水吗', 'MSDD08-CAT6');
+  assert.match(r.summary, /IP54/);
+  assert.match(r.decision.followupQuestions[0], /使用环境/);
+  assert.match(enquiryNote(r, eligibleCandidates(r)[0], false, true), /防护条件/);
+  assert.ok(!canOfferPurchase(r, r.decision.candidates[0].product.productId));
+  assert.match((await ask('MSDD08-CAT6 IP67')).summary, /IP54.*IP67/);
 });
 
 test('cable lengths are distinct from openings, counts and plate thickness', async () => {

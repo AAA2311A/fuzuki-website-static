@@ -127,7 +127,7 @@ export function enquiryNote(
   }
   const fields = [...current.values()].filter(item => {
     if (forList && !['interface','interfaceCount','interfaceOption','ipRating','connection',
-      'cable','material','cutout','panelThickness'].includes(item.name)) return false;
+      'cable','material','cutout','panelThickness','orientation','environment'].includes(item.name)) return false;
     return item.name !== 'interface' || !current.has('interfaceCount/' + item.value);
   });
   const missing = fields
@@ -142,6 +142,7 @@ export function enquiryNote(
     panelThickness: english ? 'Panel thickness' : '板厚',
     cutout: english ? 'Cutout' : '开孔',
     ipRating: english ? 'IP rating' : '防护等级',
+    orientation: english ? 'Cable exit direction' : '出线方向',
   };
   for (const check of response.decision.engineeringResults) {
     if (selected && check.modelRef !== selected.product.productId &&
@@ -193,7 +194,7 @@ export function guidanceOptions(response: SelectionResponse | undefined, english
         item.confirmation === 'confirmed',
     )
       ? []
-      : ['CAT5E', 'CAT6', 'CAT6A'];
+      : /CAT5E.*CAT6A/i.test(prompt) ? ['CAT5E', 'CAT6A'] : ['CAT5E', 'CAT6', 'CAT6A'];
   if (/开孔尺寸|孔径|cutout size/i.test(prompt))
     return known('cutout')
       ? []

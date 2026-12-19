@@ -1,4 +1,5 @@
 import { cableLength, ethernetGrades, panelThickness } from './catalog-dimensions';
+import { extractOrderQuantity, splitOrderMultiplier } from './order-quantity';
 import type { Row } from './local-request';
 
 const normalize = (s: string) => s.normalize('NFKC').toLowerCase()
@@ -28,11 +29,23 @@ const countWords: Record<string, number> = {
   单: 1, 一: 1, 两: 2, 二: 2, 双: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10,
 };
 const portPattern = /(?:(?<![a-z0-9.])(\d+|[单一二两双三四五六七八九十])\s*(?:个|路|口|x)?\s*)?(网口|以太网|网络接口|rj45|ethernet|usb|hdmi)/g;
+function cableExit(text: string) {
+  // Strip temperature expressions first. Do not interpret an excluded angle as a request.
+  const rest = text.replace(/(?:零下|负|[−-])\s*\d+\s*[°度]|\d+\s*(?:°\s*[cf]\b|摄氏度|degrees?\s+[cf]\b)/g, '')
+    .replace(/(?:温度|高温|低温|耐温|temperature)\s*\d+\s*[度°]|\d+\s*[度°]\s*(?:高温|低温|温度)/g, '');
+  const side = /(?:侧面?出线?|弯头|直角|right[- ]angle|side[- ](?:cable )?exit)|\b90\s*(?:°|度|deg(?:rees?)?\b)/.test(rest);
+  const straight = /直出线?|直头|straight[- ](?:through|exit)|\b180\s*(?:°|度|deg(?:rees?)?\b)/.test(rest);
+  const uncertain = (side && straight) || ((side || straight) &&
+    /(?:不要|不需要|不是|不用|无需|不能|不带|without|no\b|not\b)\s*(?:90|180|侧|弯|直|right|side|straight)/.test(rest));
+  const orientation = uncertain ? undefined : side ? '90°' : straight ? '180°' : undefined;
+  return { orientation, uncertainDirection: uncertain, asksOrientation: side || straight || /出线方向|出线角度|exit angle|cable direction/.test(text) };
+}
+
 function supportQuestions(text: string) {
   const asksWeight = /净重|重量|单重|多重|多少[千公]?克|几[千公]?克|几斤|克重/.test(text) ||
     /\b(?:weights?|weighs?|how heavy|mass|net wt)\b|\d\s*(?:[千公]?克|k?g\b|grams?\b)/.test(text);
   const asksTemperature = /温度|低温|高温|耐温|耐寒|零下|[负−-]\s*\d+\s*[度°]/.test(text) ||
-    /\b(?:temp(?:erature)?s?|minus\s+\d+)\b|\d\s*(?:°\s*[cf]|[cf]\b|degrees?\b|摄氏度)/.test(text);
+    /\b(?:temp(?:erature)?s?|minus\s+\d+)\b|\d\s*(?:°\s*[cf]|[cf]\b|degrees?\s+[cf]\b|摄氏度)/.test(text);
 
   // Keep questions about box contents separate from actual requirements.
   const explicit = /需要|我要|必须|要求|想要|请配|\b(?:need|require|want|must|required)\b/.test(text);
@@ -62,9 +75,10 @@ function supportQuestions(text: string) {
 }
 
 export function parseQuery(message: string, rows: Row[]) {
-  const text = normalize(message);
-  const tokens: string[] = text.match(token) ?? [];
   const parts = rows.map(row => ({ row, ...partNumbers(row) }));
+  const text = splitOrderMultiplier(normalize(message), code =>
+    parts.some(p => code === p.model || code === p.alias || code === p.alternative));
+  const tokens: string[] = text.match(token) ?? [];
   const full = parts.filter(p => (p.model && tokens.includes(p.model)) || (p.alias && tokens.includes(p.alias)) || (p.alternative && tokens.includes(p.alternative)));
   // Exclude whole part numbers before parsing ports. Otherwise e.g. the 5 in
   // X5RJ45 is read as a five-port requirement.
@@ -74,22 +88,14 @@ export function parseQuery(message: string, rows: Row[]) {
   // Remove ratings before parsing counts. For example, "IP 54 Ethernet" is
   // a protection rating, not a request for 54 ports.
   const ratings = new Set<string>();
-  // A port count, cable length or package size is not an order quantity.
-  const quantities: string[] = [];
-  const withoutQuantity = requirements.replace(
-    /(?:数量|订购|采购|\bqty|\bquantity)\s*[:：=为]?\s*([1-9]\d{0,5})(?![.,]\d|\d|\s*(?:米|毫米|mm|cm|m\b|网口|个网口))\s*(?:件|只|套|个|pcs?\b|pieces?\b|units?\b)?(?![a-z])|(?<![\w.\-]|(?<!\w)\d{1,3},)([1-9]\d{0,5})\s*(?:件|只|套|pcs?\b|pieces?\b|units?\b)(?!装|一包|一套|接口|网口)/g,
-    (_, named: string, counted: string) => {
-      quantities.push(named || counted);
-      return ' ';
-    },
-  );
-  const quantity = quantities.length === 1 && Number(quantities[0]) <= 100000 ? quantities[0] : undefined;
+  const { quantity, hasQuantity, rest: withoutQuantity } = extractOrderQuantity(requirements);
   const residual = withoutQuantity.replace(/\bip[\s-]*([0-9x]{2}k?)\b/g, (_, value: string) => {
     ratings.add('IP' + value.toUpperCase());
     return ' ';
   });
   const ipRating = ratings.size === 1 ? [...ratings][0] : undefined;
-  const asksRating = !!ratings.size || /防护等级|\bip\b/.test(requirements);
+  const exposure = /防水|防尘|淋雨|户外|室外|浸水|\b(?:waterproof|dustproof|outdoors?|water[- ]resistant)\b/.test(residual);
+  const asksRating = !!ratings.size || exposure || /防护等级|\bip\b/.test(requirements);
   const code = residual.match(token)?.find(s => /[a-z]/.test(s) && /\d/.test(s) &&
     !/^(?:usb[23](?:\.0)?|cat\d[a-z]?|rj45|ip\d+|\d+(?:\.\d+)?(?:mm|cm|m|k?g|[cf]|x|x\d+(?:\.\d+)?(?:mm)?|x?(?:usb|rj45|hdmi|ethernet))|x\d+(?:\.\d+)?(?:mm)?)$/.test(s));
   // Only a bare series identifier can expand to variants. Never expand CAT6
@@ -120,40 +126,58 @@ export function parseQuery(message: string, rows: Row[]) {
   const asksCutout = !!cutout || /开孔|孔径|cutout|diameter/.test(residual);
   const asksPanel = !!panel || /板厚|门厚|厚度|厚的?板|thickness/.test(residual);
   return { text, tokens, hits, full, code, ports, material, grade, cutout, panel, cableMm, asksCutout, asksPanel, exclusion,
-    quantity, hasQuantity: quantities.length > 0,
-    ...supportQuestions(residual),
+    quantity, hasQuantity,
+    ...supportQuestions(residual), ...cableExit(residual), exposure,
     ipRating, asksRating, multipleRatings: ratings.size > 1 };
 }
 
 export type Query = ReturnType<typeof parseQuery>;
 
 function supplemental(q: Query) {
+  // A quantity-only correction changes the order, not the selected part.
+  if (q.hasQuantity && /^(?:数量\s*)?(?:改为|改成|更正为)\s*\d+\s*(?:个|件|只|套|pcs?)?[。.!\s]*$/.test(q.text.trim())) return true;
   if (q.hits.length || q.code || q.material || q.grade || q.exclusion ||
       /更正|重新选|换款|换一个|换型号|改成|改为|另一个型号|重新开始|revised requirements|start over|change (?:the )?model|different model|correction/.test(q.text)) return false;
   if (q.ports.size && !(q.ports.size === 1 && q.ports.get('ethernet') === null &&
       (q.asksConnection || q.asksAccessories))) return false;
-  return q.asksPanel || q.asksCutout || q.asksRating || q.asksWeight || q.asksTemperature ||
+  return q.asksPanel || q.asksCutout || q.asksRating || q.asksOrientation || q.asksWeight || q.asksTemperature ||
     q.asksAccessories || q.asksConnection || q.cableMm !== undefined || q.hasQuantity;
 }
 
 // Walk back through consecutive follow-ups only. A fresh search or correction
 // may supply the new anchor, but must never revive any earlier model or options.
 export function withHistory(current: Query, rows: Row[], history: { role: string; content: string }[] = []) {
+  const last = history.at(-1);
+  // A bare measurement answers the specific thickness prompt only. Else it is a cutout.
+  if (last?.role === 'assistant' && /^(?:实际板厚是多少毫米？|What is the panel thickness in mm\?)$/.test(last.content) &&
+      /^\s*\d+(?:\.\d+)?\s*(?:mm|毫米)?\s*$/.test(current.text)) {
+    current = parseQuery('板厚 ' + current.text, rows);
+  }
   let q = current;
   let anchor = current;
-  for (let i = history.length - 1; i >= 0 && supplemental(anchor); i--) {
+  for (let i = history.length - 1; i >= 0; i--) {
     const turn = history[i];
     if (turn?.role !== 'user') continue;
+    // "CAT6A" narrows an Ethernet search, but must not silently change an explicit SKU.
+    const refineGrade = anchor.grade && /^(?:cat\s*[567][ae]?|超?[五六56]类|[七7]类)[。.!\s]*$/.test(anchor.text.trim());
+    if (!refineGrade && !supplemental(anchor)) break;
     const prior = parseQuery(turn.content, rows);
     if (/murr|patlite|穆尔|派特莱/.test(prior.text)) break;
+    if (refineGrade && (prior.full.length || !(prior.ports.has('ethernet') ||
+        prior.hits.some(p => p.model.includes('-cat'))))) break;
     anchor = prior;
     q = {
       ...prior,
+      grade: q.grade ?? prior.grade,
+      orientation: q.asksOrientation ? q.orientation : prior.orientation,
+      uncertainDirection: q.asksOrientation ? q.uncertainDirection : prior.uncertainDirection,
+      asksOrientation: q.asksOrientation || prior.asksOrientation,
+      exposure: q.exposure || prior.exposure,
       ports: prior.ports.size ? prior.ports : q.ports,
       panel: q.panel ?? prior.panel, cutout: q.cutout ?? prior.cutout, cableMm: q.cableMm ?? prior.cableMm,
       quantity: q.hasQuantity ? q.quantity : prior.quantity, hasQuantity: q.hasQuantity || prior.hasQuantity,
       asksPanel: q.asksPanel || !!prior.panel, asksCutout: q.asksCutout || !!prior.cutout,
-      ipRating: q.asksRating ? q.ipRating : prior.ipRating,
+      ipRating: q.multipleRatings ? undefined : q.ipRating ?? prior.ipRating,
       multipleRatings: q.asksRating ? q.multipleRatings : prior.multipleRatings,
       asksRating: q.asksRating || prior.asksRating,
       connection: q.connection ?? prior.connection, asksConnection: q.asksConnection || prior.asksConnection,
