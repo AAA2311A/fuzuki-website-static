@@ -1,16 +1,25 @@
 import {readFileSync, readdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {specialistLinks} from '../src/features/catalog/legacy-home/specialist-sites.ts';
 const db=JSON.parse(readFileSync('data/public-catalog.json','utf8'));
 const productionRobots='User-agent: *\nAllow: /\nDisallow: /staff/\nSitemap: https://fuzuki.cn/sitemap.xml';
 const robots='User-agent: *\nDisallow: /';
-export function verifyPage(html,version,build) {
+export function verifyPage(html,version,build,production=false) {
   if (!/<title>\s*[^<\s]/i.test(html)) throw new Error('Empty title');
   for(const [name,value] of Object.entries({'fuzuki-release':version,'fuzuki-build':build})){
     if(!html.includes(`name="${name}" content="${value}"`))throw new Error('Unexpected '+name);
   }
-  if (/hongdian\.net\/catalogs|fuzuki\.(zone|space|shop)\//i.test(html))throw new Error('Outdated public copy');
+  if (/hongdian\.net\/catalogs/i.test(html))throw new Error('Outdated public copy');
+  if (!production && /fuzuki\.(zone|space|shop)\//i.test(html))throw new Error('Public specialist link in preview');
   if (!html.includes('苏ICP备19066061号-3'))throw new Error('Missing ICP');
+}
+function verifySpecialistLinks(html,production) {
+  for (const {id,href} of specialistLinks(production)) {
+    if (!html.includes(`href="${href}"`)) throw new Error('Missing specialist link: '+id);
+  }
+  if (!production && /https?:\/\/(?:www\.)?fuzuki\.(zone|space|shop)\//i.test(html))
+    throw new Error('Public specialist link in preview');
 }
 async function staging(build) {
   const {STAGING_URL:url,STAGING_AUTH_USER:user,STAGING_AUTH_PASSWORD:pass}=process.env;
@@ -28,6 +37,7 @@ async function staging(build) {
     else if(path==='robots.txt'){if(text.trim()!==robots)throw new Error('Crawler policy');}
     else if(path.endsWith('/')){if(!/<title>[^<]+/.test(text))throw new Error('Missing specialist title');}
     else verifyPage(text,db.releaseId,build);
+    if(!path || path.startsWith('?') || path.endsWith('/'))verifySpecialistLinks(text,false);
     console.log('Verified',res.status,'/'+path);
   }
 }
@@ -42,7 +52,8 @@ async function production(build) {
     if(path==='robots.txt'){if(text.trim()!==productionRobots)throw new Error('Public robots');}
     else if(path==='sitemap.xml'){if(!text.includes('<loc>'+origin+'</loc>'))throw new Error('Sitemap');}
     else if(['crossref/','export/','drawings/'].includes(path)){if(!text.includes('<title>'))throw new Error('Specialist');}
-    else verifyPage(text,db.releaseId,build);
+    else verifyPage(text,db.releaseId,build,true);
+    if(!path || path.startsWith('?') || path.endsWith('/'))verifySpecialistLinks(text,true);
     if(path==='inquiry'){
       const fragment=await fetch(new URL('views/zh-CN/inquiry/'+db.products[0].id+'.html',origin),options);
       const intake=await fragment.text();
@@ -61,14 +72,23 @@ if (resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
   if(process.argv[2]==='--production')await production(build);
   else if(process.argv[2]==='--staging')await staging(build);
   else {
+    const prod=process.env.PUBLIC_PREVIEW==='0';
     for(const locale of ['zh-CN','en']) {
       const path='dist/views/'+locale;
       for(const p of ['home','products-list','downloads','inquiry','selection','buy','global','compare','configure','support','products-show',...db.products.map(p=>'products-item/'+p.id)]) {
-        verifyPage(readFileSync(path+'/'+p+'.html','utf8'),db.releaseId,build);
+        verifyPage(readFileSync(path+'/'+p+'.html','utf8'),db.releaseId,build,prod);
       }
     }
     if(readdirSync('dist/drawings',{recursive:true}).filter(x=>x.endsWith('.bin')).length!==38)throw new Error('Missing previews');
-    const prod=process.env.PUBLIC_PREVIEW==='0';
+    for (const locale of ['zh-CN','en']) {
+      verifySpecialistLinks(readFileSync('dist/views/'+locale+'/home.html','utf8'),prod);
+    }
+    for (const {id,href} of specialistLinks(prod)) {
+      const html=readFileSync('dist/'+id+'/index.html','utf8');
+      verifySpecialistLinks(html,prod);
+      if(prod && (!html.includes(`rel="canonical" href="${href}"`) || !html.includes('href="https://fuzuki.cn/')))
+        throw new Error('Missing canonical or home link: '+id);
+    }
     if(readFileSync('dist/robots.txt','utf8').trim()!==(prod?productionRobots:robots))throw new Error('Crawler policy');
     const homepage=readFileSync('dist/index.html','utf8');
     if(prod&&/noindex/i.test(homepage))throw new Error('Production indexing disabled');

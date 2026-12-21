@@ -1,4 +1,6 @@
 import {test} from 'node:test';
+import {URLSearchParams} from 'node:url';
+import {specialistLinks} from '../src/features/catalog/legacy-home/specialist-sites.ts';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {TextEncoder} from 'node:util';
@@ -38,6 +40,47 @@ test('no offline entries, simulated receipts, production redirects or large docu
   }
   for(const [file,hash] of Object.entries(pins.ocr))check(digest('public/crossref/ocr/'+file)===hash,file);
   check(Object.keys(pins.ocr).length===9,'OCR assets and notices');
+});
+
+test('professional services use dedicated production origins and private preview paths',()=>{
+  const expected={crossref:'https://fuzuki.zone/',drawings:'https://fuzuki.space/',export:'https://fuzuki.shop/'};
+  for (const production of [false,true]) {
+    const links=specialistLinks(production);
+    check(links.length===3 && new Set(links.map(l=>l.id)).size===3,'Incomplete specialist menu');
+    for (const {id,href} of links)check(href===(production?expected[id]:'/'+id+'/'),id);
+  }
+});
+
+test('model and sample links stay on the current root or legacy path and omit drafts',()=>{
+  const code=source('export/handoff').split('\n(() => {')[0];
+  const item={model:'MSDD30630',quantity:2};
+  for(const base of ['https://fuzuki.shop/','https://fuzuki.cn/export/','https://staging.fuzuki.cn/export/']){
+    const api=runInNewContext(code+'\nexportLinks',{
+      location:{href:base+'?note=private#draft'},products:[item],byModel:new Map([[item.model,item]]),
+      requestTypes:{sample:true},validQuantity:Number.isSafeInteger,URL,URLSearchParams
+    });
+    check(api.modelLink(item)===base+'?model=MSDD30630',base);
+    const list=api.listLink('sample',[item]);
+    check(list===base+'#request=sample&model=MSDD30630&qty=2',list);
+    check(api.readList(new URL(list).hash).items[0].quantity===2,'Import');
+  }
+});
+
+test('only the drawing page accepts a drawing handoff, including at its domain root',()=>{
+  const model='MSDD90401S-CAT5E';
+  for(const path of ['/', '/drawings/']){
+    for(const site of sites){
+      const location={pathname:path,search:'',hash:'#fz=drawing&model='+model+'&qty=2'};
+      const document={documentElement:{dataset:{site:read('public/'+site+'/index.html').match(/data-site="([^"]+)"/)?.[1]}}};
+      let ready,request;
+      const window={location,addEventListener(name,fn){if(name==='DOMContentLoaded')ready=fn;}};
+      scripts(site,'specialist-intake','window',{window,location,document,URLSearchParams,partNumbers:[[model]],history:{replaceState(){}}});
+      window.FZRequest=data=>{request=data;};
+      ready();
+      if(site==='drawings')check(request?.items[0]?.model===model&&request.items[0].quantity===2,path);
+      else check(!request,'Unexpected drawing import at '+site);
+    }
+  }
 });
 
 function drawings(){

@@ -48,7 +48,7 @@ $('originFilter').oninput=()=>{page=0;draw()};
 $('prev').onclick=()=>{page--;draw();$('library').scrollIntoView()};
 $('next').onclick=()=>{page++;draw();$('library').scrollIntoView()};
 function resultUrl(row,condition=''){
- const url=new URL('/crossref/',location.href);
+ const url=new URL('./',location.href);
  url.searchParams.set('brand',row.brand);
  url.searchParams.set('model',row.code);
  if(condition)url.searchParams.set('condition',condition);

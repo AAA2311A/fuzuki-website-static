@@ -108,7 +108,7 @@ const drawingReview = (() => {
         return;
       }
       const reference = '参考资料 ' + doc.model + ' · ' + doc.format +
-        ' · ' + location.origin + '/drawings/?file=' + encodeURIComponent(doc.id);
+        ' · ' + new URL('./', location.href).href + '?file=' + encodeURIComponent(doc.id);
       copyRequest(request(model, '加工图及安装公差', reference));
     };
     showPack(doc);

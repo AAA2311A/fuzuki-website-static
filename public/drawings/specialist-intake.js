@@ -92,7 +92,7 @@
     const add=v=>names.set(canonical(v),v);
     if(kind==='crossref'&&window.catalogue?.original){
       for(const row of window.catalogue.original){add(row.code);add(row.brand+' '+row.code)}
-    }else if(['drawing','panel'].includes(kind)&&window.location.pathname.startsWith('/drawings/')){
+    }else if(['drawing','panel'].includes(kind)&&document.documentElement.dataset.site==='drawings'){
       for(const [model] of partNumbers)if(kind==='drawing'||/^MSDD08-/i.test(model))add(model);
     }else return;
     const rows=[];

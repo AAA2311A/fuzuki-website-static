@@ -294,7 +294,7 @@ function choose(d){
  const consult=document.createElement('a');
  consult.textContent='邮件咨询工程师 ↗';
  const subject='富崎图纸核对 · '+d.model;
- const reference=location.origin+'/drawings/?file='+encodeURIComponent(d.id);
+ const reference=new URL('./',location.href).href+'?file='+encodeURIComponent(d.id);
  const body=[subject+' · '+d.format,reference,byId('revisionNote').textContent,'请确认适用范围、开孔与当前供货图号。'].join('\n');
  consult.href='mailto:hongdian@126.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
  related.append(consult);

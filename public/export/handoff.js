@@ -1,7 +1,7 @@
 'use strict';
 // Share only confirmed models, quantities and request type.
 const exportLinks = (() => {
-  const base = new URL('/export/',location.href).href;
+  const base = new URL('./',location.href).href;
   const known = new Map(products.map(p => [p.model.toLowerCase(), p]));
   const product = value => known.get(value?.toLowerCase());
   function modelLink(p) {

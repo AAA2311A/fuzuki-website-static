@@ -154,7 +154,7 @@ const partBrowser = (() => {
     const params=new URLSearchParams({q:p.model});
     if(doc)params.set('file',doc.id);
     if(focus)params.set('format',focus);
-    return '/drawings/?'+params;
+    return './?'+params;
   };
   function assetLinks(p,actions){
     const group=assets(p);
