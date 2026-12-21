@@ -42,12 +42,12 @@ test('no offline entries, simulated receipts, production redirects or large docu
   check(Object.keys(pins.ocr).length===9,'OCR assets and notices');
 });
 
-test('professional services use dedicated production origins and private preview paths',()=>{
+test('professional services use dedicated origins only in an activated production build',()=>{
   const expected={crossref:'https://fuzuki.zone/',drawings:'https://fuzuki.space/',export:'https://fuzuki.shop/'};
-  for (const production of [false,true]) {
-    const links=specialistLinks(production);
+  for (const [production,enabled] of [[false,false],[false,true],[true,false],[true,true]]) {
+    const links=specialistLinks(production,enabled);
     check(links.length===3 && new Set(links.map(l=>l.id)).size===3,'Incomplete specialist menu');
-    for (const {id,href} of links)check(href===(production?expected[id]:'/'+id+'/'),id);
+    for (const {id,href} of links)check(href===(production&&enabled?expected[id]:'/'+id+'/'),id);
   }
 });
 

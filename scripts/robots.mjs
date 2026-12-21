@@ -1,8 +1,8 @@
 import {readFileSync,writeFileSync} from 'node:fs';
-import {specialistDomains} from '../src/features/catalog/legacy-home/specialist-sites.ts';
+import {specialistDomains, specialistDomainsEnabled} from '../src/features/catalog/legacy-home/specialist-sites.ts';
 
-if (process.env.PUBLIC_PREVIEW === '0') {
-  // Preview keeps all navigation on its protected origin, including the three static sites.
+const production = process.env.PUBLIC_PREVIEW === '0';
+if (production && specialistDomainsEnabled) {
   for (const [id,canonical] of Object.entries(specialistDomains)) {
     const path = `dist/${id}/index.html`;
     const html = readFileSync(path,'utf8')
@@ -11,6 +11,8 @@ if (process.env.PUBLIC_PREVIEW === '0') {
       .replace(/href="\/(?!\/)/g,'href="https://fuzuki.cn/');
     writeFileSync(path,html);
   }
+}
 
+if (production) {
   writeFileSync('dist/robots.txt','User-agent: *\nAllow: /\nDisallow: /staff/\nSitemap: https://fuzuki.cn/sitemap.xml\n');
 }
