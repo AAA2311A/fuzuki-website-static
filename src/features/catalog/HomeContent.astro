@@ -11,6 +11,31 @@ const { locale } = Astro.props;
 ---
 
 <Home locale={locale} />
+<style>
+  :global(.company-hero .company-hero-shortcuts) {
+    grid-template-columns: 1.8fr 1fr 1fr;
+  }
+  :global(.company-hero .company-hero-shortcuts a:first-child) {
+    border-color: var(--site-accent);
+    color: var(--site-accent);
+  }
+  @media (max-width: 1100px) {
+    :global(.company-hero .company-hero-shortcuts) {
+      grid-template-columns: 1fr 1fr;
+    }
+    :global(.company-hero .company-hero-shortcuts a) {
+      min-height: 46px;
+      font-size: 14px;
+    }
+    :global(.company-hero .company-hero-shortcuts a:first-child) {
+      grid-column: 1 / -1;
+      flex-wrap: nowrap;
+    }
+    :global(.company-hero .company-hero-shortcuts a:first-child span:last-child) {
+      display: inline;
+    }
+  }
+</style>
 <script
   type="application/json"
   id="home-search-copy"

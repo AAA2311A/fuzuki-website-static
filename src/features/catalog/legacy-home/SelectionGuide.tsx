@@ -14,7 +14,7 @@ export default function SelectionGuide() {
         model: 'I have a model',
         modelHelp: 'Find pictures, specifications and files',
         cutout: 'Select by panel opening',
-        cutoutHelp: 'Start with 30 mm, then adjust the filter',
+        cutoutHelp: 'Check round or rectangular RJ45 cutouts',
         configure: 'Plan a combination panel',
         configureHelp: 'Choose interfaces and prepare a request',
         check: 'Three things to check',
@@ -39,7 +39,7 @@ export default function SelectionGuide() {
         model: '已有型号',
         modelHelp: '查图片、参数和产品资料',
         cutout: '按开孔找产品',
-        cutoutHelp: '从 30 mm 开孔开始，可改筛选',
+        cutoutHelp: '对照圆孔、矩形孔尺寸选网口',
         configure: '组合面板需求',
         configureHelp: '选接口、填尺寸，整理定制需求',
         check: '选型先确认这三件事',
@@ -55,7 +55,7 @@ export default function SelectionGuide() {
       };
   const entries = [
     { title: text.model, help: text.modelHelp, href: '/products-list', icon: '⌕' },
-    { title: text.cutout, help: text.cutoutHelp, href: '/products-list?cutout=30mm', icon: '⌀' },
+    { title: text.cutout, help: text.cutoutHelp, href: '/selection#door-cutout', icon: '⌀' },
     { title: text.configure, help: text.configureHelp, href: '/configure', icon: '▦' },
   ];
   return (

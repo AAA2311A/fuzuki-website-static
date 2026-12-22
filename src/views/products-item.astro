@@ -3,6 +3,7 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import ProductPage from '../features/catalog/ProductPage.astro';
 import { publicApi, apiMessage, type ApiError } from '../lib/api';
 import { localeOf } from '../features/catalog/product-navigation';
+import { m0111Content } from '../features/catalog/m0111';
 const locale = localeOf(Astro.locals.pageUrl);
 const english = locale === 'en';
 const pid = Astro.locals.pageUrl.searchParams.get('pid');
@@ -18,11 +19,13 @@ const detail =
     : undefined;
 if (!pid) Astro.response.status = 404;
 else if (!detail?.data && !staticError) Astro.response.status = detail?.response.status ?? 503;
+const copy = m0111Content(detail?.data?.product, locale)?.detail;
 ---
 
 <SiteLayout
-  title={detail?.data?.product.displayName ?? (english ? 'Product not found' : '产品未找到')}
-  description={detail?.data?.product.summary}
+  title={copy?.title ?? detail?.data?.product.displayName ?? (english ? 'Product not found' : '产品未找到')}
+  titleIncludesBrand={!!copy}
+  description={copy?.description ?? detail?.data?.product.summary}
   releaseId={releaseId}
 >
   {detail?.data ? (

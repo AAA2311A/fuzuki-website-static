@@ -4,6 +4,8 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
 import Support from './Support.astro';
 import Buy from './Buy.astro';
 import Global from './Global.astro';
+import { canonicalProductPath } from '../catalog/product-navigation';
+import { m0111Content } from '../catalog/m0111';
 import './portals.css';
 interface Props {
   data: Awaited<ReturnType<typeof loadPortal>>;
@@ -53,10 +55,11 @@ const context: Record<string, string> | undefined =
 const tabs = ['support', 'buy', 'global'] as const;
 const showHero = !pid && !q;
 const selectLabel = T('选择型号', 'Select a model');
-const title = product ? product.model + ' · ' + info.title : info.title;
+const serviceCopy = kind !== 'global' ? m0111Content(product, locale)?.[kind] : undefined;
+const title = serviceCopy?.title ?? (product ? product.model + ' · ' + info.title : info.title);
 ---
 
-<SiteLayout title={title} description={info.note} locale={locale} releaseId={releaseId}>
+<SiteLayout title={title} description={serviceCopy?.description ?? info.note} locale={locale} releaseId={releaseId}>
   <div class="fz-portal" data-portal={kind}>
     <nav class="portal-nav" aria-label={T('产品服务', 'Product services')}>
       <div class="portal-width">
@@ -74,7 +77,7 @@ const title = product ? product.model + ' · ' + info.title : info.title;
       <div class="portal-width">
         <div class="portal-intro">
           {showHero && <span class="portal-kicker">{info.eyebrow}</span>}
-          <h1>{info.title}</h1>
+          <h1>{serviceCopy?.title ?? info.title}</h1>
           {showHero && <p>{info.note}</p>}
           <form class="portal-search" role="search" action={'/' + kind} method="get">
             <input type="hidden" name="locale" value={locale} />
@@ -131,7 +134,7 @@ const title = product ? product.model + ' · ' + info.title : info.title;
             {info.link}
           </a>
           {product && (
-            <a href={href('products-item', { pid })}>{T('查看产品详情', 'View product')} →</a>
+            <a href={canonicalProductPath(pid, locale)}>{T('查看产品详情', 'View product')} →</a>
           )}
         </div>
       )}
@@ -195,9 +198,9 @@ const title = product ? product.model + ' · ' + info.title : info.title;
       {!listing &&
         (!failure || (showHero && kind !== 'global')) &&
         (kind === 'support' ? (
-          <Support {product} {locale} {releaseId} />
+          <Support {product} {locale} {releaseId} guidance={serviceCopy?.description} />
         ) : kind === 'buy' ? (
-          <Buy {product} {locale} {releaseId} />
+          <Buy {product} {locale} {releaseId} guidance={serviceCopy?.description} />
         ) : (
           <Global {product} {locale} {releaseId} />
         ))}

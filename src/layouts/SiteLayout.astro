@@ -7,6 +7,7 @@ import LegacyShell from '../features/catalog/legacy-home/Shell.astro';
 import { localeOf } from '../features/catalog/product-navigation';
 interface Props {
   title: string;
+  titleIncludesBrand?: boolean;
   description?: string;
   releaseId?: string;
   canonicalPath?: string;
@@ -54,6 +55,7 @@ const languageUrl = new URL(
   Astro.locals.pageUrl.origin,
 );
 languageUrl.searchParams.set('locale', english ? 'zh-CN' : 'en');
+if (english && languageUrl.pathname === '/products-item') languageUrl.searchParams.delete('locale');
 const canonical = new URL(canonicalPath ?? Astro.locals.pageUrl.pathname, Astro.site ?? Astro.locals.pageUrl.origin);
 if (
   ['/products-item', '/support', '/buy', '/global'].includes(Astro.locals.pageUrl.pathname) &&
@@ -104,7 +106,7 @@ const siteSchema = {
     <link rel="alternate" hreflang="zh-CN" href={chineseAlternative} />
     <link rel="alternate" hreflang="en" href={englishAlternative} />
     <link rel="alternate" hreflang="x-default" href={chineseAlternative} />
-    <title>{title} · FUZUKI 富崎</title>
+    <title>{Astro.props.titleIncludesBrand ? title : title + ' · FUZUKI 富崎'}</title>
     <script is:inline>
       try {
         const theme = localStorage.getItem('fuzuki.theme') ?? localStorage.getItem('theme');

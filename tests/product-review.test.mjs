@@ -5,17 +5,19 @@ import { extname } from 'node:path';
 import { test } from 'node:test';
 import { URLSearchParams } from 'node:url';
 import {
-  documentFormat, documentGroup, hasCutoutConflict, hasModelConflict, reviewCatalog,
+  documentFormat, documentGroup, drawingRevisionNote, hasCutoutConflict, hasModelConflict, isReviewedUsbLead, reviewCatalog,
 } from '../src/lib/product-review.ts';
 
 // Use the public input, as CI tests run before index generation.
 const db = JSON.parse(readFileSync(new URL('../data/public-catalog.json', import.meta.url)));
+const { purchaseTargets } = JSON.parse(readFileSync(new URL('../src/data/site-references.json', import.meta.url)));
 const hooks = registerHooks({
   resolve(specifier, context, resolve) {
     return resolve(specifier.startsWith('.') && !extname(specifier) ? specifier + '.ts' : specifier, context);
   },
 });
 const { findRows } = await import('../src/lib/local-request.ts');
+const { inquiryLine, sharedModels } = await import('../src/features/catalog/inquiry-line.ts');
 hooks.deregister();
 const held = ['MSDD90325-CAT6', 'MSDD90325-CAT6A', 'MSDD90325L-CAT6A', 'MSDD90325L-USB3.0AA'];
 const documents = p => p.resources.filter(f => !['image', 'image-variant'].includes(f.relationKind));
@@ -25,6 +27,47 @@ for (const locale of ['zh-CN', 'en']) {
   const catalog = reviewCatalog({ locale, rows, orders: {} });
   const get = model => catalog.rows.find(r => r.product.model === model).product;
   const search = params => findRows(catalog, new URLSearchParams(params));
+
+  test(locale + ' – single USB leads keep their lengths through search, inquiry and checkout', () => {
+    const shared = sharedModels(catalog.rows);
+    for (const [length, pid, sku] of [
+      [3, 'ca100062d55fc5e20c63f6c57257f553', '6003644626850'],
+      [5, '898ff2a386dd7793d3fe0990034f123d', '6003644626851'],
+    ]) {
+      const code = 'MSDD90325-USB3.0-' + length + 'm';
+      const p = get(code);
+      assert.equal(p.legacyPid, pid);
+      assert.match(p.displayName, new RegExp(length + (locale === 'en' ? ' m cable' : '米电缆')));
+      assert.equal(p.purchaseUrl, 'https://item.taobao.com/item.htm?id=940038806043&skuId=' + sku);
+      assert.equal(isReviewedUsbLead(p), true);
+      assert.equal(purchaseTargets[pid].kind, 'option');
+      assert.equal(purchaseTargets[pid].url, p.purchaseUrl);
+      assert.ok(purchaseTargets[pid].optionLabel[locale === 'en' ? 'en' : 'zh'].startsWith(code));
+      const original = rows.find(r => r.product.legacyPid === pid);
+      const changed = { ...original, product: { ...original.product, purchaseUrl: undefined } };
+      const withheld = reviewCatalog({ locale, rows: [changed], orders: {} }).rows[0].product;
+      assert.equal(withheld.purchaseUrl, undefined);
+      assert.equal(isReviewedUsbLead(withheld), false);
+      assert.equal(inquiryLine(p, shared, locale === 'en').name, code);
+      assert.equal(p.specifications.cutout.verification, 'conflict');
+      assert.equal(p.documentBundle, undefined);
+      assert.doesNotMatch(JSON.stringify(p), /22mm|0\.5M.*STEP|3mUSB.*(?:5米|5 m)/);
+      assert.equal(rows.find(r => r.product.legacyPid === pid).product.model, '');
+      for (const q of [length + ' 米', 'USB' + length + '米', 'USB' + length + 'm', 'USB 3.0 ' + length + 'm cable', length + '米电缆', code]) {
+        const found = search({ q });
+        assert.ok(found.some(r => r.product.legacyPid === pid), q);
+        assert.ok(found.every(r => r.product.specifications.cable?.value === length + ' m'), q);
+      }
+    }
+  });
+
+  test(locale + ' – the revision warning applies only to the inspected CAT5E PDF', () => {
+    const file = get('MSDD90401S-CAT5E').resources.find(r => r.digest.startsWith('763af27d'));
+    const note = drawingRevisionNote(file.digest, locale === 'en');
+    assert.match(note, /2022-11-02.*≤5 mm.*6 mm/);
+    assert.equal(drawingRevisionNote(file.digest.slice(0,-1)+'0', locale === 'en'), '');
+    for (const f of get('MSDD90401S-CAT6A').resources) assert.equal(drawingRevisionNote(f.digest, true), '');
+  });
 
   test(locale + ' – a 30 mm Ethernet search combines the cutout and port filters on both entry points', () => {
     const models = ['MSDD90401S-CAT5E', 'MSDD90401S-CAT6A'];
