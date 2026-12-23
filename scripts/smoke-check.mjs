@@ -2,6 +2,7 @@ import {readFileSync, readdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {specialistDomainsEnabled, specialistLinks} from '../src/features/catalog/legacy-home/specialist-sites.ts';
+import {isDeepStrictEqual} from 'node:util';
 const db=JSON.parse(readFileSync('data/public-catalog.json','utf8'));
 const productionRobots='User-agent: *\nAllow: /\nDisallow: /staff/\nSitemap: https://fuzuki.cn/sitemap.xml';
 const robots='User-agent: *\nDisallow: /';
@@ -77,6 +78,11 @@ if (resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
   else {
     const prod=process.env.PUBLIC_PREVIEW==='0';
     for(const locale of ['zh-CN','en']) {
+      // Mirror the publisher's snapshot check before transfer. Display corrections belong in getIndex.
+      const index=JSON.parse(readFileSync('dist/indexes/'+locale+'.json','utf8'));
+      const rows=db.products.map(p=>({specs:p.specs,product:p.locales[locale]}));
+      if(index.releaseId!==db.releaseId||index.locale!==locale||!isDeepStrictEqual(index.rows,rows))
+        throw new Error('Rendered index differs from snapshot for '+locale);
       const path='dist/views/'+locale;
       for(const p of ['home','products-list','downloads','inquiry','selection','buy','global','compare','configure','support','products-show',...db.products.map(p=>'products-item/'+p.id)]) {
         verifyPage(readFileSync(path+'/'+p+'.html','utf8'),db.releaseId,build,prod);
