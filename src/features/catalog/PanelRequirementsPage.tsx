@@ -135,7 +135,7 @@ function CountRequest({ locale, products, back, initial }: {locale: string; prod
           </div>
           <button type="button" className="pc-reset" onClick={reset}>{t('重新填写','Reset request')}</button>
         </div>
-        <PanelSeries products={products} en={en} active={draft.frame} choose={frame=>{
+        <PanelSeries en={en} active={draft.frame} choose={frame=>{
           if(frame!==draft.frame)setDraft(changeFamily(draft,frame));
         }} browse={()=>back(true)}/>
         <div className="pc-work">

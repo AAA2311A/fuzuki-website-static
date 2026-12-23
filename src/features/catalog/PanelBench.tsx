@@ -32,7 +32,9 @@ const labelOf=(v:string,en:boolean)=>v.startsWith('m')?v.slice(1)+' · '+label(v
 
 export default function PanelBench({locale,products,manual,showAll=false}:{locale:string;products:PanelProducts;manual:(f:Series)=>void;showAll?:boolean}) {
  const en=locale==='en';
- const [folded,setFolded]=useState(false);
+ const [folded,setFolded]=useState(true);
+ const [more,setMore]=useState(false);
+ const [reviewing,setReviewing]=useState(false);
  const focusBoard=()=>requestAnimationFrame(()=>{
    document.querySelector('.pb-head')?.scrollIntoView({block:'start'});
  });
@@ -84,7 +86,7 @@ export default function PanelBench({locale,products,manual,showAll=false}:{local
  const presets=byFamily(f).filter(m=>!m.history);
  const legacyCount=historical.filter(m=>m.family===f).length;
  const choose=(m:Model,focus?:number)=>{
-   setCatalog(false);setFolded(true);setSource(m);setSlots(m.slots);setAt(focus!==undefined&&shapes[m.shape]?.[focus]?focus:['A','AJ','P','AP','AR'].includes(m.family)?1:0);
+   setCatalog(false);setFolded(true);setReviewing(false);setMore(false);setSource(m);setSlots(m.slots);setAt(focus!==undefined&&shapes[m.shape]?.[focus]?focus:['A','AJ','P','AP','AR'].includes(m.family)?1:0);
    setFilter('');setOpen(false);setQuery('');setScope('');setHint('');setShown('');
  };
  useEffect(()=>{
@@ -113,10 +115,14 @@ export default function PanelBench({locale,products,manual,showAll=false}:{local
   if(!open)return;
   finder.current?.querySelector('[data-current="true"]')?.scrollIntoView({block:'nearest'});
  },[cursor,open]);
- const search=(value:string,family:Series|''='')=>{setQuery(value);setScope(family);setCursor(0);setOpen(true);input.current?.focus({preventScroll:true});if(finder.current&&finder.current.getBoundingClientRect().top<0)finder.current.scrollIntoView({block:'start'})};
+ const search=(value:string,family:Series|''='')=>{setQuery(value);setMore(false);setScope(family);setCursor(0);setOpen(true);input.current?.focus({preventScroll:true});if(finder.current&&finder.current.getBoundingClientRect().top<0)finder.current.scrollIntoView({block:'start'})};
  const result=searchPanels(query);
- const data=(query.trim()?result.hits:catalogueModels.map(model=>({model,extra:[] as string[]}))).filter(o=>!scope||scope===o.model.family);
+ const suggestions=en?['1 RJ45 1 DB9','2 RJ45 1 USB','6 RJ45']:['1网口 1DB9','双网口 1USB','6个网口'];
+ const candidates=result.hits.filter(o=>!scope||scope===o.model.family);
  const demand=Object.keys(result.demand).length>0;
+ const exact=demand?candidates.filter(x=>!x.extra.length):[];
+ const canExpand=exact.length>0&&exact.length<candidates.length;
+ const data=canExpand&&!more?exact:candidates;
  const trial=demand&&!data.some(x=>!x.extra.length)?trialPlate(query,scope):undefined;
  const applyTrial=()=>{
    if(!trial)return;
@@ -127,6 +133,10 @@ export default function PanelBench({locale,products,manual,showAll=false}:{local
  };
  const seriesHint=/^MSDD2(?:X{4})?$/i.test(query.trim())?'K':/^MSDD3(?:X{4})?$/i.test(query.trim())?'W':undefined;
  const want=Object.entries(result.demand).map(([key,n])=>(key==='power'?t('电源','Power'):label(key,en))+(n>0?' × '+n:'')).join('  ·  ');
+ const layoutHint=(m:Model)=>{
+   const info=seriesInfo[m.family];
+   return info[en?1:0]+' · '+(info[2]?t('参考开孔 ','Cutout ')+info[2]+' mm':t('开孔待核','Verify cutout'));
+ };
  const extraText=(m:Model,extra:string[])=>{
    if(extra.length===1){
      const position=shapes[m.shape]?.[m.slots.indexOf(extra[0]!)];
@@ -207,25 +217,28 @@ export default function PanelBench({locale,products,manual,showAll=false}:{local
  return <main className="pb" data-panel-ready={loaded} data-folded={folded} data-catalog={catalog} data-find={open}>
   <div className="pb-inner">
   <header className="pb-head">
-   <div className="pf-heading"><h1>{t('组合面板定制','Configure a service panel')}</h1><p>{t('按接口找型号，或选系列查看正面布局。','Find a model by ports or select a position on the panel.')}</p>
-     <button type="button" className="pf-switch" aria-controls="pf-series" aria-expanded={!folded&&!catalog} onClick={toggleSeries}>{folded||catalog?t('换系列','Series'):t('收起系列','Collapse')} {folded||catalog?'⌄':'⌃'}</button>
+   <div className="pf-heading"><h1>{t('组合面板选型','Panel configurator')}</h1><p>{t('输入接口组合找型号，也可以直接点图调整。','Search by ports or select a position in the drawing.')}</p>
+     <button type="button" className="pf-switch" aria-controls="pf-series" aria-expanded={!folded&&!catalog} onClick={toggleSeries}>{folded||catalog?t('按系列选','Series'):t('收起系列','Collapse')} {folded||catalog?'⌄':'⌃'}</button>
    </div>
    <div className="pb-lookup" ref={finder} onKeyDown={ev=>{if(ev.key==='Escape')setOpen(false)}}>
     <div className="pb-bar">
      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-     <input ref={input} type="search" placeholder={t('输入型号或接口组合','Model or ports')} enterKeyHint="search" value={query}
-       aria-label={t('按型号或接口组合搜索','Search by model or ports')} aria-expanded={open} aria-controls="pb-results" autoComplete="off"
+     <input ref={input} type="search" placeholder={t('试试 1网口 1DB9，或输入型号','Try 1 RJ45 1 DB9, or a model')} enterKeyHint="search" value={query}
+       aria-label={t('按型号或接口组合搜索','Search by model or ports')} aria-expanded={open} aria-controls={open?'pb-results':undefined} autoComplete="off"
        onFocus={()=>{setOpen(true);if(window.innerWidth<=660)finder.current?.scrollIntoView({block:'start'})}} onClick={()=>setOpen(true)} onChange={e=>search(e.target.value)}
        onKeyDown={e=>{
         if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();setOpen(true);setCursor(Math.max(0,Math.min(data.length-1,cursor+(e.key==='ArrowDown'?1:-1))))}
-        if(e.key==='Enter'){e.preventDefault();if(open&&data[cursor]){choose(data[cursor].model);input.current?.blur();focusBoard()}else setOpen(true)}
+        if(e.key==='Enter'){e.preventDefault();if(open&&query.trim()&&data[cursor]){choose(data[cursor].model);input.current?.blur();focusBoard()}else setOpen(true)}
        }}/>
      <button type="button" onClick={()=>browse()}>{t('全部规格','Browse')} <b>{total}</b></button>
     </div>
-    <div className="pb-chips">{(en?['1 RJ45 1 DB9','2 RJ45 1 USB','6 RJ45','MSDD2','MSDD3']:['1网口 1DB9','双网口 1USB','6个网口','MSDD2','MSDD3']).map(v=><button key={v} onClick={()=>searchOptions(v)}>{v}</button>)}</div>
     {open&&<div className="pb-results" id="pb-results">
-     <div className="pb-result-top"><b>{result.unknown?t('请核对输入','Check your request'):want||(seriesHint?familyTitle(seriesHint):t('选择型号','Choose a model'))}</b><span>{data.length} {t('条','results')}</span><button onClick={()=>setOpen(false)} aria-label={t('收起','Close')}>×</button></div>
-     <div className="pb-filters">{(['',...series] as const).map(v=><button key={v} aria-pressed={scope===v} onClick={()=>search(query,v)}>{v||t('全部','All')}</button>)}</div>
+     <div className="pb-result-top">
+      <b>{!query.trim()?t('按需要的接口搜索','Try these combinations'):result.unknown?t('请核对输入','Check your request'):want||(seriesHint?familyTitle(seriesHint):t('选择型号','Choose a model'))}</b>
+      {!!query.trim()&&<select value={scope} aria-label={t('筛选系列','Filter by series')} onChange={e=>search(query,e.target.value as Series|'')}>{(['',...series] as const).map(v=><option key={v} value={v}>{v||t('全部系列','All series')}</option>)}</select>}
+      <button onClick={()=>setOpen(false)} aria-label={t('收起','Close')}>×</button>
+     </div>
+     {!query.trim()?<div className="pb-examples">{suggestions.map(v=><button key={v} onClick={()=>searchOptions(v)}>{v}</button>)}</div>:<>
      {!!result.options.length&&<p>{t('细分要求需核对','Confirm details')} · {result.options.join(' / ')}</p>}
      {demand&&data[0]?.extra.length!==undefined&&data[0]!.extra.length>0&&<p>{t('没有只含这些接口的已核款。下列型号另带标注的接口。','No exact set. Additional ports are shown below.')}</p>}
      {trial&&<button className="pb-trial" data-trial onClick={applyTrial}>{t('只保留所需接口，按 '+trial.model.family+' 型试配','Try only these ports on '+trial.model.family)} →</button>}
@@ -233,13 +246,15 @@ export default function PanelBench({locale,products,manual,showAll=false}:{local
       {!data.length&&!trial&&<div className="pb-none">{result.unknown?t('暂未识别「'+result.unknown+'」，试试数量加接口名。','Try counts and port names.'):t('没有符合全部条件的已核型号。可切换系列或填写定制需求。','No documented match. Try another family or request a custom layout.')}<button onClick={()=>manual(f)}>{t('自由填写需求','Free-form request')} →</button></div>}
       {data.map(({model:m,extra},i)=><button key={idOf(m)} data-hit={m.code} data-current={i===cursor} onClick={()=>{choose(m);input.current?.blur();focusBoard()}}>
        {m.review||!m.slots.length?<span>{m.family}</span>:<img src={thumbnail(m)} alt={m.family} loading="lazy"/>}
-       <div><b>{brief(m,en)}</b><small>{listedSlots(m,en)}</small></div><em><small>{m.family}</small>{status(m)||(demand?(extra.length?t('另带 ','Plus ')+extraText(m,extra):t('接口吻合','Exact set')):'↗')}</em>
+       <div><b>{brief(m,en)}</b><small>{demand&&!extra.length&&!result.options.length?layoutHint(m):listedSlots(m,en)}</small></div><em><small>{m.family}</small>{status(m)||(demand?(extra.length?t('另带 ','Plus ')+extraText(m,extra):result.options.length?t('需核规格','Check spec'):t('接口吻合','Exact set')):'↗')}</em>
       </button>)}
      </div>
+     {canExpand&&<button className="pb-see-more" aria-expanded={more} onClick={()=>{setMore(!more);setCursor(0);finder.current?.querySelector('.pb-scroll')?.scrollTo(0,0)}}>{more?t('仅看接口吻合的 '+exact.length+' 款','Show '+exact.length+' exact matches'):t('另有 '+(candidates.length-exact.length)+' 款带其他接口，展开查看','Show '+(candidates.length-exact.length)+' more with extra ports')} {more?'⌃':'⌄'}</button>}
+     </>}
     </div>}
    </div>
   </header>
-  <PanelSeries products={products} active={f} en={en} choose={k=>{choose(first(k));focusBoard()}} browse={()=>browse()}/>
+  <PanelSeries key={f+'-'+folded} active={f} en={en} choose={k=>{choose(first(k));focusBoard()}} browse={()=>browse()}/>
   {catalog&&<section className="pf-library">
     <header><button aria-pressed={!historyOnly} onClick={()=>setHistoryOnly(false)}>{t('面板规格','Catalogue')} · {total}</button>
       <button aria-pressed={historyOnly} onClick={()=>setHistoryOnly(true)}>{t('历史料号','Legacy codes')} · {historical.length}</button>
@@ -259,7 +274,7 @@ export default function PanelBench({locale,products,manual,showAll=false}:{local
     <header><div><small>{familyTitle(f)} · {changed||ref.template?t('定制布局','Custom layout'):status(ref)||t('参考型号','Reference model')}</small>
      <h2>{changed?f+' · '+t('定制','Custom'):brief(ref,en)}</h2></div>
      <div className="pf-actions">
-      {photo&&!changed&&<button className="pf-open" type="button" onClick={()=>openImage(model,photo)}>{t('放大实物','View photo')} <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5 18 18 M5 8H11M8 5V11"/></svg></button>}
+      {photo&&!changed&&<button className="pf-open" type="button" onClick={()=>openImage(model,photo)}>{t('看实物','View photo')} <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5 18 18 M5 8H11M8 5V11"/></svg></button>}
       <button className="pb-browse" onClick={()=>browse(f)}>{f} · {familyCount(f)} {t('款','options')} ▾</button>
      </div>
     </header>
@@ -295,13 +310,13 @@ export default function PanelBench({locale,products,manual,showAll=false}:{local
          <b>{labelOf(v,en)}</b>{v===slots[at]&&<span>✓</span>}</button>)}
       </div>
      </>}
-     {related.length>0&&<div className={'pb-other'+(locked?' pb-locked':'')}>
-      <strong>{locked?t('切换整板','Switch assembly'):t('这个位置的其他款','Other models for this position')}</strong>
+     {related.length>0&&<details key={source.code+'-'+at} open={locked} className={'pb-other'+(locked?' pb-locked':'')}>
+      <summary>{locked?t('切换整板','Switch assembly'):t('查看其他接口方案','Other layouts')} · {related.length}</summary>
       <div>{related.map(m=>{
        const index=shapes[m.shape]!.findIndex(s=>s.cn===pos.cn);
        return <button key={idOf(m)} data-related={m.code} onClick={()=>{choose(m,index);setHint(brief(m,en))}}>
         <b>{label(m.slots[index]!,en)}</b><span>{brief(m,en)}</span><small>{listedSlots(m,en)}</small>
-       </button>})}</div></div>}
+       </button>})}</div></details>}
       {locked&&!related.length&&<button className="pb-browse" onClick={()=>browse(f)}>{t('查看其他布局','View other layouts')} →</button>}
       <div className="pb-note" aria-live="polite">{hint?t('已切换整板','Loaded')+' · '+hint+' · '+listedSlots(ref,en):changed||ref.template?t('定制组合，完整型号由技术人员核对。','Custom layout. Final code needs review.'):listedSlots(ref,en)}</div>
     </>:<><h2>{model}</h2><p className="pb-help">{packageNote}</p><button className="pb-browse" onClick={()=>choose(first(f))}>{t('回到系列参考款','Use series default')}</button></>}
@@ -311,7 +326,7 @@ export default function PanelBench({locale,products,manual,showAll=false}:{local
      <div><button onClick={()=>update('quantity',String(Math.max(1,Math.floor(Number(form.quantity)||1)-1)))}>−</button>
        <input id="pb-qty" name="quantity" value={form.quantity} onChange={e=>update('quantity',e.target.value)} inputMode="numeric" maxLength={6}/>
        <button onClick={()=>update('quantity',String(Math.min(100000,Math.floor(Number(form.quantity)||0)+1)))}>+</button></div>
-     <a aria-disabled={!!errors} className="pb-go" href={errors?undefined:'#panel-request'}>{t('生成定制需求','Review request')} ↓</a>
+     <button type="button" className="pb-go" disabled={!!errors} aria-controls="panel-request" aria-expanded={reviewing&&!errors} onClick={()=>{setReviewing(true);requestAnimationFrame(()=>document.getElementById('panel-request')?.scrollIntoView({block:'start'}))}}>{t('生成定制需求','Review request')} ↓</button>
     </div>
     <details className="pb-measure"><summary>{t('已有开孔、板厚和补充要求','Existing cutout, thickness and notes')}</summary>
      <div>{(['width','height','thickness'] as const).map((key,i)=><label key={key}>{(en?['Width','Height','Thickness']:['孔宽','孔高','板厚'])[i]} (mm)<input name={key} inputMode="decimal" maxLength={8} value={form[key]} onChange={e=>update(key,e.target.value)}/></label>)}</div>
@@ -322,14 +337,15 @@ export default function PanelBench({locale,products,manual,showAll=false}:{local
     {errors&&<p className="pb-warn" role="alert">{errors}</p>}
    </section>
   </div>
-  {!errors&&<div id="panel-request">
+  {!errors&&<div id="panel-request" hidden={!reviewing}>
     <CopyableSummary locale={locale} text={summary(true)}/>
+    <button type="button" className="pf-back" onClick={()=>{setReviewing(false);focusBoard()}}>↑ {t('返回调整','Back to editor')}</button>
     {hasSlots&&<Link locale={locale} data-ask-panel to={'/selection?question='+encodeURIComponent(summary(false).slice(0,1150))}>{t('带配置问选型助手','Ask about this layout')} ↗</Link>}
   </div>}
   <section className="pb-catalogue">
-    <header><h2><button type="button" onClick={()=>browse(f)}>{familyTitle(f)} {t('系列型号','models')} · {familyCount(f)} ▾</button></h2><div>{legacyCount>0&&<button onClick={()=>browse(f,true)}>{t('历史料号','Legacy')} · {legacyCount}</button>}<button onClick={()=>manual(f)}>{t('不确定位置？仅填接口数量','Request by count only')} ↗</button>
-    <button onClick={()=>{if(window.confirm(t('重置全部定制要求？','Reset all requirements?'))){setForm({...blank});choose(first('A'));setFolded(false);focusBoard()}}}>{t('全部重置','Reset all')}</button></div></header>
-    <p>{t('款式来自官网、样本和店铺规格。接口数量检索排除待核款与单独配件。安装前请核对供货版图纸。','Based on catalogue and shop listings. Port searches omit pending models and accessories. Confirm the drawing before installation.')}</p>
+    <header><div>{legacyCount>0&&<button onClick={()=>browse(f,true)}>{t('历史料号','Legacy')} · {legacyCount}</button>}<button onClick={()=>manual(f)}>{t('不确定位置？仅填接口数量','Request by count only')} ↗</button>
+    <button onClick={()=>{if(window.confirm(t('重置全部定制要求？','Reset all requirements?'))){setForm({...blank});choose(first('A'));focusBoard()}}}>{t('全部重置','Reset all')}</button></div>
+    <p>{t('正面示意图仅供选型，加工前请核对供货图纸。','Layouts are illustrative. Verify the drawing before cutting.')}</p></header>
   </section>
 
   <dialog ref={modal} className="pb-dialog" onClick={e=>{if(e.target===modal.current)modal.current?.close()}}>
