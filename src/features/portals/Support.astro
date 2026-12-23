@@ -3,6 +3,7 @@ import type { components } from '@fuzuki/api-client/public';
 import { displayTerm, fileDescription } from '../catalog/presentation';
 import { productFaq } from '../catalog/product-faq';
 import { productLink } from '../catalog/product-navigation';
+import TechnicalAnswers from './TechnicalAnswers.astro';
 
 interface Props {
   product?: components['schemas']['ProductDetail'];
@@ -213,9 +214,11 @@ const questions = en
       ))}
     </nav>
   )}
+  {!product && <TechnicalAnswers {locale} {supportUrl} />}
   <section class="faq">
     <div>
-      <h2>{t('常见问题', 'Common questions')}</h2>
+      <h2>{t('图纸与技术支持', 'Drawing support')}</h2>
+      {product && <p><a href={link('/support') + '#technical-answers'}>{t('技术问答中心', 'Technical Q&A')} →</a></p>}
       <a href={supportUrl} target="_blank" rel="noreferrer">
         {t('企业微信咨询技术人员', 'Contact support on WeCom')} ↗
       </a>
