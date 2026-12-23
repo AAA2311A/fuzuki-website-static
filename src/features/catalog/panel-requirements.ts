@@ -42,7 +42,7 @@ export const examples = [
   example('W', 'MSDD30606', 1, 2, 1, 0),
   example('W', 'MSDD30662', 2, 1, 1, 0),
   example('KJ', 'KJ118-540', 1, 1, 1, 0),
-  // AJ ports below illustrate the assembly on reference page 03, not an AJ828 bill of materials.
+  // AJ828 front layout confirmed against the product photo. Termination varies.
   example('AJ', 'AJ828', 1, 1, 1, 1),
   example('K', 'K-01110', 1, 1, 0, 1),
   example('K', 'K3040004', 2, 0, 1, 0),
@@ -59,6 +59,10 @@ export function panelProducts(rows: Array<{specs: {cutout: string}; product: {
   model: string; categoryId: string; legacyPid?: string | null; thumbnail?: {url: string} | null;
 }}>): PanelProducts {
   const products: PanelProducts = {};
+  for(const {product} of rows) {
+    const id=product.legacyPid;
+    if(product.categoryId==='panel'&&id&&/^[0-9a-f]{32}$/.test(id))products['pid:'+id]={id,image:product.thumbnail?.url||''};
+  }
   for (const { model, frame } of [...examples, {model: 'KJ118-001', frame: 'KJ' as const}]) {
     const spec = PANEL_SPECS[frame];
     const matches = rows.filter(row => row.product.categoryId === 'panel' && row.product.model === model);
@@ -124,8 +128,8 @@ export function reviewNotes(draft: PanelDraft, english = false) {
     lines.push(english ? 'Your cutout differs from the reference. Verify fit and tolerance.' : '实测开孔与参考尺寸不同，请核对安装条件和公差。');
   }
   if (draft.frame === 'AJ') lines.push(english
-    ? 'The port example comes from the AJ series drawing. Confirm AJ828 ports separately.'
-    : '接口示例取自 AJ 系列样本，AJ828 的实际配置需另核。');
+    ? 'AJ828 reference layout includes a universal socket, RJ45, USB and DB9. Verify cable length and termination.'
+    : 'AJ828 参考款带万用插座、RJ45、USB 和 DB9。请核对线长和端接方式。');
   if (['A','P'].includes(draft.frame) && (['network','power','usb'].some(k => Number(draft[k as Port]) > 1) ||
       Number(draft.db9) + Number(draft.db25) > 1)) {
     lines.push(english ? 'This request exceeds the standard one-piece example. Compare the wide W series or ask for a layout review.'

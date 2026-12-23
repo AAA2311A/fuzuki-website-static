@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from './JourneyLink';
 import CopyableSummary from './JourneySummary';
+import PanelBench from './PanelBench';
 import {
   emptyPanelDraft, restoreDraft, panelErrors, panelSummary, panelSketch, examples, families,
   familySpec, changeFamily, countsChanged, currentExample, reviewNotes, portLabels, ports,
@@ -41,6 +42,12 @@ function Photo({ src, label, fallback }: {src?: string; label: string; fallback:
 }
 
 export default function PanelRequirementsPage({ locale, products }: {locale: string; products: PanelProducts}) {
+  const [manual,setManual]=useState(false);
+  if (!manual) return <PanelBench products={products} locale={locale} manual={()=>setManual(true)} />;
+  return <CountRequest locale={locale} products={products} back={()=>setManual(false)} />;
+}
+
+function CountRequest({ locale, products, back }: {locale: string; products: PanelProducts;back:()=>void}) {
   const en = locale === 'en';
   const lang = en ? 1 : 0;
   const t = (cn: string, english: string) => en ? english : cn;
@@ -121,8 +128,8 @@ export default function PanelRequirementsPage({ locale, products }: {locale: str
       <div className="container">
         <div className="pc-title">
           <div>
-            <Link locale={locale} to="/products-list?categoryId=panel">← {t('前置面板目录','Panel catalogue')}</Link>
-            <h1>{t('组合面板定制','Configure an interface panel')}</h1>
+            <button type="button" className="pc-reset" onClick={back}>← {t('按位置试配','Back to layout editor')}</button>
+            <h1>{t('只填接口数量','Request by port counts')}</h1>
           </div>
           <button type="button" className="pc-reset" onClick={reset}>{t('重新填写','Reset request')}</button>
         </div>
