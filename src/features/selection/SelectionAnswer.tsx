@@ -3,6 +3,7 @@ import { type Message } from './conversation-state';
 import { legacySourceCard, sourceCard, type SourceCard } from './source-card';
 import { useProductDetails } from './useProductDetails';
 import ProductEvidence from './ProductEvidence';
+import { productLink, productReferenceLink } from '../catalog/product-navigation';
 import { canOfferPurchase } from './selection-handoff';
 import SelectionChecks from './SelectionChecks';
 import {
@@ -15,7 +16,7 @@ type Translate = (key: string, values?: Record<string, string | number>) => stri
 
 // ──────────────────── 答复与引用展示 ────────────────────
 
-function Source({ source, number, t }: { source: SourceCard; number: number; t: Translate }) {
+function Source({ source, number, t, locale }: { source: SourceCard; number: number; t: Translate; locale: string }) {
   return (
     <div className="selection-source">
       <div className="selection-source-body">
@@ -34,7 +35,7 @@ function Source({ source, number, t }: { source: SourceCard; number: number; t: 
           </details>
         )}
         {source.href ? (
-          <a href={source.href} target="_blank" rel="noopener noreferrer">
+          <a href={productReferenceLink(source.href, locale)} target="_blank" rel="noopener noreferrer">
             {t('openSource')} ↗
           </a>
         ) : (
@@ -224,7 +225,7 @@ export default function Answer({
                     </p>
                   )}
                   <a
-                    href={`/products-item?${new URLSearchParams({ pid: product.legacyPid ?? product.productId, locale, releaseId: response.releaseId })}`}
+                    href={productLink(product.legacyPid ?? product.productId, locale, response.releaseId)}
                   >
                     {t('openProduct')} →
                   </a>
@@ -238,13 +239,13 @@ export default function Answer({
         <div className="selection-sources">
           <h3>{t('sources')}</h3>
           {sources.slice(0, 3).map((source, index) => (
-            <Source key={source.id} source={source} number={index + 1} t={t} />
+          <Source key={source.id} source={source} number={index + 1} t={t} locale={locale} />
           ))}
           {sources.length > 3 && (
             <details className="selection-more-sources">
               <summary>{t('moreSources', { count: sources.length - 3 })}</summary>
               {sources.slice(3).map((source, index) => (
-                <Source key={source.id} source={source} number={index + 4} t={t} />
+              <Source key={source.id} source={source} number={index + 4} t={t} locale={locale} />
               ))}
             </details>
           )}

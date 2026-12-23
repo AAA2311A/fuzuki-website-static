@@ -15,7 +15,7 @@ export default function Hero() {
         intro:
           'RJ45 and USB adapters, front-access combination panels and connecting cables, with product selection and drawing support.',
         shortcuts: 'Find products and drawings',
-        cutout: 'Select by cutout',
+        cutout: 'Which RJ45 port fits my cabinet cutout?',
         files: 'Drawings / STP',
         configure: 'Custom panels',
         products: 'Explore FUZUKI products',
@@ -31,7 +31,7 @@ export default function Hero() {
         accent: '工业接口与组合面板',
         intro: '网口、USB 转接器、前置组合面板与连接线缆，提供选型和图纸资料支持。',
         shortcuts: '查找产品与图纸',
-        cutout: '按开孔选型',
+        cutout: '柜门上已有孔，怎么选网口？',
         files: '下载图纸 / STP',
         configure: '组合面板定制',
         products: '查看富崎产品',
@@ -54,7 +54,7 @@ export default function Hero() {
           <p className="company-hero-intro">{text.intro}</p>
           <HomeProductSearch />
           <nav className="company-hero-shortcuts" aria-label={text.shortcuts}>
-            <Link to="/products-list?cutout=30mm">
+            <Link to="/selection#door-cutout">
               <span>{text.cutout}</span>
               <span aria-hidden="true">→</span>
             </Link>

@@ -1,6 +1,7 @@
 ---
 import type { components } from '@fuzuki/api-client/public';
 import { displayTerm } from './presentation';
+import { productReferenceLink } from './product-navigation';
 interface Props {
   specifications: components['schemas']['Specifications'];
   locale: string;
@@ -59,7 +60,7 @@ const verification = {
             return resource ? (
               <a href={resource.url}>{resource.displayName}</a>
             ) : source ? (
-              <a href={source.url} target="_blank" rel="noreferrer">
+              <a href={productReferenceLink(source.url, locale)} target="_blank" rel="noreferrer">
                 {source.title}
               </a>
             ) : null;

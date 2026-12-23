@@ -1,7 +1,7 @@
 ---
 import type { components } from '@fuzuki/api-client/public';
 import { fileDescription } from './presentation';
-import { documentFormat as format, documentGroup } from '../../lib/product-review';
+import { documentFormat as format, documentGroup, drawingRevisionNote } from '../../lib/product-review';
 interface Props {
   product: components['schemas']['ProductDetail'];
   locale: string;
@@ -24,7 +24,7 @@ const purpose = (file: (typeof docs)[number]) => {
   }
 };
 const scope = (r: (typeof docs)[number]) =>
-  r.associationState === 'confirmed'
+  drawingRevisionNote(r.digest, en) || (r.associationState === 'confirmed'
     ? en
       ? 'Full-model document · check stated applicability'
       : '完整型号资料 · 按文件说明核对适用性'
@@ -34,7 +34,7 @@ const scope = (r: (typeof docs)[number]) =>
         : '系列资料 · 需核对完整型号与后缀'
       : en
         ? 'Reference document · complete ordering suffix and configuration unconfirmed'
-        : '参考资料 · 完整订货后缀与配置适用性待核对';
+        : '参考资料 · 完整订货后缀与配置适用性待核对');
 ---
 
 <section

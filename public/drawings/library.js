@@ -310,6 +310,10 @@ function choose(d){
  if (drawingReview.onHold(d)) save.lastChild.textContent='下载参考 '+d.format;
  if(d.packed)save.lastChild.textContent='下载 STEP 压缩包';
  if(d.localPdf)save.lastChild.textContent='下载参考 PDF';
+ if(drawingReview.oldCat5e(d)){
+  save.lastChild.textContent='下载旧图 · 第 1 版';
+  save.download='MSDD90401S-CAT5E-旧图-第1版-仅供参考.pdf';
+ }
  if(usePanel){
   save.href='./cad/MSDD08-panel-cutout.pdf';save.download='MSDD08-panel-cutout.pdf';
   save.lastChild.textContent='下载开孔图';

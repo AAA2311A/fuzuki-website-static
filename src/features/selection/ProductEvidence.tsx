@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import type { components } from '@fuzuki/api-client/public';
 import { purchaseTargets } from '../../data/site-references.json';
 import { displayTerm, fileDescription } from '../catalog/presentation';
+import { productLink, productReferenceLink } from '../catalog/product-navigation';
 import './ProductEvidence.css';
 
 export interface ProductEvidenceProps {
@@ -27,7 +28,7 @@ export function ProductEvidence({
   const [visualOpen, setVisualOpen] = useState(false);
   const [imageIndex, setImageIndex] = useState(0);
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'manual'>('idle');
-  const productUrl = `/products-item?${new URLSearchParams({ pid: product.legacyPid ?? product.productId, locale, releaseId })}`;
+  const productUrl = productLink(product.legacyPid ?? product.productId, locale, releaseId);
   const targets = purchaseTargets as Record<
     string,
     { kind: string; url: string; optionLabel: { zh: string; en: string } | null }
@@ -107,7 +108,7 @@ export function ProductEvidence({
               );
               return source ? (
                 <dd key={ref}>
-                  <a className="spe-source" href={source.url} target="_blank" rel="noreferrer">
+                  <a className="spe-source" href={productReferenceLink(source.url, locale)} target="_blank" rel="noreferrer">
                     {source.title} ↗
                   </a>
                 </dd>

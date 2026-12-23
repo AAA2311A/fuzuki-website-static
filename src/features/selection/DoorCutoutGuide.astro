@@ -1,0 +1,212 @@
+---
+import { getIndex } from '../../lib/local-request';
+import { canonicalProductPath } from '../catalog/product-navigation';
+import { cutoutChecks, doorCutouts } from './door-cutouts';
+
+interface Props { locale: 'zh-CN' | 'en' }
+const { locale } = Astro.props;
+const en = locale === 'en';
+const { rows } = await getIndex(locale);
+const text = en ? {
+  title: 'Which RJ45 port fits my cabinet cutout?',
+  intro: 'Measure the opening in the door. Select its shape to see the drawing.',
+  shape: 'RJ45 cutout selection',
+  round: 'Round',
+  rectangle: 'Rectangle',
+  assistant: 'Ask the assistant',
+  drawing: 'Cutout drawing',
+  category: 'Network category',
+  thickness: 'Panel thickness',
+  clearance: 'Rear clearance',
+  cable: 'Allow room for the connector, plug and cable bend with the door closed.',
+} : {
+  title: '柜门上已有孔，怎么选网口？',
+  intro: '量柜门的净开孔尺寸，点选孔形看开孔图。',
+  shape: '按柜门开孔选择 RJ45 网口',
+  round: '圆孔',
+  rectangle: '矩形孔',
+  assistant: '直接问选型助手',
+  drawing: '开孔图',
+  category: '网络类别',
+  thickness: '安装板厚',
+  clearance: '背部空间',
+  cable: '关门后，背部仍要留出接头、网线插头和线缆弯曲的空间。',
+};
+---
+
+<section class="cutouts" id="door-cutout" aria-labelledby="cutout-title">
+  <div class="inner">
+    <div class="intro">
+      <div>
+        <h2 id="cutout-title">{text.title}</h2>
+        <p>{text.intro}</p>
+      </div>
+      <a href="#selection-assistant">{text.assistant} ↓</a>
+    </div>
+    <nav aria-label={text.shape}>
+      {doorCutouts.map(({ series, diameter, dimensions }) => (
+        <a href={'#cutout-' + series}>
+          <svg viewBox="-40 -40 80 80" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            {diameter ? (
+              <circle r={diameter} />
+            ) : (
+              <g>
+                <rect x="-18.3" y="-22.9" width="36.6" height="45.8" />
+                <circle cy="-29" r="4" />
+                <circle cy="29" r="4" />
+              </g>
+            )}
+            <path d="M-36 0H36 M0 -39V39" stroke-width="1" stroke-dasharray="6 3 1 3" opacity=".65" />
+          </svg>
+          <span>
+            <small>{diameter ? text.round : text.rectangle}</small>
+            <strong>{dimensions}</strong>
+            <b>{series}</b>
+          </span>
+        </a>
+      ))}
+    </nav>
+    {doorCutouts.map(({ series, dimensions, grades, cutout, reference, sheet, imageSize, viewBox }) => {
+      const [shape, thickness] = cutoutChecks(series, en);
+      const drawing = '/drawings/previews/' + sheet + '.png';
+      return (
+        <article id={'cutout-' + series} tabindex="-1" aria-labelledby={'title-' + series}>
+          <div>
+            <h3 id={'title-' + series}>{series} · {text.drawing}</h3>
+            <a class="sheet" href={drawing} data-image-preview={reference + ' ' + text.drawing}>
+              <svg viewBox={viewBox} role="img" aria-label={reference + ' ' + text.drawing + ' ' + dimensions}>
+                <image width={imageSize[0]} height={imageSize[1]} href={drawing} />
+              </svg>
+              <span>{reference} · {en ? 'View full drawing' : '查看完整图纸'} ↗</span>
+            </a>
+          </div>
+          <div>
+            <p>{shape}</p>
+            <dl>
+              <dt>{text.category}</dt>
+              <dd class="variants">
+                {grades.map(grade => {
+                  const sku = series + '-' + grade;
+                  const entry = rows.find(row => row.product.model.toUpperCase() === sku &&
+                    row.specs.cutout === cutout && row.specs.interfaces.includes('ethernet'));
+                  const product = entry?.product;
+                  return product && (
+                    <a href={canonicalProductPath(product.legacyPid ?? product.productId, locale)}>
+                      {product.model} →
+                    </a>
+                  );
+                })}
+              </dd>
+              <dt>{text.thickness}</dt>
+              <dd>{thickness}</dd>
+              <dt>{text.clearance}</dt>
+              <dd>{text.cable}</dd>
+            </dl>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+</section>
+
+<style>
+  .cutouts {
+    padding: 112px 0 32px;
+    background: var(--site-soft);
+    color: var(--site-ink);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .inner {
+    width: min(1096px, 100% - 48px);
+    margin: auto;
+  }
+  .intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin-bottom: 14px;
+  }
+  h2 {
+    font-size: clamp(19px, 3vw, 25px);
+    font-weight: 700;
+  }
+  p, small { color: var(--site-muted); }
+  a { color: var(--site-accent); font-weight: 600; }
+  a:hover { text-decoration: underline; }
+  nav, article {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  nav a, article {
+    border: 1px solid var(--site-border);
+    border-radius: 12px;
+    background: var(--site-surface);
+  }
+  nav a {
+    display: flex;
+    gap: 16px;
+    padding: 16px;
+    align-items: center;
+    text-decoration: none;
+  }
+  nav a:hover,
+  .inner:has(#cutout-MSDD228:target) a[href="#cutout-MSDD228"],
+  .inner:has(#cutout-MSDD90401S:target) a[href="#cutout-MSDD90401S"],
+  .inner:has(#cutout-MSDD08:target) a[href="#cutout-MSDD08"] {
+    border-color: var(--site-accent);
+    box-shadow: inset 0 0 0 1px var(--site-accent);
+    text-decoration: none;
+  }
+  nav svg { width: min(30%, 82px); }
+  nav small, nav strong, nav b { display: block; }
+  nav strong { font-size: 18px; color: var(--site-ink); }
+  article {
+    display: none;
+    scroll-margin-top: min(42vh, 360px);
+    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+    gap: 26px;
+    margin-top: 14px;
+    padding: 22px;
+  }
+  article:target { display: grid; }
+  h3 { font-size: 17px; font-weight: 700; }
+  .sheet {
+    display: block;
+    text-align: center;
+    font-size: 13px;
+    margin-top: 8px;
+  }
+  .sheet svg {
+    background: white;
+    width: auto;
+    max-width: 100%;
+    height: 178px;
+    overflow: hidden;
+    border-radius: 6px;
+    margin: 0 auto 6px;
+  }
+  dt { margin-top: 10px; font-weight: 700; }
+  .variants { display: flex; flex-wrap: wrap; gap: 0 16px; }
+  .variants a { padding-block: 7px; }
+  .cutouts + :global(#selection-assistant .selection-studio:not(.selection-page-embedded)) {
+    padding-top: 0;
+  }
+  :global(#selection-assistant) { scroll-margin-top: 80px; }
+  @media (max-width: 760px) {
+    .cutouts { padding: 90px 0 18px; font-size: 13px; }
+    .inner { width: calc(100% - 28px); }
+    nav { gap: 6px; }
+    nav a { flex-direction: column; text-align: center; gap: 4px; padding: 8px 1px; }
+    nav svg { width: 58px; }
+    nav strong { font-size: clamp(10px, 3.15vw, 14px); }
+    nav b { font-size: clamp(10px, 3.05vw, 13px); }
+    nav small { font-size: 12px; }
+    article { padding: 12px; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .sheet svg { height: 145px; }
+    .variants a { padding-block: 10px; }
+  }
+</style>

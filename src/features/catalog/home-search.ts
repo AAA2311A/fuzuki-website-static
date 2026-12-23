@@ -1,4 +1,5 @@
 import { localRequest } from '../../lib/local-request';
+import { M0111_PID, productLink } from './product-navigation';
 import type { components } from '@fuzuki/api-client/public';
 const input = document.querySelector<HTMLInputElement>('#home-product-search');
 const form = input?.form;
@@ -114,14 +115,14 @@ async function search() {
       const product = details.items.find((detail) => detail.productId === item.productId);
       const li = node('li');
       const link = node('a', undefined, 'home-search-product');
-      link.href =
-        '/products-item?' +
-        new URLSearchParams({
-          pid: item.legacyPid ?? item.productId,
-          locale: en ? 'en' : 'zh-CN',
-          releaseId,
-          from,
-        });
+      const pid = item.legacyPid ?? item.productId;
+      link.href = productLink(pid, en ? 'en' : 'zh-CN', releaseId, from);
+      if (pid === M0111_PID) link.addEventListener('click', () => {
+        // A home search has no results URL in its referrer. Pass it once, within this tab.
+        try {
+          sessionStorage.setItem('fuzuki.home.return.' + pid, from);
+        } catch { /* Browser history remains available. */ }
+      });
       const image = node('div', undefined, 'home-search-image');
       if (item.thumbnail) {
         const img = node('img');

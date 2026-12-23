@@ -13,6 +13,14 @@ const cutoutReview = new Set([
 ]);
 const normalize = (text: string) => text.normalize('NFKC').trim().toUpperCase();
 
+// Review the specific PDF, not every file in the family or a future revision.
+export function drawingRevisionNote(digest: string | undefined, en: boolean) {
+  if (digest !== '763af27d35f387e07d571073ac93d2b43a0a6986aeccf03ae72ab2edcc0379ec') return '';
+  return en
+    ? 'MSDD90401S-CAT5E · Historical drawing, Rev. 1 (2022-11-02). This PDF shows ≤5 mm. The current panel limit is 6 mm. Use the engineering-approved drawing for your shipment before machining.'
+    : 'MSDD90401S-CAT5E · 旧图第 1 版（图框日期 2022-11-02）。图中板厚 ≤5 mm，现款上限 6 mm。加工前请索取本批次工程签核图。';
+}
+
 export function hasCutoutConflict(model: string): boolean {
   return cutoutReview.has(normalize(model));
 }
@@ -101,10 +109,70 @@ function holdCutout(spec: Specifications): Specifications {
   return copy;
 }
 
+// The single USB 3.0 lead table (2026 catalogue p. 27) and the two store
+// options agree on the order codes. Scope the correction to the old titles
+// and product IDs, never to a length substring or to a dual-port variant.
+const singleLeadOptions = new Map([
+  ['ca100062d55fc5e20c63f6c57257f553', { metres: 3, sku: '6003644626850' }],
+  ['898ff2a386dd7793d3fe0990034f123d', { metres: 5, sku: '6003644626851' }],
+]);
+const singleLeadListing = 'https://item.taobao.com/item.htm?id=940038806043';
+
+// A verified cable length does not resolve the separate mounting-hole question.
+export function isReviewedUsbLead(p: Product) {
+  const option = singleLeadOptions.get(p.legacyPid ?? '');
+  return !!option && p.brandKey === 'fuzuki' && p.model === 'MSDD90325-USB3.0-' + option.metres + 'm'
+    && p.purchaseUrl === singleLeadListing + '&skuId=' + option.sku;
+}
+
+export function reviewUsbLead(row: Catalog['rows'][number], locale: string) {
+  const p = row.product;
+  const option = singleLeadOptions.get(p.legacyPid ?? '');
+  if (!option || p.model || p.brandKey !== 'fuzuki') return row;
+  const { metres, sku } = option;
+  const optionUrl = singleLeadListing + '&skuId=' + sku;
+  const en = locale === 'en';
+  const oldName = 'MSDD90325-USB3.0-3mUSB' + (en ? ' with ' + metres + ' m Cable' : '带' + metres + '米电缆');
+  if (p.displayName !== oldName) return row;
+  const model = 'MSDD90325-USB3.0-' + metres + 'm';
+  const displayName = model + (en ? ' · USB 3.0 with ' + metres + ' m cable' : ' · USB 3.0 带' + metres + '米电缆');
+  const evidenceId = 'msdd90325-single-usb-' + metres + 'm-p27';
+  const evidence: NonNullable<Product['evidence']> = [{
+    evidenceId, kind: 'reviewed-catalogue', verification: 'reviewed', page: 27,
+    url: 'https://fuzuki.cn/catalogs/zh-hant.pdf#page=27',
+    title: en ? 'FUZUKI 2026 · Single USB 3.0 cable' : '富崎 2026 样本 · 单 USB 3.0 线',
+    excerpt: model + ' · ' + metres + ' m',
+  }];
+  // Retain the independent material, mounting and IP sources, not obsolete
+  // title quotations, the old 22 mm bore or a candidate 0.5 m STEP file.
+  for (const e of p.evidence ?? []) {
+    if (e.kind === 'model-review' || /MSDD90325-USB3\.0-|开孔尺寸/.test(e.excerpt)) continue;
+    evidence.push(e.kind === 'product-description' ? { ...e, title: model } : e);
+  }
+  const specifications = holdCutout(p.specifications);
+  if (specifications.interfaces) specifications.interfaces = { ...specifications.interfaces, evidenceRefs: [evidenceId] };
+  specifications.cable = { value: metres + ' m', displayLabel: metres + ' m', unit: null,
+    verification: 'reviewed', evidenceRefs: [evidenceId] };
+  const summary = en ? 'Male-to-female USB connector. Confirm the cutout with engineering before machining.'
+    : '公转母 USB 连接器。开孔资料有差异，加工前请索取工程签核图。';
+  const product: Product = {
+    ...p, model, displayName, specifications, evidence, summary, documentBundle: undefined,
+    sourceDescription: [displayName, summary, p.sourceDescription?.replace(/^.*?(?=\n| 品牌:)/, '')
+      .replace(/(?:开孔尺寸|Cutout dimensions)\s*:\s*22mm\s*/i, '')
+      .replace(/ 品牌:FUZUKI /, ' Brand: FUZUKI\n').replace('安装方式: Rear-nut', 'Mounting: Rear-nut')
+      .replace('厂家材质核对:2026-11-23', en ? 'Material checked on 2026-11-23' : '厂家材质核对:2026-11-23')
+      .replace('材质出处: FUZUKI 2026综合产品样本第27页', 'Source: FUZUKI 2026 catalogue, p. 27').trim()].join('\n'),
+    resources: p.resources.filter(f => !/0\.5M.*\.ST(E)?P$/i.test(f.displayName)),
+    purchaseUrl: p.purchaseUrl === singleLeadListing || p.purchaseUrl === optionUrl ? optionUrl : undefined,
+  };
+  return { ...row, product, specs: { ...row.specs, cutout: '' } };
+}
+
 // Never change the published source or substitute a guessed dimension.
 // Apply the same presentation rules to prerendering and in-browser lookups.
 export function reviewCatalog(catalog: Catalog): Catalog {
-  const rows = catalog.rows.map((row) => {
+  const rows = catalog.rows.map((input) => {
+    const row = reviewUsbLead(input, catalog.locale);
     const p = row.product;
     const models = publicModels(p);
     const ambiguous = hasModelConflict(p.legacyPid ?? '');

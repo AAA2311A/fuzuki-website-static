@@ -1,6 +1,6 @@
 ---
 import metadata from '../../data/public-cad-metadata.json';
-import { hasCutoutConflict } from '../../lib/product-review';
+import { drawingRevisionNote, hasCutoutConflict } from '../../lib/product-review';
 interface Props {
   locale: string;
   releaseId?: string;
@@ -177,6 +177,9 @@ const size = (bytes: number) =>
       <h3 class="mb-3 break-words text-sm font-semibold">
         {english ? preview.titleEn : preview.title}
       </h3>
+      {drawingRevisionNote(preview.sha256, english) && (
+        <p class="mb-3 text-sm font-semibold">{drawingRevisionNote(preview.sha256, english)}</p>
+      )}
       <iframe
         src={preview.url}
         title={english ? preview.titleEn : preview.title}
@@ -229,7 +232,9 @@ const size = (bytes: number) =>
                     ? 'Drawing model reviewed'
                     : '图纸型号已核对'}
             </p>
-            {(english ? doc.noteEn : doc.note) && (
+            {drawingRevisionNote(doc.sha256, english) ? (
+              <p class="mt-2 text-sm font-semibold">{drawingRevisionNote(doc.sha256, english)}</p>
+            ) : (english ? doc.noteEn : doc.note) && (
               <p class="mt-2 text-xs leading-5 text-gray-600 dark:text-gray-300">
                 {english ? doc.noteEn : doc.note}
               </p>
