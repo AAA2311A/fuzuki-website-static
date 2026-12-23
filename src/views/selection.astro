@@ -1,6 +1,7 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import SelectionPanel from '../features/selection/SelectionPanel';
+import DoorCutoutGuide from '../features/selection/DoorCutoutGuide.astro';
 import { productQuestion } from '../features/selection/product-question';
 import { publicApi, apiMessage } from '../lib/api';
 import { localeOf } from '../features/catalog/product-navigation';
@@ -19,8 +20,15 @@ if (!initialQuestion && productId && releaseId) {
 }
 ---
 
-<SiteLayout title={english ? 'Selection assistant' : '选型助手'} releaseId={releaseId}>
-  <div>
+<SiteLayout
+  title={english ? 'Selection assistant' : '选型助手'}
+  description={productId ? undefined : english
+    ? 'Choose a cabinet RJ45 port by cutout. Compare the 22.5 mm MSDD228, 30 mm MSDD90401S and rectangular MSDD08, or ask the FUZUKI selection assistant.'
+    : '柜门上已有孔，怎么选网口？22.5 mm 圆孔看 MSDD228，30 mm 圆孔看 MSDD90401S，矩形孔对照 MSDD08 开孔图。也可向富崎智能选型助手提问。'}
+  releaseId={releaseId}
+>
+  {releaseId && !productId && <DoorCutoutGuide locale={locale} />}
+  <div id="selection-assistant">
     {releaseId ? (
       <SelectionPanel
         releaseId={releaseId}

@@ -12,6 +12,8 @@ import { displayTerm } from './presentation';
 import { productImageGuides } from './product-media-data';
 import { productStructuredData } from './seo';
 import { productFaq } from './product-faq';
+import { canonicalProductPath } from './product-navigation';
+import { m0111Content } from './m0111';
 import references from '../../data/site-references.json';
 interface Props {
   product: components['schemas']['ProductDetail'];
@@ -20,6 +22,8 @@ interface Props {
 }
 const { product, locale, releaseId } = Astro.props;
 const english = locale === 'en';
+const copy = m0111Content(product, locale)?.detail;
+const summary = copy?.description ?? product.summary;
 const purchaseTargets: Record<
   string,
   {
@@ -32,9 +36,9 @@ const purchaseTargets: Record<
 const reviewedTarget = product.legacyPid ? purchaseTargets[product.legacyPid] : undefined;
 const purchase = reviewedTarget?.url === product.purchaseUrl ? reviewedTarget : undefined;
 const structuredData = productStructuredData(
-  product,
+  copy ? { ...product, displayName: copy.title, summary } : product,
   Astro.site ?? new URL(Astro.locals.pageUrl.origin),
-  `/products-item?${new URLSearchParams({ pid: product.legacyPid ?? product.productId, ...(english ? { locale } : {}) })}`,
+  canonicalProductPath(product.legacyPid ?? product.productId, locale),
 );
 const images = product.resources.filter((resource) => resource.relationKind === 'image');
 const spec = product.specifications;
@@ -82,7 +86,7 @@ const imageCaptions = images.map((image, index) => {
   const guide = reviewedImages?.[image.digest];
   const text = english ? guide?.en : guide?.zh;
   return {
-    label: text?.label ?? `${product.displayName} · ${english ? 'Image' : '图片'} ${index + 1}`,
+    label: text?.label ?? `${copy?.name ?? product.displayName} · ${english ? 'Image' : '图片'} ${index + 1}`,
     description: text?.caption,
     source: guide?.source,
   };
@@ -160,7 +164,7 @@ const imageCaptions = images.map((image, index) => {
           {(imageCaptions.length ? imageCaptions : [undefined]).map((caption, index) => (
             <div data-gallery-caption={index + 1} hidden={index !== 0}>
               <p class="font-semibold break-words text-gray-900 dark:text-gray-100">
-                {caption?.source ? caption.label : product.displayName}
+                {caption?.source ? caption.label : (copy?.name ?? product.displayName)}
               </p>
               <p class="mt-1 text-gray-600 dark:text-gray-300">
                 {caption?.description ??
@@ -218,7 +222,9 @@ const imageCaptions = images.map((image, index) => {
     <div class="product-summary min-w-0">
       <p class="model-brand">{spec.brand?.value || product.brandKey}</p>
       <h1>
-        {modelPrefix ? (
+        {copy ? (
+          <><strong>{copy.name}</strong><span>{copy.connectors}</span></>
+        ) : modelPrefix ? (
           <>
             <strong>{product.displayName.slice(0, model.length)}</strong>
             <span>{product.displayName.slice(model.length).trim()}</span>
@@ -228,7 +234,7 @@ const imageCaptions = images.map((image, index) => {
         )}
       </h1>
       {!modelPrefix && model && <p class="model-caption">{model}</p>}
-      {product.summary && <p class="model-summary">{product.summary}</p>}
+      {summary && <p class="model-summary">{summary}</p>}
       <SeriesChoices product={product} locale={locale} releaseId={releaseId} />
       <div class="model-actions">
         <button
@@ -302,6 +308,15 @@ const imageCaptions = images.map((image, index) => {
           <aside class="mt-4 rounded-xl border border-[var(--site-border)] bg-[var(--site-soft)] p-4" aria-labelledby="product-faq">
             <h3 id="product-faq" class="font-bold text-gray-900 dark:text-white">{faq.question}</h3>
             <p class="mt-2 text-sm leading-6 text-gray-700 dark:text-gray-200">{faq.answer}</p>
+            {reviewedFaq?.standardRJ45 && (
+              <p class="mt-3 text-sm leading-6">
+                {english
+                  ? 'The MSDD08 cutout is 18.3 mm wide × 22.9 mm high, with two Ø4 mm mounting holes, 29 mm centre to centre.'
+                  : 'MSDD08 开孔宽 18.3 mm、高 22.9 mm，上下各一个 Ø4 mm 安装孔，中心距 29 mm。'}
+                {' '}<a class="underline" href="/drawings/cad/MSDD08-panel-cutout.pdf">{english ? 'Cutout drawing' : '开孔图'}</a>
+                {' · '}<a class="underline" href={'/support?locale=' + locale + '#qa-rectangle'}>{english ? 'Check mounting holes' : '核对安装孔'}</a>
+              </p>
+            )}
           </aside>
         )}
         {galleryFacts.length > 0 && (
@@ -406,7 +421,7 @@ const imageCaptions = images.map((image, index) => {
           {english ? 'Match this full model when purchasing' : '购买时核对这个完整型号'}
         </p>
         <p class="mt-1 break-words text-lg font-bold text-gray-900 dark:text-gray-100">
-          {product.displayName}
+          {copy?.name ?? product.displayName}
         </p>
         {purchase?.optionLabel && (
           <p class="mt-2 text-sm font-semibold">

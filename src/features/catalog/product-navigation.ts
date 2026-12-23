@@ -33,6 +33,24 @@ export function catalogLink(params: Record<string, string | number | undefined>)
   return `/products-list?${query}`;
 }
 
-export function productLink(id: string, locale: string, releaseId: string): string {
-  return `/products-item?${new URLSearchParams({ pid: id, locale, releaseId })}`;
+export const M0111_PID = 'a1a87872f345bd93bf3f9c63e721a2b7';
+
+export function canonicalProductPath(id: string, locale: string): string {
+  const params = new URLSearchParams({ pid: id });
+  if (locale === 'en' || locale === 'en-US') params.set('locale', 'en');
+  return '/products-item?' + params;
+}
+
+// The English page also contains the original Chinese source description.
+// Keep the catalogue link in the reader's language without rewriting documents.
+export function productReferenceLink(url: string, locale: string): string {
+  return url === 'https://fuzuki.cn/products-item?pid=' + M0111_PID
+    ? 'https://fuzuki.cn' + canonicalProductPath(M0111_PID, locale)
+    : url;
+}
+
+export function productLink(id: string, locale: string, releaseId: string, from?: string): string {
+  // Keep the M0111 pilot on the same public URL as its sitemap and alternate links.
+  if (id === M0111_PID) return canonicalProductPath(id, locale);
+  return '/products-item?' + new URLSearchParams({ pid: id, locale, releaseId, ...(from ? { from } : {}) });
 }

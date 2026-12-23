@@ -2,13 +2,16 @@
 import type { components } from '@fuzuki/api-client/public';
 import references from '../../data/site-references.json';
 import { storefronts } from '../catalog/contact-links';
+import { productLink } from '../catalog/product-navigation';
+import { isReviewedUsbLead } from '../../lib/product-review';
 
 interface Props {
   product?: components['schemas']['ProductDetail'];
   locale: components['schemas']['Locale'];
   releaseId?: string;
+  guidance?: string;
 }
-const { product, locale, releaseId } = Astro.props;
+const { product, locale, releaseId, guidance } = Astro.props;
 const en = locale === 'en';
 const pid = product?.legacyPid ?? product?.productId;
 const model = product?.model.trim();
@@ -22,7 +25,7 @@ const photo =
     (asset) => asset.relationKind === 'image' && asset.visibility === 'public',
   ) ?? product?.thumbnail;
 const params = { locale, ...(releaseId ? { releaseId } : {}) };
-const detail = `/products-item?${new URLSearchParams({ ...params, pid: pid ?? '' })}`;
+const detail = productLink(pid ?? '', locale, releaseId ?? '');
 
 // The release and the reviewed shop mapping must still point to the same listing and option.
 const targets: Record<
@@ -31,7 +34,8 @@ const targets: Record<
 > = references.purchaseTargets;
 const reviewed = product?.legacyPid ? targets[product.legacyPid] : undefined;
 const held = product?.specifications.cutout?.verification === 'conflict';
-const purchase = !held && reviewed && reviewed.url === product?.purchaseUrl ? reviewed : undefined;
+const canCheckLength = product && reviewed?.kind === 'option' && isReviewedUsbLead(product);
+const purchase = (!held || canCheckLength) && reviewed && reviewed.url === product?.purchaseUrl ? reviewed : undefined;
 const option = purchase?.kind === 'option' ? purchase.optionLabel : null;
 ---
 
@@ -46,7 +50,7 @@ const option = purchase?.kind === 'option' ? purchase.optionLabel : null;
       <div class="summary">
         <p class="kind">{en ? 'Selected model' : '当前型号'}</p>
         <h2>{model || name}</h2>
-        {model && description && <p>{description}</p>}
+        {model && description && !guidance && <p>{description}</p>}
         <a class="specs" href={detail + '#product-specifications'}>
           {en ? 'Check specifications and drawings' : '查看参数与图纸'} →
         </a>
@@ -62,9 +66,9 @@ const option = purchase?.kind === 'option' ? purchase.optionLabel : null;
               ? 'Check the panel cutout with technical support before ordering.'
               : '开孔尺寸待确认，请先联系技术支持核对安装图。'
             : option
-            ? en
+            ? guidance ?? (en
               ? 'Check the selected option, accessories and quantity on Taobao before ordering.'
-              : '打开淘宝后，请核对选中的规格、配件和数量再下单。'
+              : '打开淘宝后，请核对选中的规格、配件和数量再下单。')
             : purchase
               ? en
                 ? 'This listing has no verified option for this model. Select the full model, including its suffix, or ask us to confirm.'
@@ -80,7 +84,7 @@ const option = purchase?.kind === 'option' ? purchase.optionLabel : null;
             </a>
           )}
           {purchase && (
-            <a class="primary" href={purchase.url} target="_blank" rel="noopener noreferrer">
+            <a class:list={{ primary: !held }} href={purchase.url} target="_blank" rel="noopener noreferrer">
               {option
                 ? en
                   ? 'Open Taobao option'

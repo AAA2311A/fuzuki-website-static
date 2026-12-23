@@ -33,7 +33,7 @@ function SpecialistServices() {
 }
 
 function FAQ() {
-  const { formatMessage: t } = useIntl();
+  const { formatMessage: t, locale } = useIntl();
   return (
     <section id="faq" className="py-20 bg-gray-50 dark:bg-gray-800">
       <div className="container">
@@ -72,6 +72,10 @@ function FAQ() {
         </div>
         <div className="mt-16 text-center">
           <p className="text-gray-700 mb-6">{t({ id: 'faq.contactPrompt' })}</p>
+            <a className="inline-flex items-center min-h-[44px] font-semibold text-primary dark:text-white underline underline-offset-4"
+              href={'/support?locale=' + locale + '#technical-answers'}>
+              {locale === 'en' ? 'Technical Q&A · Mounting, wiring and retrofits' : '技术问答中心 · 查开孔、接线和替换方案'} →
+            </a>
         </div>
       </div>
     </section>

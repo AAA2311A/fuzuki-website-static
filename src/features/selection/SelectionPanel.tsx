@@ -8,6 +8,7 @@ import OfficialBrandResources from './OfficialBrandResources';
 import SelectionInquiry from './SelectionInquiry';
 import { eligibleCandidates, enquiryNote, guidanceOptions, listURL, selectionName } from './selection-handoff';
 import { readInquiry, saveSelectionNote } from '../catalog/journey-state';
+import { canonicalProductPath } from '../catalog/product-navigation';
 import './selection.css';
 import './selection-handoff.css';
 import { ConnectorDrawing, ExampleDrawing, SelectionIcon } from './SelectionArt';
@@ -159,7 +160,7 @@ export default function SelectionPanel({
     note,
     ...(selected ? [selected] : candidates).map(
       ({ product }) =>
-        `${selectionName(product)} · https://fuzuki.cn/products-item?pid=${product.legacyPid ?? product.productId}`,
+        `${selectionName(product)} · https://fuzuki.cn${canonicalProductPath(product.legacyPid ?? product.productId, locale)}`,
     ),
     ...(!latest ? requirements.slice(-1) : []),
     locale === 'en'

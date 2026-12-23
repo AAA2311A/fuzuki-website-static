@@ -2,13 +2,16 @@
 import type { components } from '@fuzuki/api-client/public';
 import { displayTerm, fileDescription } from '../catalog/presentation';
 import { productFaq } from '../catalog/product-faq';
+import { productLink } from '../catalog/product-navigation';
+import TechnicalAnswers from './TechnicalAnswers.astro';
 
 interface Props {
   product?: components['schemas']['ProductDetail'];
   locale: 'zh-CN' | 'en';
   releaseId?: string;
+  guidance?: string;
 }
-const { product, locale, releaseId } = Astro.props;
+const { product, locale, releaseId, guidance } = Astro.props;
 const en = locale === 'en';
 const t = (zh: string, english: string) => (en ? english : zh);
 const pid = product?.legacyPid ?? product?.productId;
@@ -117,7 +120,7 @@ const questions = en
     <div class="model-help">
       <section>
         <h2>{t('安装与接口', 'Mounting and connections')}</h2>
-        <p>{product.displayName}</p>
+        <p>{guidance ?? product.displayName}</p>
         {facts.length ? (
           <dl>
             {facts.map(({ label, value, pending }) => (
@@ -139,7 +142,7 @@ const questions = en
           </p>
         )}
         <div class="actions">
-          <a href={link('/products-item', { pid }) + '#product-specifications'}>
+          <a href={productLink(pid, locale, releaseId ?? '') + '#product-specifications'}>
             {t('查看完整参数', 'All specifications')} →
           </a>
           <a href={link('/selection', { product: pid })}>
@@ -211,9 +214,11 @@ const questions = en
       ))}
     </nav>
   )}
+  {!product && <TechnicalAnswers {locale} {supportUrl} />}
   <section class="faq">
     <div>
-      <h2>{t('常见问题', 'Common questions')}</h2>
+      <h2>{t('图纸与技术支持', 'Drawing support')}</h2>
+      {product && <p><a href={link('/support') + '#technical-answers'}>{t('技术问答中心', 'Technical Q&A')} →</a></p>}
       <a href={supportUrl} target="_blank" rel="noreferrer">
         {t('企业微信咨询技术人员', 'Contact support on WeCom')} ↗
       </a>

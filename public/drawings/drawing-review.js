@@ -2,6 +2,8 @@
 const drawingReview = (() => {
   const byId = id => document.getElementById(id);
   const onHold = doc => doc.cutoutOnHold === true;
+  const oldCat5e = doc => doc.id === 'msdd90401s-cat5e-drawing' &&
+    doc.sha256 === '763af27d35f387e07d571073ac93d2b43a0a6986aeccf03ae72ab2edcc0379ec';
   // A printed title-block date is not a revision. Only display dates for the files inspected.
   const titleDates = {
     '328c1504': '22.11.1',
@@ -32,8 +34,8 @@ const drawingReview = (() => {
     if (doc.model === 'MSDD28') return '框架外形参考，安装开窗尺寸请按当前供货图核对。';
     if (['MSDD20686','MSDD20687'].includes(doc.model)) return '明盒外形参考，开窗及安装尺寸请按当前供货图核对。';
     if (doc.packed || doc.localPdf) return '装配参考，供货版次待核。加工前请确认本款正式图纸。';
-    if (doc.id === 'msdd90401s-cat5e-drawing') {
-      return '板厚上限有变更。本图标注 5 mm，现款为 6 mm，请按供货批次核实。';
+    if (oldCat5e(doc)) {
+      return '旧图第 1 版（图框日期 2022-11-02）标注板厚 ≤5 mm，现款上限 6 mm。仅供参考，加工请以本批次工程签核图为准。';
     }
     if (doc.model === 'A828') return '仅供 A828 核对。AJ828 需另索背面与开孔图。';
     if (doc.series) return '系列资料仅供参考。请核对接口、后缀和线长后索取本款加工图。';
@@ -83,7 +85,7 @@ const drawingReview = (() => {
     const digest = doc.sha256.slice(0, 8);
     const printed = titleDates[digest];
     const revision = firstRevisions.has(digest) ? '第 1 版' : '待核';
-    return (legacy08(doc) ? '历史原图 ' : '') + revision + (printed ? ' · 图框日期 ' + printed : '');
+    return (legacy08(doc) || oldCat5e(doc) ? '历史原图 ' : '') + revision + (printed ? ' · 图框日期 ' + printed : '');
   }
 
   function show(doc) {
@@ -128,5 +130,5 @@ const drawingReview = (() => {
       encodeURIComponent('申请富崎图纸 ' + model) + '&body=' + encodeURIComponent(contents);
   }
 
-  return { onHold, show, missing, revisionFor, versionNoteFor };
+  return { onHold, oldCat5e, show, missing, revisionFor, versionNoteFor };
 })();

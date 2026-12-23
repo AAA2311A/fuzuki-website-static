@@ -9,7 +9,8 @@ interface Props {
 }
 const { product, locale, releaseId } = Astro.props;
 const english = locale === 'en';
-const serviceQuery = new URLSearchParams({ locale, pid: product.legacyPid ?? product.productId });
+const serviceQuery = new URLSearchParams({ pid: product.legacyPid ?? product.productId });
+if (english) serviceQuery.set('locale', 'en');
 ---
 
 <div

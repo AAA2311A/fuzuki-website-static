@@ -4,6 +4,8 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
 import Support from './Support.astro';
 import Buy from './Buy.astro';
 import Global from './Global.astro';
+import { canonicalProductPath } from '../catalog/product-navigation';
+import { m0111Content } from '../catalog/m0111';
 import './portals.css';
 interface Props {
   data: Awaited<ReturnType<typeof loadPortal>>;
@@ -20,8 +22,8 @@ const portals = {
     eyebrow: 'TECHNICAL SUPPORT',
     image: 'MSDD90401S-home.0c9b74bb0f58.webp',
     note: T(
-      '查找开孔尺寸、安装方式和图纸，先核对完整型号。',
-      'Find mounting instructions, cutout dimensions and drawings by model.',
+      '按型号查图纸，或到技术问答中心核对开孔、板厚、接线和替换条件。',
+      'Find drawings by model or browse technical answers about cutouts, panel thickness, wiring and retrofits.',
     ),
   },
   buy: {
@@ -53,10 +55,11 @@ const context: Record<string, string> | undefined =
 const tabs = ['support', 'buy', 'global'] as const;
 const showHero = !pid && !q;
 const selectLabel = T('选择型号', 'Select a model');
-const title = product ? product.model + ' · ' + info.title : info.title;
+const serviceCopy = kind !== 'global' ? m0111Content(product, locale)?.[kind] : undefined;
+const title = serviceCopy?.title ?? (product ? product.model + ' · ' + info.title : info.title);
 ---
 
-<SiteLayout title={title} description={info.note} locale={locale} releaseId={releaseId}>
+<SiteLayout title={title} description={serviceCopy?.description ?? info.note} locale={locale} releaseId={releaseId}>
   <div class="fz-portal" data-portal={kind}>
     <nav class="portal-nav" aria-label={T('产品服务', 'Product services')}>
       <div class="portal-width">
@@ -74,7 +77,7 @@ const title = product ? product.model + ' · ' + info.title : info.title;
       <div class="portal-width">
         <div class="portal-intro">
           {showHero && <span class="portal-kicker">{info.eyebrow}</span>}
-          <h1>{info.title}</h1>
+          <h1>{serviceCopy?.title ?? info.title}</h1>
           {showHero && <p>{info.note}</p>}
           <form class="portal-search" role="search" action={'/' + kind} method="get">
             <input type="hidden" name="locale" value={locale} />
@@ -103,6 +106,7 @@ const title = product ? product.model + ' · ' + info.title : info.title;
           </form>
           {showHero && (
             <div class="portal-hints">
+              {kind === 'support' && <a href="#technical-answers">{T('技术问答中心', 'Technical Q&A')} ↓</a>}
               <span>{T('常用系列', 'Popular')}</span>
               {['MSDD08', 'MSDD90401S', 'MSDD90341'].map((term) => (
                 <a href={href(kind, { q: term })}>{term}</a>
@@ -131,7 +135,7 @@ const title = product ? product.model + ' · ' + info.title : info.title;
             {info.link}
           </a>
           {product && (
-            <a href={href('products-item', { pid })}>{T('查看产品详情', 'View product')} →</a>
+            <a href={canonicalProductPath(pid, locale)}>{T('查看产品详情', 'View product')} →</a>
           )}
         </div>
       )}
@@ -195,9 +199,9 @@ const title = product ? product.model + ' · ' + info.title : info.title;
       {!listing &&
         (!failure || (showHero && kind !== 'global')) &&
         (kind === 'support' ? (
-          <Support {product} {locale} {releaseId} />
+          <Support {product} {locale} {releaseId} guidance={serviceCopy?.description} />
         ) : kind === 'buy' ? (
-          <Buy {product} {locale} {releaseId} />
+          <Buy {product} {locale} {releaseId} guidance={serviceCopy?.description} />
         ) : (
           <Global {product} {locale} {releaseId} />
         ))}

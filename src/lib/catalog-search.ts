@@ -14,6 +14,7 @@ export function catalogSearch(text: string) {
   let female = false;
   const normalized = text.normalize('NFKC').toLowerCase()
     .replace(/[‐‑–—]/g, '-').replace(/[，,、;；]/g, ' ')
+    .replace(/(?<![\w-])usb(?=\d+(?:\.\d+)?\s*(?:米|m\b))/g, 'usb ')
     .replace(/毫米/g, 'mm').replace(/[×✕]/g, 'x').replace(/(\d)\s*degrees?\b/g, '$1度');
   const { panel, rest: withoutPanel } = panelThickness(normalized);
   const { cableMm, rest: withoutCable } = cableLength(withoutPanel);
@@ -44,7 +45,8 @@ export function catalogSearch(text: string) {
         return input[offset - 1] === '-' ? word : ' ';
       });
   const terms = rest.trim().split(/\s+/).map(compact).filter(term =>
-    term && !(cutouts.size && /^(?:的|开孔尺寸|开孔|圆孔|孔径|孔|直径|cutout|diameter)$/.test(term)));
+    term && !(cableMm !== undefined && /^(?:的?(?:电缆|线缆|线)|cable|lead)$/.test(term)) &&
+    !(cutouts.size && /^(?:的|开孔尺寸|开孔|圆孔|孔径|孔|直径|cutout|diameter)$/.test(term)));
   const matches = ({ product, specs }: Row) => {
     const facts = product.specifications;
     if (cutouts.size && (cutouts.size !== 1 || !cutouts.has(specs.cutout) ||

@@ -6,6 +6,7 @@ import {
   readInquiry,
   validQuantity,
 } from './journey-state';
+import { M0111_PID } from './product-navigation';
 
 const locale = document.documentElement.lang === 'en' ? 'en' : 'zh-CN';
 const english = locale === 'en';
@@ -262,8 +263,12 @@ if (window.location.pathname.replace(/\/$/, '') === '/products-list') {
     .querySelectorAll<HTMLAnchorElement>('.card a[href^="/products-item?"]')
     .forEach((link) => {
       const target = new URL(link.href);
-      target.searchParams.set('from', window.location.pathname + window.location.search);
-      link.href = target.pathname + target.search + target.hash;
+      // For the canonical pilot link, return via the same-origin referrer
+      // instead of exposing search terms in the product URL.
+      if (target.searchParams.get('pid') !== M0111_PID) {
+        target.searchParams.set('from', window.location.pathname + window.location.search);
+        link.href = target.pathname + target.search + target.hash;
+      }
       link.addEventListener('click', savePosition);
     });
   if (new URLSearchParams(window.location.search).has('restore')) {
@@ -286,7 +291,19 @@ if (window.location.pathname.replace(/\/$/, '') === '/products-list') {
     }
   }
 } else if (window.location.pathname.replace(/\/$/, '') === '/products-item') {
-  const from = new URLSearchParams(window.location.search).get('from');
+  const query = new URLSearchParams(window.location.search);
+  let from = query.get('from');
+  if (!from && query.get('pid') === M0111_PID && document.referrer) {
+    const referrer = new URL(document.referrer);
+    from = referrer.href;
+    if (referrer.origin === window.location.origin && referrer.pathname === '/') {
+      try {
+        const key = 'fuzuki.home.return.' + M0111_PID;
+        from = sessionStorage.getItem(key);
+        sessionStorage.removeItem(key);
+      } catch { /* The default catalogue link is still usable. */ }
+    }
+  }
   if (from) {
     const target = new URL(from, window.location.origin);
     if (

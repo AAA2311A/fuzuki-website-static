@@ -1,0 +1,91 @@
+---
+import { canonicalProductPath } from '../catalog/product-navigation';
+import { answers, groups, models } from './technical-answers';
+import './technical-answers.css';
+
+interface Props { locale: 'zh-CN' | 'en'; supportUrl: string }
+const { locale, supportUrl } = Astro.props;
+const en = locale === 'en';
+const lang = en ? 1 : 0;
+const t = (zh: string, english: string) => en ? english : zh;
+const other = en ? 'zh-CN' : 'en';
+const categories = [
+  { id: 'all', label: t('全部问题', 'All topics'), count: answers.length },
+  ...Object.entries(groups).map(([id, labels]) => ({
+    id, label: labels[lang], count: answers.filter(item => item.group === id).length,
+  })),
+];
+---
+<section id="technical-answers" aria-labelledby="tech-title" lang={locale}>
+  <header class="tq-top">
+    <div>
+      <div class="tq-tag">FUZUKI <span aria-hidden="true">/</span> {t('工程师指南','ENGINEERING GUIDE')}</div>
+      <h2 id="tech-title">{t('技术问答中心', 'Technical Q&A')}</h2>
+    </div>
+    <a class="tq-lang" href={'/support?locale=' + other + '#technical-answers'} hreflang={other} lang={other}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+      </svg>
+      {t('English','中文')}
+    </a>
+  </header>
+  <div class="tq-layout">
+    <div class="tq-side">
+      <div class="tq-categories" role="group" aria-label={t('按场景筛选', 'Filter by topic')} data-enhanced hidden>
+        {categories.map(({id,label,count}) => (
+          <button type="button" data-filter={id} aria-pressed={id === 'all'}>{label}<span>{count}</span></button>
+        ))}
+      </div>
+      <a class="tq-support" href={supportUrl} target="_blank" rel="noopener noreferrer">
+        {t('联系技术人员', 'Ask technical support')} ↗
+      </a>
+    </div>
+    <div class="tq-main">
+      <label class="tq-find" data-enhanced hidden>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+        </svg>
+        <input type="search" autocomplete="off" maxlength="100" aria-label={t('查找技术问答','Search technical questions')}
+          placeholder={t('搜问题或型号，例如 22 孔、板厚、M0111', 'Search by topic or model, e.g. M0111')} />
+      </label>
+      <div class="tq-state">
+        <span aria-live="polite" role="status" data-count>{answers.length}{t(' 个问题',' questions')}</span>
+        <button type="button" data-reset hidden>{t('清除筛选','Clear filters')}</button>
+      </div>
+      <p class="tq-none" hidden>{t('没有匹配的问题。可清除筛选，或用更短的型号搜索。', 'No matching questions. Clear the filters or try a shorter model number.')}</p>
+      {answers.map((item, index) => {
+        const [question, answer, check] = en ? item.en : item.zh;
+        const id = 'qa-' + item.id;
+        return (
+          <details id={id} class="tq-entry" open={index === 0} data-group={item.group} data-terms={item.keywords}>
+            <summary>
+              <span class="tq-number" aria-hidden="true">{String(index+1).padStart(2,'0')}</span>
+              <span class="tq-title">
+                <span class="tq-meta">{groups[item.group][lang]}<span> / </span>{item.subject}</span>
+                <strong>{question}</strong>
+              </span>
+              <span class="tq-mark" aria-hidden="true"></span>
+            </summary>
+            <div class="tq-body">
+              <p>{answer}</p>
+              <p class="tq-check">{check}</p>
+              <div class="tq-links">
+                {item.drawing && <a href="/drawings/cad/MSDD08-panel-cutout.pdf">{t('MSDD08 开孔图 · PDF','MSDD08 drawing · PDF')} ↗</a>}
+                {item.products.map(model => <a href={canonicalProductPath(models[model], locale)}>{model} →</a>)}
+                {!item.products.length && <a href={supportUrl} target="_blank" rel="noopener noreferrer">{t('请技术人员核对','Check with support')} ↗</a>}
+                <a class="tq-permalink" href={'#' + id} aria-label={t('本题链接 · ', 'Permalink · ') + question}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <path d="m10 7 3-3a5 5 0 0 1 7 7l-3 3M14 17l-3 3a5 5 0 0 1-7-7l3-3M8 16l8-8"/>
+                  </svg>{t('本题链接','Permalink')}
+                </a>
+              </div>
+            </div>
+          </details>
+        );
+      })}
+    </div>
+  </div>
+</section>
+<script>
+  import './technical-answers-ui';
+</script>
