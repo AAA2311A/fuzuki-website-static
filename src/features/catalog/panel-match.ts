@@ -7,28 +7,44 @@ type Result = {
   demand: Record<string,number>; exclude: string[]; strict: boolean;
 };
 const compact = (s:string) => s.normalize('NFKC').toUpperCase().replace(/[\s‐‑–—-]/g,'');
-const catalogue = models.filter(m=>!m.template).map(model => ({
-  model,
-  code: compact(model.code),
-  aliases: [model.code, model.sku, model.variant && model.code+' '+model.variant].filter(Boolean).map(compact),
-}));
+const searchable = models.filter(m=>!m.template);
+const primary = new Set(searchable.map(m=>compact(m.code)));
+const catalogue = searchable.map(model => {
+  const code = compact(model.code), sku = compact(model.sku);
+  const aliases = [code];
+  if (model.variant) aliases.push(code+compact(model.variant));
+  // Some rows use a different product's SKU. A genuine code always owns
+  // its lookup. Unclaimed legacy SKUs are searchable only in full.
+  const legacy = primary.has(sku) ? '' : sku;
+  for (const id of [code,legacy]) {
+    const pair = id.match(/^([A-Z][\dA-Z]+)\(([A-Z][\dA-Z]+)\)$/);
+    if (pair) aliases.push(pair[1]!,pair[2]!);
+  }
+  return {model,code,aliases,legacy};
+});
 
 // A code search includes flagged rows so an old label can be looked up. Never
 // let an interface term such as USB or DB9 accidentally match a product suffix.
 function codeHits(raw:string): Hit[] {
-  const query = compact(raw);
-  if (!/^(?:\d{2,}|(?:AJ?|AP|AR|P|KJ|W)\d.*|MSD?D?\d.*|MSD?D?|ARP)$/.test(query)) return [];
-  return catalogue.flatMap(({model,code,aliases})=>{
-    const rank = code===query ? 0 : aliases.includes(query) ? 1 :
-      aliases.some(id=>id.startsWith(query)) ? 2 : aliases.some(id=>id.includes(query)) ? 3 : -1;
-    return rank<0 ? [] : [{model,rank}];
-  }).sort((a,b)=>a.rank-b.rank).map(({model})=>({model,extra:[]}));
+  const input = compact(raw);
+  // A family before a numbered code scopes the lookup. Bare MSDD2 / MSDD3
+  // refer to the entire family, including products sold under K / W labels.
+  const scoped = input.match(/^([A-Z]{1,2})(?:型(?:系列|号)?|系列|款|SERIES)?(MSDD\d{2,}.*)$/);
+  const query = scoped?.[2] ?? input;
+  if (query.length<2 || series.some(f=>f===query) || /^MSDD[23](?:X{4})?$/.test(query)) return [];
+  const numeric = /^\d+$/.test(query);
+  return catalogue.flatMap(({model,code,aliases,legacy})=>{
+    if (scoped && model.family!==scoped[1]) return [];
+    const rank = code===query ? 0 : aliases.includes(query) || legacy===query ? 1 :
+      aliases.some(id=>id.startsWith(query)) ? 2 : numeric && aliases.some(id=>id.includes(query)) ? 3 : -1;
+    return rank<0 || (rank>1 && model.accessory) ? [] : [{model,rank}];
+  }).sort((a,b)=>a.rank-b.rank || Number(!!a.model.history)-Number(!!b.model.history)).map(({model})=>({model,extra:[]}));
 }
 
 const sockets: Record<string,string[]> = {
   '国标三孔':['g'], '三孔':['g'], '三角插':['g'], '国标三角插':['g'],
   '国标五孔':['f'], '五孔':['f'], '国标':['g','f'], '万用':['a'],
-  '美标':['us'], '英标':['uk'], '德标':['de'], '品字':['iec'], '法标':[],
+  '美标':['us'], '英标':['uk'], '德标':['de'], '品字':['iec'], '法标':['fr'],
 };
 const categories: Record<string,string> = {
   超五类:'CAT5E', 五类:'CAT5', 六类:'CAT6', 超六类:'CAT6A', 七类:'CAT7',
@@ -80,16 +96,20 @@ function checkOption(model:Model, option:string, demand:Record<string,number>): 
 export function searchPanels(raw:string): Result {
   const direct = codeHits(raw);
   if (direct.length) return {hits:direct,options:[],unknown:'',demand:{},exclude:[],strict:false};
-  const {counts:demand, options, unknown, family, exclude, strict} = parsePanelQuery(raw);
+  const {counts:demand, options, unknown, family, prefix, exclude, strict} = parsePanelQuery(raw);
   const result:Result = {hits:[], options, unknown, demand, exclude, strict};
   const required = Object.entries(demand);
   if (unknown || (family && !series.some(f=>f===family))) return {...result,unknown:unknown||family};
+  const prefixRank = (model:Model) => prefix && !model.code.startsWith(prefix) ? 1 : 0;
   if (!required.length && !exclude.length) {
-    if (family && !options.length) result.hits = catalogue.filter(row=>row.model.family===family).map(({model})=>({model,extra:[]}));
+    if (family && !options.length) result.hits = catalogue
+      .filter(({model})=>model.family===family && !model.accessory)
+      .sort((a,b)=>Number(!!a.model.history)-Number(!!b.model.history) || prefixRank(a.model)-prefixRank(b.model))
+      .map(({model})=>({model,extra:[]}));
     return result;
   }
   const matches = catalogue.flatMap(({model})=>{
-    if ((family && model.family!==family) || model.accessory || model.review || model.slots.includes('?')) return [];
+    if ((family && model.family!==family) || model.accessory || model.review || model.history || model.slots.includes('?')) return [];
     const have = inventory(model.slots);
     if (!Object.keys(have).length || exclude.some(key=>have[key])) return [];
     if (!required.every(([key,n])=>n===-1 ? !!have[key] : have[key]===n)) return [];
@@ -103,7 +123,7 @@ export function searchPanels(raw:string): Result {
     }
     return [{model,extra,pending}];
   });
-  matches.sort((a,b)=>a.extra.length-b.extra.length || a.pending.length-b.pending.length);
+  matches.sort((a,b)=>prefixRank(a.model)-prefixRank(b.model) || a.extra.length-b.extra.length || a.pending.length-b.pending.length);
   if (matches.length) result.options = options.filter(option=>matches.some(m=>m.pending.includes(option)));
   result.hits = matches.map(({model,extra})=>({model,extra}));
   return result;

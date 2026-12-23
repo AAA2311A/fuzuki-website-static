@@ -12,12 +12,15 @@ const {trialPlate}=await import('../src/features/catalog/panel-match.ts');
 hooks.deregister();
 const named=code=>models.find(m=>m.code===code);
 test('Each family preset links to a distinct record, and every catalog row in scope has an explicit disposition',()=>{
- const rows=JSON.parse(readFileSync('data/public-catalog.json','utf8')).products.filter(p=>p.categoryId==='panel'&&!/^(M(?!SDD[13])|K(?!J))/.test(p.sku));
+ const rows=JSON.parse(readFileSync('data/public-catalog.json','utf8')).products.filter(p=>p.categoryId==='panel');
  assert.equal(new Set(models.map(idOf)).size,models.length);
  assert.deepEqual(new Set(rows.map(r=>r.id)),new Set(models.map(m=>m.pid).filter(Boolean)));
  for(const m of models){
   if(m.pid) assert.equal(rows.find(r=>r.id===m.pid)?.sku,m.sku);
   assert.equal(shapes[m.shape].length,m.slots.length);
+  if(m.history)assert.ok(m.review && !m.slots.length);
+  if(/^MSDD2\d{4}/i.test(m.code))assert.equal(m.family,'K');
+  if(/^MSDD3\d{4}/i.test(m.code))assert.equal(m.family,'W');
   assert.ok(validSlots(m,m.slots));
   assert.ok(!validSlots(m,['<script>']));
   for(const [i,v] of m.slots.entries()){
@@ -50,9 +53,9 @@ test('W power reserves the two lower slots. KJ assembly, frame and AJ are differ
  assert.deepEqual(choices(named('KJ118-540'),0),[]);
  assert.ok(named('KJ118-001').accessory);
  assert.deepEqual(named('AJ828').slots,['a','r','u','d']);
- assert.equal(byFamily('AJ').length,8);
+ assert.equal(byFamily('AJ').filter(m=>!m.history).length,8);
 });
-test('An exact unlisted two-port request can be tried without inventing a code',()=>{
+test('An exact two-port request on A can be tried without inventing a code',()=>{
  const a=trialPlate('1网口 1db9','');
  assert.deepEqual(a.slots,['-','r','-','d']);
  assert.equal(findReference(a.slots,a.model),undefined);

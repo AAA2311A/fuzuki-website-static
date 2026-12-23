@@ -30,10 +30,13 @@ function dsub(k:string,id:string){
   '<path d="M-9 -'+(y+5)+' h15 l7 4 v'+(span+2)+' l-7 4 h-15 l-4 -4 v-'+(span+2)+'z" stroke="#686969" stroke-width="2" fill="'+(k==='vg'?'#2760a7':white)+'"/>'+
   repeat(k==='vg'?3:2,j=>repeat(k==='vg'?5:n-j,i=>dot(k==='vg'?(j-1)*6:(j-.5)*9,(i-((k==='vg'?5:n-j)-1)/2)*(span-8)/(k==='vg'?4:n-1),2.15,/[256]$/.test(id)?'#b38844':'#273240')));
 }
-function socket(k:string) {
+function socket(k:string):string {
   const dark=k==='cnp'||k==='usp';
   const plate=box(-48,-47,96,97,4,'#060b10')+box(-47,-48,94,94,4,dark?'url(#bevel)':white,'#a4a6a4',1.2);
   const hole=(x:number,y:number,a=0,h=20)=>group(x,y,box(-3.5,-h/2,7,h,.9,'#0c0c0c','#53514b',.8)+box(-1.7,-h/2+2,3.4,5,.6,'#8e632c'),a);
+  if(k==='ch')return plate+dot(-21,5,6,black)+dot(0,-11,6,black)+dot(21,5,6,black);
+  if(k==='fr')return plate+dot(0,0,42,'#dededa','#a1a1a1')+dot(0,0,38,white)+dot(-18,0,6,black)+dot(18,0,6,black)+dot(0,-22,6,steel);
+  if(k==='redde'||k==='yellowde')return socket('de').replaceAll(white,k==='redde'?'#cb3830':'#ebbd29');
   if(k==='de')return plate+dot(0,0,42,'#cecfc9','#979992')+dot(0,1,39,white)+dot(-18,0,6,black)+dot(18,0,6,black)+box(-6,-40,12,13,1,steel)+box(-6,27,12,13,1,steel);
   if(k==='uk')return plate+hole(0,-23)+hole(-25,14,90)+hole(25,14,90);
   if(k==='us'||k==='usp')return plate+hole(-15,-9)+hole(15,-9)+dot(0,19,6,black);
@@ -45,6 +48,7 @@ function socket(k:string) {
 function feature(id:string):string {
  const k=base(id);
  if(k==='-'||k==='?')return box(-16,-25,32,50,4,'#5f73802a','#82909a')+'<text y="6" font-size="21" fill="#8797a1">'+(k==='-'?'+':'?')+'</text>';
+ if(k==='chargeA'||k==='chargeC')return feature(k==='chargeA'?'u':'tc');
  if(k==='r'||k==='tel')return box(-23,-25,46,54,2,'#06090c')+box(-22,-26,44,51,1.4,steel,'#797775')+
    '<path d="M-17 16v-23h7v-6h4v-3h12v3h4v6h7v23z" fill="#090b0e" stroke="#434344" stroke-width="1.5"/>'+
    repeat(k==='r'?8:6,i=>box(-12+i*3.2,8,1.5,7,.4,'#b59954'))+box(-18,19,36,2,0,'#ffffff90')+
@@ -59,7 +63,7 @@ function feature(id:string):string {
      box(-2,-h/2+5,4,h-10,1,'#7f8082'));
  }
  if(['d','l','v','vg'].includes(k))return dsub(k,id);
- if(['g','f','de','uk','us','a','p','cnp','usp'].includes(id))return socket(id);
+ if(['g','f','de','uk','us','a','p','cnp','usp','ch','fr','yellowde','redde'].includes(id))return socket(id);
  if(['g','de','us'].includes(k))return socket(k);
  if(k==='iec')return box(-43,-30,86,60,4,'#1d2026','#666')+'<path d="M-30 17v-24l10 -10h40l10 10v24Z" fill="#050709"/>'+[-1,0,1].map(v=>box(v*16-2,v===0?-13:-4,5,13,1,steel)).join('');
  if(k==='lamp'||k==='sw')return box(-31,-37,62,74,4,black)+box(-24,-32,48,64,3,'url(#red)','#98251b')+'<text y="-6" fill="white" font-size="17">O</text><text y="22" fill="white" font-size="16">I</text>';
@@ -71,8 +75,9 @@ function feature(id:string):string {
 const outline=(x:number,y:number,w:number,h:number,r:number)=>box(x,y,w,h,r,'#ffffff00','#00000055',2);
 export function plate(m:Model,slots:string[],active=-1,en=false,annotated=false) {
  const f=m.family;
- const metal=f==='KJ'||f==='AJ', wide=f==='W',modulePlate=wide||f==='KJ';
- const half=wide?115:f==='KJ'?85:91;
+ const metal=f==='KJ'||f==='AJ'||f==='MJ', wide=f==='W',modulePlate=wide||f==='KJ'||f==='K'||f==='DK';
+ const mini=f==='M'||f==='MJ';
+ const half=mini?101:wide?115:f==='KJ'?85:91;
  const left=280-half;
  const shell=metal?'url(#metal)':f==='A'?'url(#navy)':'url(#shell)';
  const field=modulePlate?'url(#insert)':metal?'url(#metal)':f==='A'?'url(#navy)':m.code.endsWith('-M')?'url(#metal)':'url(#field)';
@@ -91,30 +96,41 @@ export function plate(m:Model,slots:string[],active=-1,en=false,annotated=false)
    for(const x of [left+31,560-left-31])body+=dot(x,68,11,'url(#bevel)','#03081266')+dot(x,67,9,'#ffffff09');
    body+=screw(280,68,6)+dot(280,292,7,'url(#bevel)');
  }else if(!m.accessory)body+=box(244,286,72,10,1,'#ffffff99','#c1c5c5')+box(279,287,2,8,0,'#c9cdce');
+ if(mini){
+   body=group(0,35,body,0,1).replace('rotate(0) scale(1)','scale(1 .81)');
+ }else if(f==='DK'){
+   body=[152,282].map(x=>group(x,66,
+      box(0,0,126,224,6,'url(#shell)',edge,2)+box(6,16,114,192,4,'url(#insert)','#252931',2)+
+      box(4,-2,118,13,4,rim,edge)+box(43,215,40,6,1,black)+screw(63,25,4)+screw(63,198,4)
+   )).join('');
+ }
  const positions=shapes[m.shape]!;
  let lines='';
  positions.forEach((point,i)=>{
    const id=slots[i]!,k=base(id),sel=i===active;
-   const normalLong=['A','P','AP','AR','PW','AJ'].includes(m.shape)&&i===3;
+   const normalLong=['A','A90','P','AP','AR','PW','AJ'].includes(m.shape)&&i===3;
    const x=point.x, y=point.y+(normalLong&&k!=='l'&&k!=='dual'?17:0);
-   const power=['cnp','usp','g','a','f','uk','de','us','p'].includes(k);
+   const power=['cnp','usp','g','a','f','uk','de','us','p','ch','fr'].includes(k);
    const long=['d','v','vg','l','dvi','dual'].includes(k);
-   const w=power?99:long?40:49, h=power?100:k==='l'?160:long?112:63;
-   const scale=(point.scale||1)*(modulePlate&&k==='l'?.57:1);
-   const screwPlate=(modulePlate||m.family==='AP'||m.family==='AR')&&['u','u3','b','tc','h','dp'].includes(k);
+   const horizontal=['KJU','KU3'].includes(m.shape)||(['M3','MJ3'].includes(m.shape)&&i===0)||(['PW','A90'].includes(m.shape)&&i===0)||m.code==='MSDD20200';
+   const fw=power?99:long?40:49, fh=power?100:k==='l'?160:long?112:63;
+   const w=horizontal?fh:fw, h=horizontal?fw:fh;
+   const scale=(point.scale||1)*(modulePlate&&k==='l'?.82:1)*(m.shape==='KJ4'&&long?.78:1);
+   const screwPlate=!horizontal&&(modulePlate||m.family==='AP'||m.family==='AR')&&['u','u3','b','tc','h','dp'].includes(k);
    const accent=sel?box(-w/2-5,-h/2-4,w+10,h+8,8,'#31d5a11e','#07bd84',3):'';
    let fit=normalLong?box(-17,-80-y+point.y,34,160,4,'#0b172622','#68727890',1.2):'';
    if(screwPlate)fit+=box(-16,-38,32,76,4,'#ffffff28','#80868b',1)+screw(0,-30,4)+screw(0,30,4);
-   if(!modulePlate&&['u','u3'].includes(k)&&!screwPlate)fit+=screw(0,30,4.5);
-   body+=group(x,y,fit+accent+group(0,0,feature(id),m.shape==='KJU'||(m.shape==='PW'&&i===0)?90:0),0,scale);
+   if(!modulePlate&&!mini&&['u','u3'].includes(k)&&!screwPlate)fit+=screw(0,30,4.5);
+   body+=group(x,y,fit+accent+group(0,0,feature(id),horizontal?90:0),0,scale);
    if(!annotated&&active===-2)return;
    const edgeX=point.side?425:135;
    const middle=(m.shape==='W6'||m.shape==='W4')&&(i===1||i===4&&m.shape==='W6');
-   const anchorX=middle?x:x+(point.side?1:-1)*(w/2+4)*scale;
-   const anchorY=middle?(i===1?y+h/2*scale+2:y-h/2*scale-2):y;
+   const crossBay=m.shape==='X3'&&i===1;
+   const anchorX=middle||crossBay?x:x+(point.side?1:-1)*(w/2+4)*scale;
+   const anchorY=crossBay?y-h/2*scale-2:middle?(i===1?y+h/2*scale+2:y-h/2*scale-2):y;
    const bend=point.side?407:153;
    const color=sel?'#00895e':'#778e94';
-   const path='M'+anchorX+' '+anchorY+(middle?' V'+(i===1?171:179)+' H'+bend:'')+' L'+bend+' '+point.line+' H'+edgeX;
+   const path='M'+anchorX+' '+anchorY+(crossBay?' V108 H407':middle?' V'+(i===1?171:179)+' H'+bend:'')+' L'+bend+' '+point.line+' H'+edgeX;
    lines+='<path d="'+path+'" stroke="'+color+'" stroke-width="'+(sel?2:1.35)+'" fill="none"/>'+dot(anchorX,anchorY,3.6,sel?'#00bd87':'#536f7a','#fff');
    if(annotated)lines+=group(point.side?490:70,point.line,box(-63,-25,126,50,7,'white','#b5c2cb')+
     '<text y="-5" font-size="12" fill="#576777">'+(i+1)+' · '+posName(point,en)+'</text><text y="14" font-size="13" font-weight="700" fill="#122e36">'+label(id,en)+'</text>');

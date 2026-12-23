@@ -10,7 +10,7 @@ const { products } = JSON.parse(readFileSync('data/public-catalog.json', 'utf8')
 const rows = lang => products.filter(p=>p.isPublic).map(p=>({specs:p.specs,product:p.locales[lang]}));
 
 test('series examples point to uniquely matched photos and original drawings in both catalogues', () => {
-  assert.deepEqual(families, ['A','P','W','KJ','AJ']);
+  assert.deepEqual(families, ['A','P','W','KJ','AJ','K','M','AP','AR','DK','MJ']);
   for (const lang of ['zh-CN','en']) {
     const urls = panelProducts(rows(lang));
     for (const {model,frame} of examples) {

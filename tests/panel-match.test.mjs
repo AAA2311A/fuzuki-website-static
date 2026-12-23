@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import { registerHooks } from 'node:module';
 import { extname } from 'node:path';
 import { test } from 'node:test';
-import { inventory, models } from '../src/features/catalog/panel-layouts.ts';
+import { inventory, models, series } from '../src/features/catalog/panel-layouts.ts';
 
 // Mirror the application's extensionless imports in Node's native TypeScript loader.
 const hooks = registerHooks({
@@ -20,6 +20,8 @@ test('one RJ45 and one DB9 reports real extra sockets and respects exclusions',(
   assert.deepEqual(q.demand,{r:1,d:1});
   assert.equal(q.unknown,'');
   assert.deepEqual(codes('1网口1DB9'),codes('1网口 1db9'));
+  assert.deepEqual(codes('1网口 1DB9').slice(0,4),['M0101','K-01010-5030000','A826','P-11010-806']);
+  assert.deepEqual(q.hits.slice(0,2).map(h=>h.extra),[[],[]]);
   for (const code of ['A826','P-11010-806']) assert.deepEqual(q.hits.find(h=>h.model.code===code)?.extra,['a']);
   assert.deepEqual(q.hits.find(h=>h.model.code==='A828')?.extra,['a','u']);
   for (const [i,hit] of q.hits.entries()) {
@@ -44,7 +46,7 @@ test('inventory matches quantities and family, including multi-port modules',()=
   assert.ok(codes('KJ系列 仅四网口').includes('KJ118-122'));
   assert.ok(codes('P型 DB25').includes('P-11105-803'));
   assert.ok(!codes('P型 DB9').includes('P-11105-803'));
-  assert.deepEqual(codes('1网口1db9 不带USB和电源'),[]);
+  assert.ok(codes('1网口1db9 不带USB和电源').includes('M0101'));
   assert.deepEqual(codes('9网口'),[]);
   assert.deepEqual(codes('KJ 1网口1db9'),['KJ118-01110']);
 });
@@ -55,14 +57,76 @@ test('part lookup gives priority to complete models and retains distinct duplica
   assert.equal(codes('Ａ８２８－ｈｄｍｉ')[0],'A828-HDMI');
   assert.equal(codes('kj118540')[0],'KJ118-540');
   assert.equal(codes('30606')[0],'MSDD30606');
+  assert.deepEqual(codes('MSDD30581'),['MSDD30581']);
+  assert.deepEqual(codes('MSDD30651'),['MSDD30651']);
   assert.deepEqual(codes('P11110808M'),['P-11110-808-M']);
   const variants=search('p-11100').hits.filter(h=>h.model.code==='P-11100');
   assert.equal(new Set(variants.map(h=>h.model.pid)).size,3);
-  assert.equal(codes('MSDD30850').filter(s=>s.startsWith('MSDD30850-')).length,7);
+  const circular=search('MSDD30850').hits;
+  assert.equal(circular.filter(h=>!h.model.history).length,7);
+  assert.equal(circular.at(-1).model.code,'MSDD30850-WP3');
   assert.ok(codes('A810').includes('A810-TYPEC'));
   for(const model of models.filter(m=>!m.template)) {
     assert.ok(search(model.code).hits.some(h=>h.model===model),model.code);
   }
+  for(const family of series) {
+    const expected=models.filter(m=>m.family===family&&!m.template&&!m.accessory);
+    for(const query of [family.toLowerCase(),family+'系列']) {
+      assert.deepEqual(search(query).hits.map(h=>h.model),expected,query);
+    }
+  }
+});
+
+test('K and M series lookups do not leak across conflicting SKUs or charge-only ports',()=>{
+  assert.deepEqual(codes('k011105110050'),['K-01110-5110050']);
+  assert.ok(codes('K-01110').includes('K-01110-5110050'));
+  assert.ok(!codes('K-01110').includes('M0001'));
+  assert.deepEqual(codes('m0001'),['M0001']);
+  assert.equal(codes('m-0111')[0],'M0111');
+  assert.equal(codes('K4500004')[0],'K4500004');
+  assert.deepEqual(codes('K45800004'),['K4580004']);
+  assert.ok(!codes('K 双网口').includes('K4580004'));
+  assert.ok(!codes('M DB9').includes('M0001'));
+  assert.ok(codes('K 德标 双网口').includes('K4620004'));
+  assert.ok(codes('MSDD20').includes('MSDD20950'));
+  assert.equal(search('MSDD20671').hits[0].model,search('K-00040-0210000').hits[0].model);
+  assert.deepEqual(codes('MSDD51'),['MSDD51001','MSDD51002','MSDD51003']);
+  assert.deepEqual(codes('DK系列'),['MSDD51001','MSDD51002','MSDD51003','HD51003','DK1203251']);
+  assert.deepEqual(codes('MJ系列 网口'),['MJ0111']);
+  assert.ok(!codes('M 系列').includes('MJ0111'));
+  assert.deepEqual(codes('MUC'),['MUC00']);
+  for(const query of ['Type-C','USB','M 型 USB','M 型 USB-C']) assert.ok(!codes(query).includes('MUC00'),query);
+  assert.equal(search('Type-C 充电口').hits.length,0);
+  assert.ok(codes('M 型 DP').includes('M0119'));
+  assert.deepEqual(codes('M 系列 DisplayPort'),codes('M 型 DP'));
+  const french=search('K系列 法标 双网口');
+  assert.ok(french.hits.some(h=>h.model.code==='K4510004'));
+  assert.ok(!french.hits.some(h=>h.model.code==='K4500004'));
+  assert.deepEqual(codes('K series French socket 2 RJ45'),codes('K系列 法标 双网口'));
+});
+
+test('MSDD2 and MSDD3 expand to K and W respectively and accept interface filters',()=>{
+  for(const [prefix,family] of [['MSDD2','K'],['MSDD3','W']]) {
+    const hits=search(prefix).hits.map(h=>h.model);
+    assert.deepEqual(codes(prefix.toLowerCase()+'xxxx'),codes(prefix));
+    assert.deepEqual(new Set(hits.map(m=>m.code)),new Set(codes(family)));
+    assert.ok(hits.every(m=>m.family===family && !m.accessory));
+    assert.ok(hits[0].code.startsWith(prefix));
+    const rank=m=>Number(!!m.history)*2+Number(!m.code.startsWith(prefix));
+    assert.ok(hits.every((m,i)=>!i || rank(hits[i-1])<=rank(m)));
+    const filtered=search(prefix+' 双网口').hits;
+    assert.deepEqual(codes(prefix+'xxxx双网口'),filtered.map(h=>h.model.code));
+    assert.ok(filtered[0].model.code.startsWith(prefix));
+    assert.ok(filtered.some(h=>!h.model.code.startsWith(prefix)));
+    assert.ok(filtered.every(({model:m})=>!m.review && !m.history && inventory(m.slots).r===2 && m.family===family));
+  }
+  assert.deepEqual(codes('K MSDD20631'),['MSDD20631']);
+  assert.deepEqual(codes('W MSDD20631'),[]);
+  assert.deepEqual(codes('k系列 msdd20671'),['K-00040-0210000']);
+  assert.deepEqual(codes('K MSDD3'),[]);
+  assert.ok(search('W MSDD30686').hits[0].model.accessory);
+  assert.ok(search('W MSDD30621').hits[0].model.history);
+  assert.ok(search('K MSDD20950').hits[0].model.review);
 });
 
 test('lookup only returns accessories or disputed codes when requested directly',()=>{

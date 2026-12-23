@@ -29,12 +29,19 @@ test('no quantity means presence, only constrains unmentioned ports, negations a
 });
 
 test('families, video and serial connector sizes remain distinct', () => {
-  for (const family of ['A','P','W','KJ','AJ','AP','AR']) {
+  for (const family of ['A','P','W','KJ','AJ','AP','AR','K','M','DK']) {
     expect(family+'型 双RJ45', { counts:{r:2}, family });
     expect(family.toLowerCase()+' series 1 USB', { counts:{u:1}, family });
   }
   expect('1 DB15串口 1 DB25 1 HDMI 1 USB-C 1 VGA 1 DP 1 DVI', { counts:{ v:1,l:1,h:1,tc:1,vg:1,dp:1,dvi:1 } });
   expect('Type-C + USB', { counts:{ tc:-1,u:-1 } });
+  expect('M1DP', { counts:{ dp:1 },family:'M' });
+  expect('M series 2 DisplayPorts', { counts:{ dp:2 },family:'M' });
+  expect('DK型号', { family:'DK' });
+  for (const query of ['K系列 法标插座 双网口','K型 法式插座 2个RJ45','K series French socket 2 RJ45']) {
+    expect(query,{family:'K',counts:{power:-1,r:2},options:['法标']});
+  }
+  assert.ok(parse('Type-C 充电口').unknown);
 });
 
 test('fine options and unknown constraints never silently disappear', () => {

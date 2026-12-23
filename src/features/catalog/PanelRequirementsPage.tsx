@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from './JourneyLink';
 import CopyableSummary from './JourneySummary';
 import PanelBench from './PanelBench';
+import PanelSeries,{localAsset} from './PanelSeries';
+import type {Series} from './panel-layouts';
 import {
   emptyPanelDraft, restoreDraft, panelErrors, panelSummary, panelSketch, examples, families,
   familySpec, changeFamily, countsChanged, currentExample, reviewNotes, portLabels, ports,
@@ -34,20 +36,21 @@ function Photo({ src, label, fallback }: {src?: string; label: string; fallback:
     return <svg className="pc-photo" viewBox={'0 0 '+width+' '+height} aria-hidden="true">
       <svg width={width} height={height} overflow="hidden">
         <image x={-x} y={-y} width="520" height="693.333" preserveAspectRatio="none"
-          href={'/selection-references/fuzuki-2026/page-'+page+'.webp'} onError={()=>setFailed(src)} />
+          href={localAsset('/selection-references/fuzuki-2026/page-'+page+'.webp')} onError={()=>setFailed(src)} />
       </svg>
     </svg>;
   }
-  return <img src={src} alt={label} onError={() => setFailed(src)} />;
+  return <img src={localAsset(src)} alt={label} onError={() => setFailed(src)} />;
 }
 
 export default function PanelRequirementsPage({ locale, products }: {locale: string; products: PanelProducts}) {
-  const [manual,setManual]=useState(false);
-  if (!manual) return <PanelBench products={products} locale={locale} manual={()=>setManual(true)} />;
-  return <CountRequest locale={locale} products={products} back={()=>setManual(false)} />;
+  const [manual,setManual]=useState<Series>();
+  const [showAll,setAll]=useState(false);
+  if (!manual) return <PanelBench products={products} locale={locale} manual={setManual} showAll={showAll}/>;
+  return <CountRequest locale={locale} products={products} initial={manual} back={all=>{setManual(undefined);setAll(all)}} />;
 }
 
-function CountRequest({ locale, products, back }: {locale: string; products: PanelProducts;back:()=>void}) {
+function CountRequest({ locale, products, back, initial }: {locale: string; products: PanelProducts;initial:Series;back:(all:boolean)=>void}) {
   const en = locale === 'en';
   const lang = en ? 1 : 0;
   const t = (cn: string, english: string) => en ? english : cn;
@@ -56,10 +59,11 @@ function CountRequest({ locale, products, back }: {locale: string; products: Pan
   useEffect(() => {
     try {
       const saved = JSON.parse(sessionStorage.getItem(KEY) || 'null');
-      if (saved) setDraft(restoreDraft(saved));
+      const value=saved?restoreDraft(saved):{...emptyPanelDraft};
+      setDraft(value.frame===initial?value:changeFamily(value,initial));
     } catch { /* Keep the editable draft available. */ }
     setLoaded(true);
-  }, []);
+  }, [initial]);
   useEffect(() => {
     if (!loaded) return;
     try { sessionStorage.setItem(KEY, JSON.stringify(draft)); } catch { /* Memory-only draft. */ }
@@ -72,15 +76,13 @@ function CountRequest({ locale, products, back }: {locale: string; products: Pan
   const model = currentExample(draft)?.model;
   const product = model ? products[model] : undefined;
   const available = examples.filter(item => item.frame === draft.frame && products[item.model]);
-  const portList = (item: (typeof examples)[number]) => item.frame === 'AJ'
-    ? t('按样本选接口，配置待核','Series sample · confirm ports')
-    : ports.filter(key => Number(item[key]) > 0).map(key =>
+  const portList = (item: (typeof examples)[number]) => ports.filter(key => Number(item[key]) > 0).map(key =>
       (Number(item[key]) > 1 ? item[key]+'×' : '')+(key==='network'?'RJ45':portLabels[key][lang])
     ).join(' · ');
   const dirty = countsChanged(draft) || ['network','usb','db9','db25'].some(k =>
     Number(draft[k as Port]) > 0 && draft[(k+'Type') as keyof PanelDraft] !== 'unknown'
   ) || (Number(draft.power)>0 && !!draft.voltage.trim());
-  const reference = spec && '/selection-references/fuzuki-2026/page-'+spec.page+'.webp';
+  const reference = spec?.page && '/selection-references/fuzuki-2026/page-'+spec.page+'.webp';
   const productLink = (id: string) => '/products-item?' + new URLSearchParams({pid:id,locale});
   const unknown = t('待确认','To confirm');
   const reset = () => {
@@ -128,22 +130,14 @@ function CountRequest({ locale, products, back }: {locale: string; products: Pan
       <div className="container">
         <div className="pc-title">
           <div>
-            <button type="button" className="pc-reset" onClick={back}>← {t('按位置试配','Back to layout editor')}</button>
+            <button type="button" className="pc-reset" onClick={()=>back(false)}>← {t('按位置试配','Back to layout editor')}</button>
             <h1>{t('只填接口数量','Request by port counts')}</h1>
           </div>
           <button type="button" className="pc-reset" onClick={reset}>{t('重新填写','Reset request')}</button>
         </div>
-        <div className="pc-series" role="group" aria-label={t('面板系列','Panel series')}>
-          {families.map(frame=>{
-            const sample = examples.find(item=>item.frame===frame)!;
-            const family = familySpec(frame)!;
-            return <button type="button" key={frame} aria-pressed={frame===draft.frame}
-              data-series={frame} onClick={()=>{if(frame!==draft.frame) setDraft(changeFamily(draft,frame));}}>
-              <Photo src={products[sample.model]?.image} label={sample.model} fallback={sketchSrc({...emptyPanelDraft,...sample},en)} />
-              <span><b>{frame}</b><small>{family.label[lang]}</small></span>
-            </button>;
-          })}
-        </div>
+        <PanelSeries products={products} en={en} active={draft.frame} choose={frame=>{
+          if(frame!==draft.frame)setDraft(changeFamily(draft,frame));
+        }} browse={()=>back(true)}/>
         <div className="pc-work">
           <section className="pc-view">
             <div className="pc-view-title">
@@ -189,7 +183,7 @@ function CountRequest({ locale, products, back }: {locale: string; products: Pan
               <h2>{t('每块面板的接口','Ports per panel')}</h2>
               <select name="frame" aria-label={t('意向系列','Preferred series')} value={draft.frame}
                 onChange={e=>setDraft(changeFamily(draft,e.target.value))}>
-                {[...families,'K'].map(frame=><option key={frame} value={frame}>{frame} · {familySpec(frame)!.label[lang]}</option>)}
+                {families.map(frame=><option key={frame} value={frame}>{frame} · {familySpec(frame)!.label[lang]}</option>)}
                 <option value="undecided">{t('请技术推荐','Please recommend')}</option>
                 <option value="custom">{t('其他定制','Other / custom')}</option>
               </select>

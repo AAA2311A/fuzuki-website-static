@@ -1,6 +1,6 @@
 // Only published example products can be linked. An edited request is never decoded into an SKU.
-export const families = ['A', 'P', 'W', 'KJ', 'AJ'] as const;
-export type Family = (typeof families)[number] | 'K';
+export const families = ['A', 'P', 'W', 'KJ', 'AJ', 'K', 'M', 'AP', 'AR', 'DK', 'MJ'] as const;
+export type Family = (typeof families)[number];
 export const ports = ['network', 'usb', 'power', 'db9', 'db25'] as const;
 export type Port = (typeof ports)[number];
 export const portLabels = {
@@ -14,6 +14,11 @@ export const PANEL_SPECS = {
   W: { width: 69, height: 98, label: ['分体 · 宽面板', 'Wide split frame'], page: '13' },
   KJ: { width: 52, height: 91, label: ['金属 · 模块嵌入', 'Metal insert'], page: '08' },
   AJ: { width: 56, height: 91, label: ['金属 · 旋转夹紧', 'Metal clamp'], page: '03' },
+  M: { width: 42.5, height: 59, label: ['迷你面板', 'Mini panel'], page: '12' },
+  AP: { width: 55, height: 90.5, label: ['双信号＋电源', 'Dual signal + AC'], page: '05' },
+  AR: { width: 55, height: 90.5, label: ['三信号', '3 signals'], page: '06' },
+  DK: { width: 117, height: 91, label: ['双框面板', 'Twin frame'], page: '11' },
+  MJ: { width: 0, height: 0, label: ['金属检修', 'Metal mini'], page: '' },
   K: { width: 52.5, height: 90.5, label: ['标准分体式', 'Split frame'], page: '10' },
 } as const;
 export function familySpec(frame: string) {
@@ -44,6 +49,9 @@ export const examples = [
   example('KJ', 'KJ118-540', 1, 1, 1, 0),
   // AJ828 front layout confirmed against the product photo. Termination varies.
   example('AJ', 'AJ828', 1, 1, 1, 1),
+  example('M', 'M0101', 1, 0, 0, 1),
+  example('M', 'M0111', 1, 1, 0, 1),
+  example('DK', 'MSDD51001', 1, 1, 1, 0),
   example('K', 'K-01110', 1, 1, 0, 1),
   example('K', 'K3040004', 2, 0, 1, 0),
 ];
@@ -67,7 +75,7 @@ export function panelProducts(rows: Array<{specs: {cutout: string}; product: {
     const spec = PANEL_SPECS[frame];
     const matches = rows.filter(row => row.product.categoryId === 'panel' && row.product.model === model);
     const row = matches[0];
-    if (matches.length !== 1 || !row?.product.legacyPid || row.specs.cutout !== spec.width + 'x' + spec.height + 'mm') continue;
+    if (matches.length !== 1 || !row?.product.legacyPid || row.specs.cutout !== (frame==='M' ? '59x42.5mm' : spec.width + 'x' + spec.height + 'mm')) continue;
     products[model] = { id: row.product.legacyPid, image: row.product.thumbnail?.url || '' };
   }
   return products;
@@ -124,6 +132,7 @@ export function reviewNotes(draft: PanelDraft, english = false) {
   if (draft.frame === 'W') lines.push(english
     ? 'W cutout height differs between the listing (98 mm) and the drawing (98.5 mm). Confirm the exact drawing before machining.'
     : 'W 型开孔高度在商品页为 98 mm，样本为 98.5 mm。请先按供货版本核图，再加工。');
+  else if (draft.frame==='MJ')lines.push(english?'Confirm metal mini cutout.':'金属检修款开孔尺寸待核。');
   else if (spec && ((draft.width && Number(draft.width) !== spec.width) || (draft.height && Number(draft.height) !== spec.height))) {
     lines.push(english ? 'Your cutout differs from the reference. Verify fit and tolerance.' : '实测开孔与参考尺寸不同，请核对安装条件和公差。');
   }
