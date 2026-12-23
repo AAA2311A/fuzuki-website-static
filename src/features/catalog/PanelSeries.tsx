@@ -51,7 +51,7 @@ export function FacePhoto({family,products}:{family:Series;products:PanelProduct
 export default function PanelSeries({products,active,en,choose,browse}:{
   products:PanelProducts;active:string;en:boolean;choose:(f:Series)=>void;browse:()=>void
 }){
-  return <nav className="pf-gallery" aria-label={en?'Panel series':'面板系列'}>
+  return <nav id="pf-series" className="pf-gallery" aria-label={en?'Panel series':'面板系列'}>
    {series.map(f=><button key={f} type="button" data-series={f} aria-pressed={active===f} onClick={()=>choose(f)}>
      <FacePhoto family={f} products={products}/>
      <span className="pf-details">
