@@ -4,12 +4,36 @@ export const extraSeries = ['M','AP','AR','DK'] as const;
 export const series = [...primarySeries, ...extraSeries] as const;
 export type Series = typeof series[number];
 
+// Family relationships only. Cutouts, slot order and part numbers remain
+// specific to the selected model, including the two different AJ counterparts.
+const metalGroups:ReadonlyArray<{metal:Series;standard:Series[]}>= [
+  {metal:'KJ',standard:['K']},
+  {metal:'AJ',standard:['A','P']},
+  {metal:'MJ',standard:['M']},
+];
+export function seriesPair(frame:string){
+  for(const {metal,standard} of metalGroups){
+    if(frame===metal)return {isMetal:true,targets:standard};
+    if(standard.some(f=>f===frame))return {isMetal:false,targets:[metal]};
+  }
+}
+
+// Only interpret an explicit request for a metal panel. “金属网口” describes
+// an interface, and “AP” is a series in its own right.
+export function metalSeriesQuery(value:string):Series|undefined {
+  const token=value.normalize('NFKC').toUpperCase().replace(/\s+/g,'');
+  const key=token.match(/^([A-Z]{1,2}|A\/P|P\/A|MSDD2(?:XXXX)?)(?:系列|SERIES)?(?:的)?(?:金属(?:版|款|面板|外壳)?|METAL(?:PANEL|VERSION)?)$/)?.[1];
+  if(!key)return;
+  const family=key==='A/P'||key==='P/A'?'A':key.startsWith('MSDD2')?'K':key;
+  return metalGroups.find(g=>g.metal===family||g.standard.some(s=>s===family))?.metal;
+}
+
 // Treat a complete series code as a filter. For example, "K" must not match KJ.
 export function exactSeries(value:string):Series|undefined {
   const key=value.normalize('NFKC').trim().toUpperCase().replace(/^(?:SERIES\s+)/,'').replace(/\s*(?:系列|SERIES)$/,'');
   if (/^MSDD2(?:XXXX)?$/.test(key)) return 'K';
   if (/^MSDD3(?:XXXX)?$/.test(key)) return 'W';
-  return series.find(f=>f===key);
+  return series.find(f=>f===key)??metalSeriesQuery(value);
 }
 export const seriesInfo = {
   A: ['电源下置','Lower power','55 × 90.5','04'],
@@ -34,6 +58,7 @@ export const parts:Record<string,string[]> = {
   p:['电源插座','Power'], iec:['品字插座','IEC'], sw:['船形开关','Rocker switch'], lamp:['带灯开关','Lit switch'], reset:['复位按钮','Reset'],
   audio:['3.5 mm 音频','3.5 mm audio'], tel:['电话口 6 芯','6-pin phone'], tv:['有线电视','TV'], dp:['DP','DP'], dvi:['DVI','DVI'],
   dual:['双 USB-A','2 × USB-A'], c5:['CAT5E 屏蔽','CAT5E shielded'], c6:['CAT6A 屏蔽','CAT6A shielded'],
+  lc:['LC 光纤','LC fibre'], sc:['SC 光纤','SC fibre'], st:['ST 光纤','ST fibre'],
   cnp:['28 国标','28 CN'], usp:['28 美标','28 US'], g45:['45 国标','45 CN'], de45:['45 德标','45 DE'], us45:['45 美标','45 US'],
 };
 for (const n of [2,3,4,5,7,9,12]) parts['pin'+n]=[n+' 芯电源',n+'-pin power'];
@@ -167,6 +192,10 @@ export const models:Model[]=[
   item('P', 'P90-11010-806', 'PW', 'a r - d', 'e578664cc538321d74731f4b662060f0', 'P90-11100-806', '', true),
   item('P', 'P90-11100-830', 'PW', 'a r u -', '4861fa595ae80c948bf9b3d2a6cb9fa7', 'P90-11100-830', '', true),
   item('P', 'P90-11110-808', 'PW', 'a r u d', '84014830da7084c98b94e59b235684fd', 'P90-11100-808', '', true),
+  // The three labelled P808 fronts use the lower middle bay for fibre instead of RJ45.
+  item('P', 'P808-LC', 'P', 'a lc u d'),
+  item('P', 'P808-SC', 'P', 'a sc u d'),
+  item('P', 'P808-ST', 'P', 'a st u d'),
   item('A', 'MSDD10673', 'A', 'a r h -'),
   item('P', 'P11010', 'P', 'a r - d'),
   item('P', 'P11101', 'P', 'a r u l'),
@@ -324,7 +353,6 @@ export const models:Model[]=[
 export const unplaced:Record<string,string[]>={
   'A31120':['接口待核','Check ports'],'A828-RJ45':['双网口、USB、串口','Dual RJ45, USB, serial'],
   'A833-HDMI':['电源、网口、双 USB、HDMI','Power, RJ45, dual USB, HDMI'],
-  'P808-LC':['LC 光纤','LC fibre'],'P808-SC':['SC 光纤','SC fibre'],'P808-ST':['ST 光纤','ST fibre'],
   'KJ118-3040001':['万用插座、网口','Universal + RJ45'],'KJ118-3040004':['万用插座、双网口','Universal + dual RJ45'],
   'KJ118-4500001':['德标、网口','DE + RJ45'],'KJ118-4580001':['国标、网口','CN + RJ45'],
   'KJ118-4580004':['国标、双网口','CN + dual RJ45'],'KJ118-4580113':['国标、CAT5E、USB 3.0','CN, CAT5E, USB 3.0'],
@@ -470,6 +498,7 @@ function insertChoices(m:Model,i:number) {
   }
   return [...options];
 }
+const fibrePanel=(m:Model)=>m.family==='P'&&['lc','sc','st'].includes(m.slots[1]??'');
 export function choices(model:Model,i:number) {
   const {family:f,shape}=model;
   if(!model.slots[i]||model.history||model.accessory)return [];
@@ -479,7 +508,7 @@ export function choices(model:Model,i:number) {
     return ['-',...signals,...serial(['d','v','l'])];
   }
   if(insertFamilies.has(f))return insertChoices(model,i);
-  if(['M','DK'].includes(f)||shape==='A90') return [];
+  if(['M','DK'].includes(f)||shape==='A90'||fibrePanel(model)) return [];
   if(i===3) return ['-',...serial(['d','l'])];
   if(f==='AR'||(f==='AP'&&i!==0))return ['-',...signals];
   if(i===0) return ['-','a','g','f','de','uk','us'];
@@ -541,9 +570,19 @@ export function inventory(slots:string[]) {
 export function sameSlots(a:string[],b:string[]) {
   return a.length===b.length && a.every((k,i)=>k===b[i]);
 }
+// Sort related models by interface mix, never infer a replacement SKU.
+export function similarPanelPorts(source:Model,slots:string[],candidate:Model){
+  if(!seriesPair(source.family)?.targets.includes(candidate.family))return false;
+  if([source,candidate].some(m=>m.review||m.accessory||m.history||m.template))return false;
+  if(slots.includes('?')||candidate.slots.includes('?'))return false;
+  const ports=(values:string[])=>values.filter(v=>v!=='-').map(base).sort();
+  const required=ports(slots);
+  return required.length>0&&sameSlots(required,ports(candidate.slots));
+}
 export function slotAlternatives(m:Model,i:number,slots:string[]) {
   const pos=shapes[m.shape]?.[i];
   if(!pos)return [];
+  if(fibrePanel(m))return i===1?catalogueModels.filter(other=>fibrePanel(other)&&other.code!==m.code&&!other.review):[];
   const compareInserts=['KJ','K','M','MJ','DK'].includes(m.family);
   const standardW=m.family==='W'&&['W','W2','W3'].includes(m.shape);
   const related=byFamily(m.family).filter(other=>{
@@ -557,11 +596,12 @@ export function slotAlternatives(m:Model,i:number,slots:string[]) {
 }
 export function findReference(slots:string[],m:Model) {
   if(sameSlots(slots,m.slots))return m;
-  if(insertFamilies.has(m.family)){
-    const matches=insertPatterns.filter(candidate=>candidate.family===m.family&&candidate.shape===m.shape&&sameSlots(slots,candidate.slots));
-    return matches.length===1?matches[0]:undefined;
-  }
-  return byFamily(m.family).find(candidate=>candidate.shape===m.shape&&!candidate.review&&!candidate.template&&sameSlots(slots,candidate.slots));
+  // Same front layout can mean different finishes or cable variants. Only an
+  // explicit selection retains one of those models and its commercial data.
+  if(fibrePanel(m)||!slots.length)return;
+  const matches=catalogueModels.filter(candidate=>candidate.family===m.family&&candidate.shape===m.shape&&sameSlots(slots,candidate.slots));
+  const only=matches.length===1?matches[0]:undefined;
+  return only&&!only.review&&!fibrePanel(only)?only:undefined;
 }
 export function validSlots(m:Model,values:unknown):values is string[] {
   return Array.isArray(values)&&values.length===m.slots.length&&values.every((v,i)=>typeof v==='string'&&(v===m.slots[i]||choices(m,i).includes(v)));
@@ -570,6 +610,8 @@ export function positionNote(m:Model,i:number,en:boolean){
   const f=m.family;
   const t=(cn:string,english:string)=>en?english:cn;
   if(m.accessory)return t('此项为配件，不含接口。','Accessory only. No connectors included.');
+  if(fibrePanel(m))return t('下中为光纤接口。点下中可切换 LC、SC、ST 三款整板。','Select the lower middle fibre port to switch between LC, SC and ST panels.');
+  if(m.shape==='PW'&&i===0)return t('左上插座横向安装，订货前请核对整板型号。','Horizontal socket at top left. Check the panel code before ordering.');
   if(m.shape==='A90')return t('此款电源横向安装，修改布局需要另核整板。','Horizontal power socket. Verify any change to the assembly.');
   if(insertFamilies.has(f)&&m.review)return t('此款布局待核，请另选有明确位置的型号进行定制。','Layout unverified. Choose a model with confirmed positions to customize.');
   if(f==='MJ')return t('当前选择用于定制询价。金属检修款需另核方向和开孔尺寸。','For a custom quote. Verify orientation and cutout for the metal mini panel.');

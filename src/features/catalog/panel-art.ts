@@ -45,6 +45,15 @@ function socket(k:string):string {
   return plate+hole(0,-25,0,28)+dot(0,-24,6,black)+hole(0,-4,0,12)+[-1,1].map(v=>group(0,0,
    '<path d="M14 25h6v-12l7 -3 3 7h8v9h-9l-3 6h-7v-6h-5Z" fill="#151413"/><path d="M24 16v10h7" fill="none" stroke="#805621" stroke-width="2"/>',0,1).replace('rotate(0)','scale('+v+' 1)')).join('')+dot(0,10,3,black);
 }
+function fibrePort(kind:'lc'|'sc'|'st') {
+ const frame=box(-19,-30,38,60,2,steel,'#5a6369')+box(-22,-25,44,50,2,white,'#9fa6a9');
+ if(kind==='st')return frame+box(-19,-15,38,30,2,steel)+
+   box(-16,-3,32,6,1,'#b19b70')+dot(0,0,13,steel,'#887654')+dot(0,0,9,'#b09a70','#655640')+dot(0,0,5,black);
+ const insert=frame+box(-19,-15,38,30,1,'#0067a3','#193e54');
+ if(kind==='lc')return insert+[-9,9].map(x=>box(x-7,-12,14,15,1,'#0b3049')+
+   dot(x,4,8,white,'#8bb0c2')+dot(x,4,4,black)).join('');
+ return insert+box(-12,-11,24,22,1,'#072841')+dot(0,0,7,'#218dc4')+dot(0,0,4,black);
+}
 function feature(id:string):string {
  const k=base(id);
  if(k==='-'||k==='?')return box(-16,-25,32,50,4,'#5f73802a','#82909a')+'<text y="6" font-size="21" fill="#8797a1">'+(k==='-'?'+':'?')+'</text>';
@@ -68,7 +77,8 @@ function feature(id:string):string {
  if(k==='iec')return box(-43,-30,86,60,4,'#1d2026','#666')+'<path d="M-30 17v-24l10 -10h40l10 10v24Z" fill="#050709"/>'+[-1,0,1].map(v=>box(v*16-2,v===0?-13:-4,5,13,1,steel)).join('');
  if(k==='lamp'||k==='sw')return box(-31,-37,62,74,4,black)+box(-24,-32,48,64,3,'url(#red)','#98251b')+'<text y="-6" fill="white" font-size="17">O</text><text y="22" fill="white" font-size="16">I</text>';
  if(k.startsWith('pin')){const n=Number(k.slice(3));return box(-38,-38,76,76,8,steel)+dot(0,0,32,black)+repeat(n,i=>dot(19*Math.sin(i*6.283/n),19*Math.cos(i*6.283/n),3,'#caa561'))}
- if(k==='lc'||k==='sc'||k==='cap'||k==='capB')return box(-18,-20,36,40,2,k==='cap'?white:k==='capB'?black:'#0e7dbb','#7e8998')+(['lc','sc'].includes(k)?box(-12,-10,24,20,2,black):'');
+ if(k==='lc'||k==='sc'||k==='st')return fibrePort(k);
+ if(k==='cap'||k==='capB')return box(-18,-20,36,40,2,k==='cap'?white:black,'#7e8998');
  return dot(0,0,k==='reset'?25:17,steel,'#6f797e')+dot(0,0,k==='reset'?19:10,k==='reset'?rim:black)+dot(0,0,4,k==='reset'?rim:steel);
 }
 

@@ -6,6 +6,13 @@ import {
   changeFamily, panelErrors, panelSketch, panelSummary, reviewNotes, countsChanged, panelProducts,
 } from '../src/features/catalog/panel-requirements.ts';
 
+test('MJ shares the metal framing of AJ and KJ in the count-only sketch',()=>{
+ for(const frame of ['AJ','KJ','MJ']){
+  assert.match(panelSketch({...emptyPanelDraft,frame}),/#ebedf0/);
+ }
+ assert.doesNotMatch(panelSketch({...emptyPanelDraft,frame:'M'}),/#ebedf0/);
+});
+
 const { products } = JSON.parse(readFileSync('data/public-catalog.json', 'utf8'));
 const rows = lang => products.filter(p=>p.isPublic).map(p=>({specs:p.specs,product:p.locales[lang]}));
 

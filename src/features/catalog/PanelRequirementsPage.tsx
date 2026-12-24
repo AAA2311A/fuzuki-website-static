@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link } from './JourneyLink';
 import CopyableSummary from './JourneySummary';
 import PanelBench from './PanelBench';
-import PanelSeries,{localAsset} from './PanelSeries';
-import {familyCount,series,type Series} from './panel-layouts';
+import PanelSeries,{modelPhoto} from './PanelSeries';
+import PanelPricing,{quoteText} from './PanelPricing';
+import {catalogueModels,familyCount,series,type Series} from './panel-layouts';
 import {
   emptyPanelDraft, restoreDraft, panelErrors, panelSummary, panelSketch, examples, families,
   familySpec, changeFamily, countsChanged, currentExample, reviewNotes, portLabels, ports,
@@ -23,25 +24,6 @@ const serialLabels: Record<string, string> = {
 };
 const sketchSrc = (draft: PanelDraft, en: boolean) =>
   'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(panelSketch(draft, en));
-
-function Photo({ src, label, fallback }: {src?: string; label: string; fallback: string}) {
-  const [failed, setFailed] = useState('');
-  if (!src || failed === src) return <img src={fallback} alt="" />;
-  // Some listing thumbnails are rear views or generic family pictures. Show the
-  // front from the corresponding catalogue page instead of implying an exact SKU.
-  if (label==='P-11110-808'||label==='AJ828') {
-    const aj=label==='AJ828';
-    const page=aj?'03':'07';
-    const [x,y,width,height]:[number,number,number,number]=aj?[300,107,83,143]:[362,33,70,136];
-    return <svg className="pc-photo" viewBox={'0 0 '+width+' '+height} aria-hidden="true">
-      <svg width={width} height={height} overflow="hidden">
-        <image x={-x} y={-y} width="520" height="693.333" preserveAspectRatio="none"
-          href={localAsset('/selection-references/fuzuki-2026/page-'+page+'.webp')} onError={()=>setFailed(src)} />
-      </svg>
-    </svg>;
-  }
-  return <img src={localAsset(src)} alt={label} onError={() => setFailed(src)} />;
-}
 
 export default function PanelRequirementsPage({ locale, products }: {locale: string; products: PanelProducts}) {
   const [manual,setManual]=useState<Series>();
@@ -71,7 +53,6 @@ function CountRequest({ locale, products, back, initial }: {locale: string; prod
   }, [draft, loaded]);
   const patch = (key: keyof PanelDraft, value: string) => setDraft(prev => ({...prev, [key]:value}));
   const errors = panelErrors(draft);
-  const summary = panelSummary(draft, en);
   const notes = reviewNotes(draft, en);
   const spec = familySpec(draft.frame);
   const currentSeries = series.find(f=>f===draft.frame);
@@ -84,6 +65,13 @@ function CountRequest({ locale, products, back, initial }: {locale: string; prod
   const dirty = countsChanged(draft) || ['network','usb','db9','db25'].some(k =>
     Number(draft[k as Port]) > 0 && draft[(k+'Type') as keyof PanelDraft] !== 'unknown'
   ) || (Number(draft.power)>0 && !!draft.voltage.trim());
+  const current = product && catalogueModels.find(m=>m.pid===product.id&&m.code===model);
+  const exact = !dirty&&current&&!current.review&&loaded;
+  const photo = exact&&modelPhoto(current,products);
+  const offer = exact&&!errors.length&&!draft.notes.trim()&&!draft.protection.trim()&&
+    !draft.width&&!draft.height&&!draft.thickness&&draft.fixed==='unknown'?product?.offer:undefined;
+  const pricing={offer,quantity:draft.quantity,en};
+  const summary = [panelSummary(draft,en),quoteText(pricing)].filter(Boolean).join('\n');
   const reference = spec?.page && '/selection-references/fuzuki-2026/page-'+spec.page+'.webp';
   const productLink = (id: string) => '/products-item?' + new URLSearchParams({pid:id,locale});
   const unknown = t('待确认','To confirm');
@@ -139,7 +127,7 @@ function CountRequest({ locale, products, back, initial }: {locale: string; prod
         </div>
         <PanelSeries en={en} active={draft.frame} choose={frame=>{
           if(frame!==draft.frame)setDraft(changeFamily(draft,frame));
-        }} browse={()=>back(true)}/>
+        }} compare={frame=>setDraft({...draft,frame,model:''})} browse={()=>back(true)}/>
         <div className="pc-work">
           <section className="pc-view">
             <div className="pc-view-title">
@@ -147,10 +135,10 @@ function CountRequest({ locale, products, back, initial }: {locale: string; prod
               {product && <a href={productLink(product.id)} target="_blank" rel="noopener noreferrer">{t('查看产品','Product page')} ↗</a>}
             </div>
             <div className="pc-stage">
-              {product?.image && <figure>
-                <Photo src={product.image} label={model || ''} fallback={sketchSrc({...emptyPanelDraft,...currentExample(draft)},en)} />
-                <figcaption>{draft.frame}{t(' 系列外观参考',' series reference')}</figcaption>
-              </figure>}
+              {photo && <figure>
+                  <img src={photo} alt={model} onError={e=>{e.currentTarget.parentElement!.hidden=true}} key={model} />
+                  <figcaption>{model} · {t('实物图','Photo')}</figcaption>
+                </figure>}
               <figure className="pc-diagram">
                 <img data-panel-sketch src={sketchSrc(draft,en)} width="300" height="356" alt={t('按需求排列的接口示意，非加工图','Requested port layout, not for machining')} />
               </figure>
@@ -230,6 +218,7 @@ function CountRequest({ locale, products, back, initial }: {locale: string; prod
                 <textarea rows={2} maxLength={400} placeholder={t('线长、背部空间、其他接口或指定型号','Cable length, rear clearance, other ports or model')} name="notes" value={draft.notes} onChange={e=>patch('notes',e.target.value)} />
               </label>
             </details>
+            <PanelPricing {...pricing}/>
             {!!errors.length ? <p className="pc-check" role="alert">
               {errors.includes('dimensions') ? t('请展开安装条件，尺寸填大于 0 且不超过 10000 的毫米数，或留空。','Enter positive dimensions up to 10000 mm or leave blank.')
                 : errors.includes('quantity') ? t('面板数量应为 1 至 100000 的整数。','Enter 1 to 100000 whole panels.')
