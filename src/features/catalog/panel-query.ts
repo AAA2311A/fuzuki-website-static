@@ -30,7 +30,7 @@ const ports: [string, RegExp][] = [
   ['h', /^hdmi/i], ['vg', /^vga/i], ['dp', /^(?:display[\s-]*ports?|dp)/i], ['dvi', /^dvi/i],
 ];
 const grade = /^(?:cat[\s-]*[567][ae]?|超?[五六七567]类)/i;
-const socket = /^(?:国标(?:[三五35]孔|三角插)?|[三五35]孔(?:国标)?|三角插|万用|美标|英标|德标|法标|法式|french\b|欧标|品字|[0-9]+芯(?=电源))/i;
+const socket = /^(?:国标(?:[三五35]孔|三角插)?|[三五35]孔(?:国标)?|三角插|万用|美标|英标|德标|german(?:[- ]standard)?\b|schuko\b|法标|法式|french\b|欧标|品字|[0-9]+芯(?=电源))/i;
 const detail = /^(?:[母公](?:孔|头|座)?\s*[/转对-]?\s*(?:焊接?|[母公])|[母公](?:孔|头|座|针)|焊接|金属(?:屏蔽)?|屏蔽|塑料|带(?:线|电缆)|\d+(?:\.\d+)?\s*(?:毫米|米|mm|m\b|v\b|a\b)|ip[\s-]*\d{2}|female\b|male\b|solder(?:ed)?\b|shielded\b)/i;
 const filler = /^(?:[\s,+、/。.;:!?()&]+|请问|请给我|请帮我|我想要|想要|我要|我需要|需要|要求|有没有|推荐|哪些|什么|型号|哪款|帮我|找个|找|给我|含有|包括|带有|组合|前置|定制|面板|接口|以及|还有|加上|带|配|含|要|加|和|与|的|吗|口|(?:and|with|plus|please|want|need|i|the|a|an|for|show|me|models?|panels?|ports?|connectors?|interfaces?|including)\b)/i;
 
@@ -73,7 +73,8 @@ export function parsePanelQuery(raw: string): PanelQuery {
       part = part.slice(cat[0].length).replace(/^\s*(?:网口|rj[\s-]*45|ethernet)/i, '');
     } else if (supply) {
       key = 'power';
-      option = supply[0].replace(/^([三五35]孔)国标$/, '国标$1').replace(/^(?:法式|french)$/i,'法标');
+      option = supply[0].replace(/^([三五35]孔)国标$/, '国标$1').replace(/^(?:法式|french)$/i,'法标')
+        .replace(/^(?:german(?:[- ]standard)?|schuko)$/i,'德标');
       part = part.slice(supply[0].length).replace(/^\s*(?:(?:电源)?(?:插座|插口)|电源|(?:power\s+)?(?:outlets?|sockets?)\b)?/i, '');
     } else {
       for (const [name, pattern] of ports) {
