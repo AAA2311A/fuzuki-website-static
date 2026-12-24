@@ -8,10 +8,13 @@ import { panelProducts } from '../features/catalog/panel-requirements';
 import { primarySeries, catalogueModels } from '../features/catalog/panel-layouts';
 import { panelOffers } from '../features/catalog/panel-offers';
 import { purchaseTargets } from '../data/site-references.json';
+import { correctedPanelTarget } from '../lib/product-review';
 const locale = localeOf(Astro.locals.pageUrl);
 const publication = await publicApi.GET('/public/publication');
 const { rows } = await getIndex(locale);
-const products = panelProducts(rows, panelOffers(rows, catalogueModels, purchaseTargets));
+const targets = Object.fromEntries(Object.entries(purchaseTargets).map(([id,target])=>
+  [id,correctedPanelTarget(id,target.url) ?? target]));
+const products = panelProducts(rows, panelOffers(rows, catalogueModels, targets));
 ---
 
 <SiteLayout
