@@ -495,6 +495,26 @@ export function codeLabel(model:Model,en=false) {
 export const idOf=(m:Model)=>m.pid||m.code;
 export const posName=(s:Position,en:boolean)=>en?s.en:s.cn;
 export const byFamily=(family:Series)=>models.filter(m=>m.family===family);
+// A layout starts with a real example in the selected family or a W template.
+// Never transfer a part number between frames even if their front views match.
+const layoutExamples:Partial<Record<Series,string[]>>={
+  K:['K-02200-0970000','K4500004','MSDD20555','K-02000-1200000','K-01110','MSDD20200','K40-68000-3040000','40-68000-1280000','K-00400-0950050'],
+  KJ:['KJ118-540','KJ118-4500004','KJ118-097','KJ118-01100','KJ118-01110','KJ118-10000','KJ118-095'],
+  W:['MSDD30606','@W6','@W4','MSDD30616','MSDD30850-102'],
+  MJ:['MJ0111','MJ1000'],
+  M:['M0111','M1000','MUC00'],
+};
+export const layoutNames:Record<string,[string,string]>={
+  KJ4:['四格组合','2 × 2 grid'], KJD:['插座在上','AC on top'], KJ:['插座在下','AC below'],
+  KJ2:['左右双位','Side by side'], KJ3:['左长右双','Tall left'], KJ1:['单插座','One socket'],
+  KJU:['竖排四位','4 stacked'], KU3:['竖排三位','3 stacked'],
+  W:['四格组合','2 × 2 grid'], W6:['六个信号位','6 signals'], W4:['四口＋电源','4 + AC'],
+  W3:['上二下一','2 over 1'], W2:['上下双位','2 stacked'],
+  MJ3:['上一下二','1 over 2'], M3:['上一下二','1 over 2'], M1:['单插座','One socket'], M2:['左右双位','Side by side'],
+};
+export function layoutPresets(family:Series):Model[]{
+  return (layoutExamples[family]??[]).flatMap(code=>models.filter(m=>m.family===family&&m.code===code&&!m.history&&!m.review&&!m.accessory));
+}
 export function listedSlots(m:Model,en=false) {
   if(m.shape==='unknown')return unplaced[m.code]![en?1:0]!;
   if(m.code==='P-00000'&&m.slots.every(k=>k==='-'))return en?'Blank panel':'带孔堵空面板';

@@ -27,9 +27,9 @@
 .pb-result-top span,.pb-results p{color:var(--sub);font-size:13px}
 .pb-results p{margin:2px 2px 9px}
 .pb-result-top button{font-size:21px;width:25px;text-align:center;line-height:1}
-.pb-filters,.pb-wmode{gap:5px;margin-bottom:10px}
-.pb-filters button,.pb-wmode button{border-radius:5px;font-weight:610;padding:5px 10px;font-size:13px;background:#f0f4f6;color:var(--sub)}
-.pb .pb-filters button[aria-pressed=true],.pb .pb-wmode button[aria-pressed=true]{background:#d6efe6;color:#005741}
+.pb-filters{gap:5px;margin-bottom:10px}
+.pb-filters button{border-radius:5px;font-weight:610;padding:5px 10px;font-size:13px;background:#f0f4f6;color:var(--sub)}
+.pb .pb-filters button[aria-pressed=true]{background:#d6efe6;color:#005741}
 .pb-scroll{max-height:min(48vh,450px);overflow:auto;overscroll-behavior:contain}
 .pb-scroll>button{display:grid;align-items:center;grid-template-columns:36px minmax(0,1fr) minmax(10%,34%);width:100%;gap:10px;padding:10px;border-top:1px solid #edf1f4;overflow-wrap:anywhere}
 .pb-scroll>button:hover,.pb-scroll>button[data-current=true]{background:#edf7f3}
@@ -50,7 +50,6 @@
 .pb-editor{display:flex;flex-direction:column;min-height:509px}
 .pb .pb-browse,.pb .pb-reset{border:1px solid var(--line);border-radius:6px;font-size:13px;color:var(--acc);padding:8px 12px;font-weight:630;white-space:nowrap}
 .pb-board h2{font-weight:750;font-size:25px;letter-spacing:.1px}
-.pb-wmode{display:flex;flex-wrap:wrap;margin:12px 0 0}
 .pb-stage,.pb-empty{margin:15px 0;background-color:#f3f7f8;background-image:radial-gradient(#cddade .8px,transparent .9px);background-size:16px 16px;border-radius:8px;border:1px solid #e2e9eb;display:grid;place-items:center;padding:12px 2px}
 .pb-empty{padding:36px 14px;min-height:300px;text-align:center}
 .pb-empty img{width:155px;max-height:170px;object-fit:contain}
@@ -143,7 +142,7 @@
 .pb-scroll>button{gap:6px;padding:8px 4px;font-size:13px;grid-template-columns:28px minmax(0,1fr) minmax(8%,28%)}
 .pb-scroll small,.pb-scroll em{font-size:11px}
 .pb-result-top{font-size:13px}
-.pb-filters button,.pb-wmode button{padding:5px 7px;font-size:12px}
+.pb-filters button{padding:5px 7px;font-size:12px}
 .pb-board,.pb-editor,.pb-catalogue{padding:11px}
 .pb-stage{margin:8px -6px;padding:6px 1px}
 .pb .pb-call{padding:4px 1px;line-height:1.17}
@@ -320,7 +319,7 @@
 .pb-scroll{flex:auto;min-height:88px;max-height:52dvh}
 .pb-scroll>button{min-height:58px}
 .pb-result-top button{font-size:24px;min-height:32px;min-width:32px}
-.pb-filters button,.pb-wmode button{min-height:32px}
+.pb-filters button{min-height:32px}
 .pb .pb-board h2{font-size:18px;line-height:1.2}
 .pb .pf-actions{flex-shrink:0;max-width:53%}
 .pb .pb-board header small{display:block;font-size:11px;margin-bottom:2px}
@@ -443,4 +442,28 @@
  .pb .pb-head{margin-bottom:12px}
  .pb .pf-picker[data-compact=true]{margin-bottom:10px}
  .pb .pb-qty{padding-block:9px}
+}
+.pb-layouts{margin-top:8px;container-type:inline-size}
+.pb-layouts>div:first-child{display:flex;gap:9px;align-items:center;min-height:30px;font-size:13px}
+.pb-layouts>div:first-child small{font-size:12px;color:var(--sub)}
+.pb-layouts>div:first-child button{margin-left:auto;min-height:32px;color:#00634e;font-size:13px;font-weight:650;padding-inline:3px}
+#pb-layout-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#pb-layout-options button{display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;min-height:54px;padding:4px;border:1px solid #cbd7db;border-radius:8px;background:white;color:var(--ink);font-size:14px;font-weight:650;line-height:1.23;text-align:left}
+#pb-layout-options button:is(:hover,:focus-visible){border-color:#008064}
+#pb-layout-options button[aria-pressed=true]{background:#e9f7f2;color:#005741;border-color:#00795c;box-shadow:inset 0 0 0 1px #00795c}
+#pb-layout-options img{flex:none;object-fit:contain;width:31px;height:43px}
+#pb-layout-options small{display:block;font-size:12px;margin-top:2px;font-weight:500}
+@container (max-width:445px){
+ #pb-layout-options{gap:4px}
+ #pb-layout-options button{gap:4px;padding:3px 2px;min-height:51px;font-size:12px}
+ #pb-layout-options img{width:25px;height:37px}
+ #pb-layout-options small,.pb-layouts>div:first-child small{font-size:11px}
+}
+@container (max-width:320px){
+ #pb-layout-options button{font-size:11px;gap:2px}
+ #pb-layout-options img{width:21px;height:32px}
+ .pb-layouts>div:first-child{gap:5px}
+}
+@media(min-width:861px) and (max-height:800px){
+ .pb .pb-layouts+.pb-stage .pb-face{max-width:420px}
 }
