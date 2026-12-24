@@ -232,7 +232,7 @@
 }
 .pf-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px}
 .pb .pf-open{display:flex;align-items:center;gap:6px;color:#006950;font-size:14px;font-weight:600;white-space:nowrap}
-.pb .pb-dialog{background:white;border-radius:9px;overflow:auto;max-height:94dvh}
+.pb .pb-dialog{margin:auto;background:white;border-radius:9px;overflow:auto;max-height:94dvh}
 .pb-dialog img{max-height:82dvh;min-width:min(360px,85vw);margin:auto;object-fit:contain}
 .pb-dialog>div{padding:8px 20px;text-align:center;color:#1b323a;font-weight:700}
 .pb-dialog button{position:sticky;top:6px;float:right;margin-right:6px;margin-bottom:-40px}
@@ -431,6 +431,9 @@
  .pb [data-compact=true] .pf-primary button{padding:5px 0;min-height:40px}
  .pb [data-compact=true] .pf-photo{display:none}
  .pb [data-compact=true] .pf-details b{font-size:15px}
+}
+@media(max-width:860px){
+ .pb .pb-board{align-self:stretch;width:100%}
 }
 @media(min-width:861px) and (max-height:800px){
  .pb .pb-head{margin-bottom:12px}
