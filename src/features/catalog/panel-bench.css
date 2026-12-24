@@ -50,7 +50,7 @@
 .pb-editor{display:flex;flex-direction:column;min-height:509px}
 .pb .pb-browse,.pb .pb-reset{border:1px solid var(--line);border-radius:6px;font-size:13px;color:var(--acc);padding:8px 12px;font-weight:630;white-space:nowrap}
 .pb-board h2{font-weight:750;font-size:25px;letter-spacing:.1px}
-.pb-wmode{margin:12px 0 0}
+.pb-wmode{display:flex;flex-wrap:wrap;margin:12px 0 0}
 .pb-stage,.pb-empty{margin:15px 0;background-color:#f3f7f8;background-image:radial-gradient(#cddade .8px,transparent .9px);background-size:16px 16px;border-radius:8px;border:1px solid #e2e9eb;display:grid;place-items:center;padding:12px 2px}
 .pb-empty{padding:36px 14px;min-height:300px;text-align:center}
 .pb-empty img{width:155px;max-height:170px;object-fit:contain}

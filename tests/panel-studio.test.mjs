@@ -14,6 +14,8 @@ hooks.deregister();
 const named=code=>models.find(m=>m.code===code);
 test('Model photos work on the public site without the offline preview data',()=>{
  assert.equal(panelPhotoUrl(''),'');
+ assert.equal(panelPhotoUrl(photos.K4500004),'/selection-references/panels/160.jpg');
+ assert.notEqual(photos.K4500004,photos['KJ118-4500004']);
  for(const code of ['A828','P-11110-808','K-01010-5030000','MSDD30606','AJ828','KJ118-540','MJ0111','MJ1000']){
   assert.ok(photos[code],code);
  }

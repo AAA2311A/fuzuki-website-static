@@ -1,4 +1,4 @@
-import { base, inventory, models, modules, series, terms, type Model } from './panel-layouts';
+import { base, inventory, models, modules, series, shapes, terms, type Model } from './panel-layouts';
 import { parsePanelQuery } from './panel-query';
 
 type Hit = { model: Model; extra: string[] };
@@ -96,7 +96,14 @@ function checkOption(model:Model, option:string, demand:Record<string,number>): 
 export function searchPanels(raw:string): Result {
   const direct = codeHits(raw);
   if (direct.length) return {hits:direct,options:[],unknown:'',demand:{},exclude:[],strict:false};
-  const {counts:demand, options, unknown, family, prefix, exclude, strict} = parsePanelQuery(raw);
+  // In a pasted title the description must agree with the specified model.
+  const text = raw.normalize('NFKC').trim();
+  const title = text.match(/^[a-z][a-z0-9.-]*\d(?=[\s,:+、\u4e00-\u9fff])/i)?.[0] ?? '';
+  const code = primary.has(compact(title)) ? compact(title) : '';
+  const description = code ? text.slice(title.length) : text;
+  const topSocket = /上(?:方|面)?\s*(德标(?:电源)?(?:插座)?)\s*[,、]?\s*下(?:方|面)?\s*(?=(?:双|两|2|二)\s*(?:个|路)?\s*(?:网口|RJ[\s-]*45))/i;
+  const ordered = topSocket.test(description);
+  const {counts:demand, options, unknown, family, prefix, exclude, strict} = parsePanelQuery(description.replace(topSocket,'$1 '));
   const result:Result = {hits:[], options, unknown, demand, exclude, strict};
   const required = Object.entries(demand);
   if (unknown || (family && !series.some(f=>f===family))) return {...result,unknown:unknown||family};
@@ -108,8 +115,14 @@ export function searchPanels(raw:string): Result {
       .map(({model})=>({model,extra:[]}));
     return result;
   }
-  const matches = catalogue.flatMap(({model})=>{
+  const matches = catalogue.flatMap(({model,code:entry})=>{
+    if (code && code!==entry) return [];
     if ((family && model.family!==family) || model.accessory || model.review || model.history || model.slots.includes('?')) return [];
+    if (ordered) {
+      const positions=shapes[model.shape];
+      const power=positions?.[model.slots.findIndex(id=>base(id)==='de')];
+      if (!power || !model.slots.every((id,i)=>base(id)!=='r'||(positions?.[i]?.y??0)>power.y)) return [];
+    }
     const have = inventory(model.slots);
     if (!Object.keys(have).length || exclude.some(key=>have[key])) return [];
     if (!required.every(([key,n])=>n===-1 ? !!have[key] : have[key]===n)) return [];
@@ -123,7 +136,9 @@ export function searchPanels(raw:string): Result {
     }
     return [{model,extra,pending}];
   });
-  matches.sort((a,b)=>prefixRank(a.model)-prefixRank(b.model) || a.extra.length-b.extra.length || a.pending.length-b.pending.length);
+  // Show the standard socket before the angled or coloured variants.
+  const variantRank=(m:Model)=>Number(options.includes('德标')&&!m.slots.includes('de'));
+  matches.sort((a,b)=>prefixRank(a.model)-prefixRank(b.model) || a.extra.length-b.extra.length || a.pending.length-b.pending.length || variantRank(a.model)-variantRank(b.model));
   if (matches.length) result.options = options.filter(option=>matches.some(m=>m.pending.includes(option)));
   result.hits = matches.map(({model,extra})=>({model,extra}));
   return result;
