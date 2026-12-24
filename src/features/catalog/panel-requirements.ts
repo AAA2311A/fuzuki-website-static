@@ -1,3 +1,5 @@
+import type {PanelOffer} from './panel-offers';
+
 // Only published example products can be linked. An edited request is never decoded into an SKU.
 export const families = ['A', 'P', 'W', 'KJ', 'AJ', 'K', 'M', 'AP', 'AR', 'DK', 'MJ'] as const;
 export type Family = (typeof families)[number];
@@ -60,23 +62,24 @@ export const emptyPanelDraft: PanelDraft = {
   networkType: 'unknown', usbType: 'unknown', db9Type: 'unknown', db25Type: 'unknown',
   voltage: '', protection: '', quantity: '1', notes: '',
 };
-export type PanelProducts = Record<string, { id: string; image: string }>;
+export type PanelProducts = Record<string, { id: string; image: string; offer?: PanelOffer }>;
 // Resolve products at build time against the same release as the catalogue. A missing,
 // ambiguous or changed model must not link to a similar-looking replacement.
 export function panelProducts(rows: Array<{specs: {cutout: string}; product: {
   model: string; categoryId: string; legacyPid?: string | null; thumbnail?: {url: string} | null;
-}}>): PanelProducts {
+}}>, offers:Record<string,PanelOffer>={}): PanelProducts {
   const products: PanelProducts = {};
   for(const {product} of rows) {
     const id=product.legacyPid;
-    if(product.categoryId==='panel'&&id&&/^[0-9a-f]{32}$/.test(id))products['pid:'+id]={id,image:product.thumbnail?.url||''};
+    if(product.categoryId==='panel'&&id&&/^[0-9a-f]{32}$/.test(id))products['pid:'+id]={id,image:product.thumbnail?.url||'',offer:offers[id]};
   }
   for (const { model, frame } of [...examples, {model: 'KJ118-001', frame: 'KJ' as const}]) {
     const spec = PANEL_SPECS[frame];
     const matches = rows.filter(row => row.product.categoryId === 'panel' && row.product.model === model);
     const row = matches[0];
     if (matches.length !== 1 || !row?.product.legacyPid || row.specs.cutout !== (frame==='M' ? '59x42.5mm' : spec.width + 'x' + spec.height + 'mm')) continue;
-    products[model] = { id: row.product.legacyPid, image: row.product.thumbnail?.url || '' };
+    const linked = products['pid:'+row.product.legacyPid];
+    if (linked) products[model] = linked;
   }
   return products;
 }

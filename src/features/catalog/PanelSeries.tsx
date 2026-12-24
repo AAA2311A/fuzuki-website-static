@@ -1,22 +1,27 @@
 import {primarySeries,extraSeries,seriesInfo,seriesPair,byFamily,familyCount,catalogueModels,type Series,type Model} from './panel-layouts';
 import {plate,svgURL} from './panel-art';
-import {panelPhotoUrl} from './panel-photos';
+import {panelPhoto} from './panel-photos';
+import type {PanelProducts} from './panel-requirements';
 
 const starts: Record<Series,string>={
   A:'A828',P:'P-11110-808',W:'MSDD30606',KJ:'KJ118-540',AJ:'AJ828',K:'K-02200-0970000',
   M:'M0101',AP:'AP1010110',AR:'AR03010110',DK:'MSDD51001',MJ:'MJ0111',
 };
 export const first=(f:Series)=>byFamily(f).find(m=>m.code===starts[f])!;
-export const familyTitle=(f:Series)=>f==='K'?'K · MSDD2xxxx':f==='W'?'W · MSDD3xxxx':f;
 export function localAsset(url:string){
   if(typeof window==='undefined')return url;
   const assets=(window as Window & {panelAssets?:Record<string,string>}).panelAssets;
   return assets?.[url]||url;
 }
-export function shopImage(key:string){
+export function modelPhoto(m:Model,products:PanelProducts){
+  const url=panelPhoto(m.code,m.variant,products['pid:'+m.pid]?.image);
+  if(!url)return '';
+  const key=url.split('/').pop()!.split('.')[0]!;
   const embedded=typeof window==='undefined'?undefined:(window as Window & {panelPhoto?:Record<string,string>}).panelPhoto?.[key];
-  return embedded || panelPhotoUrl(key);
+  return embedded || localAsset(url);
 }
+// A front can be verified while the order code or listing still needs review.
+export const hasFront=(m:Model)=>m.slots.length>0&&(!m.review||!!panelPhoto(m.code,m.variant));
 const thumbs = new Map<Model,string>();
 export function thumbnail(m:Model){
   if(!thumbs.has(m)){
@@ -35,10 +40,10 @@ export default function PanelSeries({active,en,choose,browse,compare,compact=fal
     const name=seriesInfo[f][en?1:0];
     const count=familyCount(f);
     return <button key={f} type="button" data-series={f} aria-pressed={active===f}
-      aria-label={`${familyTitle(f)} · ${name} · ${count} ${en?'options':'款'}`} onClick={()=>choose(f)}>
+      aria-label={`${f} · ${name} · ${count} ${en?'options':'款'}`} onClick={()=>choose(f)}>
       <img className="pf-photo" src={thumbnail(first(f))} alt="" loading="lazy"/>
       <span className="pf-details">
-        <b>{f}{!compact&&(f==='K'||f==='W')&&<i>{f==='K'?'MSDD2xxxx':'MSDD3xxxx'}</i>}</b>
+        <b>{f}</b>
         <span>{name}</span>
         <strong>{count} {en?'options':'款'}</strong>
       </span>

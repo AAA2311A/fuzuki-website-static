@@ -15,12 +15,16 @@ const numbers: Record<string, number> = {
 const amount = /^(\d+|[零单一二两双三四五六七八九十]|one|single|two|dual|double|three|triple|four|quad|five|six)\s*(?:个|路|口|只|[x*]|-ports?-?)?\s*/i;
 const negative = /^(?:不需要|不想要|不要|无需|不用|无须|不带|不含|不配|不加|不装|去掉|没有|无|without|exclude|no\b|not\b)\s*/i;
 const strict = /^(?:仅需|仅要|仅带|仅含|仅有|仅|只需要|只要|只需|只带|只含|只有|只装|只配|only\b|just\b)/i;
-const familyName = /^(?:series\s+)?(MSDD[23](?:x{4})?|DK|KJ|MJ|AJ|AP|AR|A|P|W|K|M)(?:\s*[- ]?(?:型(?:系列|号)?|系列|款|series\b)|(?=$|[^a-z0-9-]|[1-9](?:个|路|网口|usb|rj|db|dp|display|type|hdmi|电源)))/i;
+const familyName = /^(?:series\s+)?(MSDD[23](?:x{4})?|DK|KJ|MJ|AJ|AP|AR|A|P|W|K|M)(?:\s*[- ]?(?:型(?:系列|号)?|系列|款|series\b)|(?=$|[^a-z0-9-]|[1-9](?:个|路|网口|usb|rj|db|dp|display|type|hdmi|电源|lc|sc|st|光纤)))/i;
+// Match a complete connector name, including “光纤 LC” and “SC fibre”.
+// A prefix of a longer word such as Schuko or STandard is not a fibre port.
+const fibrePort = (name:string)=>new RegExp('^(?:(?:光纤|fib(?:re|er)\\b)\\s*)?'+name+'(?![a-z])(?:\\s*(?:光纤|fib(?:re|er)\\b))?', 'i');
 
 // Consume each interface as a whole before looking for the NEXT count. Thus
 // RJ451DB9 and 1网口1DB9 cannot turn 45 or 9 into an extra quantity.
 const ports: [string, RegExp][] = [
   ['r', /^(?:rj[\s-]*45|以太网(?:接口|口)?|网络接口|网线口|网口|ethernet|lan\b)/i],
+  ['lc', fibrePort('lc')], ['sc', fibrePort('sc')], ['st', fibrePort('st')],
   ['tc', /^(?:usb[\s-]*(?:type[\s-]*)?c|type[\s-]*c)/i],
   ['u', /^usb/i],
   ['d', /^(?:串口\s*)?(?:db|de|sub[\s-]*d|d[\s-]*sub)[\s-]*9(?:串口)?/i],
@@ -83,7 +87,7 @@ export function parsePanelQuery(raw: string): PanelQuery {
         key = name;
         part = part.slice(match[0].length);
         if (key === 'u') {
-          const version = part.match(/^\s*([23]\.0|[23](?![\d.]|\s*(?:个|路|网口|电源|rj|db|hdmi|usb|ethernet|type|power|vga|dp|dvi))|(?:type[\s-]*|-?)[ab](?![a-z]))/i);
+          const version = part.match(/^\s*([23]\.0|[23](?![\d.]|\s*(?:个|路|网口|电源|rj|db|hdmi|usb|ethernet|type|power|vga|dp|dvi|lc|sc|st|光纤))|(?:type[\s-]*|-?)[ab](?![a-z]))/i);
           if (version) {
             option = 'USB' + version[1]!.toUpperCase().replace(/^(?:TYPE[\s-]*|-?)([AB])$/, '-$1');
             part = part.slice(version[0].length);

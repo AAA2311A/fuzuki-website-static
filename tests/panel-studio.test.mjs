@@ -4,7 +4,7 @@ import { extname } from 'node:path';
 import { registerHooks } from 'node:module';
 import { test } from 'node:test';
 import { photos, panelPhotoUrl } from '../src/features/catalog/panel-photos.ts';
-import { layoutPresets, layoutNames, seriesPair, similarPanelPorts } from '../src/features/catalog/panel-layouts.ts';
+import { layoutPresets, layoutNames, seriesPair, similarPanelPorts, catalogueModels, slotAlternatives } from '../src/features/catalog/panel-layouts.ts';
 import { models, byFamily, primarySeries, series, exactSeries, familyCount, idOf, shapes, label, choices, findReference, modules, validSlots,inventory } from '../src/features/catalog/panel-layouts.ts';
 const hooks=registerHooks({resolve(specifier,context,resolve) {
  return resolve(specifier.startsWith('.')&&!extname(specifier)?specifier+'.ts':specifier,context);
@@ -13,6 +13,51 @@ const {plate}=await import('../src/features/catalog/panel-art.ts');
 const {trialPlate}=await import('../src/features/catalog/panel-match.ts');
 hooks.deregister();
 const named=code=>models.find(m=>m.code===code);
+test('P808 fibre panels have distinct lower middle connectors and switch as whole panels',()=>{
+ assert.equal(catalogueModels.length,235);
+ assert.equal(familyCount('P'),43);
+ const fronts=new Set();
+ const variants=['lc','sc','st'];
+ for(const part of variants){
+  const panel=named('P808-'+part.toUpperCase());
+  assert.deepEqual(panel.slots,['a',part,'u','d']);
+  assert.deepEqual(shapes[panel.shape].map(s=>s.cn),['左上','下中','左下','右侧长位']);
+  assert.deepEqual(inventory(panel.slots),{power:1,[part]:1,u:1,d:1});
+  assert.equal(panel.pid,'');
+  assert.equal(panel.review,false);
+  assert.equal(findReference(panel.slots,panel),panel);
+  panel.slots.forEach((_,i)=>assert.deepEqual(choices(panel,i),[]));
+  assert.ok(!validSlots(panel,['a','r','u','d']));
+  assert.deepEqual(slotAlternatives(panel,1,panel.slots).map(m=>m.slots[1]),variants.filter(v=>v!==part));
+  assert.ok(!choices(named('P-11110-808'),1).includes(part));
+  assert.equal(findReference(panel.slots,named('P-11110-808')),undefined);
+  fronts.add(plate(panel,panel.slots,-2));
+ }
+ assert.equal(fronts.size,3);
+});
+test('P90 horizontal fronts keep the distinct 806 and 830 layouts and disputed product IDs under review',()=>{
+ for(const [code,slots] of [['11000-809','a r - -'],['11010-806','a r - d'],['11100-830','a r u -'],['11110-808','a r u d']]){
+  const m=named('P90-'+code);
+  assert.deepEqual(m.slots,slots.split(' '));
+  assert.ok(m.review);
+  assert.match(plate(m,m.slots,-2),/translate\(249 129\).*?translate\(0 0\) rotate\(90\)/);
+ }
+ const upright=named('P-11000-809');
+ assert.ok(upright.review);
+ assert.doesNotMatch(plate(upright,upright.slots,-2),/rotate\(90\)/);
+});
+test('Changed positions do not select one of several P finishes or duplicate serial layouts',()=>{
+ const source=named('P-11110-808');
+ for(const code of ['P-11110-808','P-11110-808-M','P-11110-808-W']){
+  const panel=named(code);
+  assert.equal(findReference(panel.slots,panel),panel);
+ }
+ assert.equal(findReference(source.slots,named('P-11010-806')),undefined);
+ assert.equal(findReference(['a','r','-','d'],source),undefined);
+ // The original 809 is under review and the metal finish shares its layout.
+ assert.equal(findReference(['a','r','-','-'],source),undefined);
+ assert.equal(findReference(['a','r','u','-'],source)?.code,'P11100-830');
+});
 test('Metal families compare in both directions without substituting a model or a cutout',()=>{
  for(const [frame,target] of [['K','KJ'],['A','AJ'],['P','AJ'],['M','MJ']]){
   assert.deepEqual(seriesPair(frame),{isMetal:false,targets:[target]});
@@ -53,14 +98,27 @@ test('Model photos work on the public site without the offline preview data',()=
  assert.equal(panelPhotoUrl(''),'');
  assert.equal(panelPhotoUrl(photos.K4500004),'/selection-references/panels/160.jpg');
  assert.notEqual(photos.K4500004,photos['KJ118-4500004']);
+ for(const [code,key] of Object.entries({
+  'P808-LC':'P808LC','P808-SC':'P808SC','P808-ST':'P808ST',
+  'P90-11000-809':'P90809','P90-11010-806':'P90806','P90-11100-830':'P90830',
+  'P90-11110-808':'542','P-11000-809':'551',
+ }))assert.equal(photos[code],key,code);
  for(const code of ['A828','P-11110-808','K-01010-5030000','MSDD30606','AJ828','KJ118-540','MJ0111','MJ1000']){
   assert.ok(photos[code],code);
  }
  for(const key of new Set(Object.values(photos))){
   const path=panelPhotoUrl(key);
-  assert.match(path,/^\/selection-references\/panels\/[a-zA-Z0-9]+\.jpg$/);
+  assert.match(path,/^\/selection-references\/panels\/[a-zA-Z0-9]+\.(jpg|webp)$/);
   const bytes=readFileSync('public'+path);
-  assert.equal(bytes.readUInt16BE(),0xffd8,path);
+  if(path.endsWith('.webp')){
+   assert.equal(bytes.toString('ascii',0,4),'RIFF',path);
+   assert.equal(bytes.toString('ascii',8,12),'WEBP',path);
+   assert.match(bytes.toString('ascii',12,16),/^VP8[ LX]$/,path);
+   assert.equal(bytes.readUInt32LE(4)+8,bytes.length,path);
+  }else{
+   assert.equal(bytes.readUInt16BE(),0xffd8,path);
+   assert.equal(bytes[2],0xff,path);
+  }
  }
 });
 test('Panel shortcuts keep AJ, KJ and MJ alongside the four other main series',()=>{
