@@ -94,16 +94,21 @@ const filterGroups = [
     )}
     <header class="public-page-heading mb-7">
       <h1>{english ? 'Industrial product catalogue' : '工业产品选型目录'}</h1>
-      <a
-        class="catalog-assistant"
-        href={`/selection?${new URLSearchParams({
-          locale: query.locale,
-          ...(releaseId && { releaseId }),
-          ...(query.q && { question: query.q }),
-        })}`}
-      >
-        {english ? 'Selection assistant' : '智能选型'} <span aria-hidden="true">→</span>
-      </a>
+      <div class="catalog-shortcuts">
+        <a class="catalog-configure" href={english ? '/configure?locale=en' : '/configure'}>
+          {english ? 'Custom panels' : '组合面板定制'} <span aria-hidden="true">→</span>
+        </a>
+        <a
+          class="catalog-assistant"
+          href={`/selection?${new URLSearchParams({
+            locale: query.locale,
+            ...(releaseId && { releaseId }),
+            ...(query.q && { question: query.q }),
+          })}`}
+        >
+          {english ? 'Selection assistant' : '智能选型'} <span aria-hidden="true">→</span>
+        </a>
+      </div>
     </header>
     <div class="product-flow-types flex mb-5 flex-wrap gap-2">
       {categories.map((option) => (

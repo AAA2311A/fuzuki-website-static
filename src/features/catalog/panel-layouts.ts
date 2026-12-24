@@ -434,16 +434,52 @@ for(const [f,code,cn,en] of historyRows){
 }
 export const catalogueModels = models.filter(m=>!m.history&&!m.template&&!m.accessory);
 export const familyCount=(f:Series)=>catalogueModels.filter(m=>m.family===f).length;
-// These are request positions, not interchangeable parts. A standard-plate choice never
-// authorizes a different cutout. Special combinations are selected as whole examples.
+// A requested port is not a claim of mechanical compatibility. Keep socket,
+// switch and signal positions separate, even on inserts with the same outline.
+const insertFamilies = new Set<Series>(['K','W','KJ','MJ']);
+const sockets = new Set(['a','p','g','f','us','de','uk','fr','ch','iec']);
+function portGroup(part:string) {
+  const type=base(part);
+  if(sockets.has(type)||type.startsWith('pin'))return 'power';
+  if(['lamp','reset','sw'].includes(type))return 'switch';
+  return 'signal';
+}
+const insertPatterns = catalogueModels.filter(m=>insertFamilies.has(m.family)&&!m.review&&m.slots.length);
+function insertChoices(m:Model,i:number) {
+  const part=m.slots[i]!;
+  if(m.review||part==='?')return [];
+  const group=portGroup(part);
+  const options=new Set(['-',part]);
+  for(const other of insertPatterns){
+    if(other.family!==m.family||other.shape!==m.shape)continue;
+    const key=other.slots[i]!;
+    if(key!=='?'&&portGroup(key)===group)options.add(key);
+  }
+  // Common signal requests on a small bay; longer connectors use their
+  // own positions. Preserve the MJ top serial bay and the single socket.
+  if(['r','u','u3','b','-'].includes(part)){
+    for(const key of ['r','c5','c6','u','u3'])options.add(key);
+  }
+  if(['d','v','l'].includes(base(part))){
+    const key=base(part);
+    options.add(key);
+    terms.forEach((_,j)=>options.add(key+(j+1)));
+  }
+  if(m.family==='MJ'&&m.shape==='M1'){
+    for(const key of ['g','f','us','de','uk'])options.add(key);
+  }
+  return [...options];
+}
 export function choices(model:Model,i:number) {
   const {family:f,shape}=model;
+  if(!model.slots[i]||model.history||model.accessory)return [];
   const serial=(keys:string[]) => keys.flatMap(k=>[k,...terms.slice(0,f==='AJ'?5:6).map((_,j)=>k+(j+1))]);
   if(shape==='W6'||shape==='W4') {
     if(shape==='W4' && i===4) return ['cnp','usp'];
     return ['-',...signals,...serial(['d','v','l'])];
   }
-  if(['KJ','K','M','MJ','DK','W'].includes(f)||shape==='A90'||model.accessory) return [];
+  if(insertFamilies.has(f))return insertChoices(model,i);
+  if(['M','DK'].includes(f)||shape==='A90') return [];
   if(i===3) return ['-',...serial(['d','l'])];
   if(f==='AR'||(f==='AP'&&i!==0))return ['-',...signals];
   if(i===0) return ['-','a','g','f','de','uk','us'];
@@ -461,7 +497,7 @@ export const posName=(s:Position,en:boolean)=>en?s.en:s.cn;
 export const byFamily=(family:Series)=>models.filter(m=>m.family===family);
 export function listedSlots(m:Model,en=false) {
   if(m.shape==='unknown')return unplaced[m.code]![en?1:0]!;
-  if(m.code==='P-00000')return en?'Blank panel':'带孔堵空面板';
+  if(m.code==='P-00000'&&m.slots.every(k=>k==='-'))return en?'Blank panel':'带孔堵空面板';
   if(m.accessory) return m.family==='KJ'?(en?'Frame only':'单独外框'):(en?'Back box only':'单独安装盒');
   if(!m.slots.length)return en?'Verify layout':'布局待核';
   const counts=new Map<string,number>();
@@ -488,18 +524,23 @@ export function sameSlots(a:string[],b:string[]) {
 export function slotAlternatives(m:Model,i:number,slots:string[]) {
   const pos=shapes[m.shape]?.[i];
   if(!pos)return [];
-  const locked=['KJ','K','M','MJ','DK'].includes(m.family)||m.shape==='W'||m.shape==='W2'||m.shape==='W3';
+  const compareInserts=['KJ','K','M','MJ','DK'].includes(m.family);
+  const standardW=m.family==='W'&&['W','W2','W3'].includes(m.shape);
   const related=byFamily(m.family).filter(other=>{
     if(other.review||other.template||other.accessory||idOf(m)===idOf(other))return false;
     const otherPos=shapes[other.shape]!.findIndex(p=>p.cn===pos.cn);
     if(otherPos<0||other.slots[otherPos]===slots[i]) return false;
-    return locked ? (['KJ','K','M','MJ','DK'].includes(m.family)||['W','W2','W3'].includes(other.shape)) : m.shape===other.shape;
+    return compareInserts || (standardW?['W','W2','W3'].includes(other.shape):m.shape===other.shape);
   });
   const distance=(r:Model)=>Number(r.shape!==m.shape)*6+r.slots.filter((k,j)=>slots[j]!==k).length;
   return related.sort((a,b)=>distance(a)-distance(b));
 }
 export function findReference(slots:string[],m:Model) {
   if(sameSlots(slots,m.slots))return m;
+  if(insertFamilies.has(m.family)){
+    const matches=insertPatterns.filter(candidate=>candidate.family===m.family&&candidate.shape===m.shape&&sameSlots(slots,candidate.slots));
+    return matches.length===1?matches[0]:undefined;
+  }
   return byFamily(m.family).find(candidate=>candidate.shape===m.shape&&!candidate.review&&!candidate.template&&sameSlots(slots,candidate.slots));
 }
 export function validSlots(m:Model,values:unknown):values is string[] {
@@ -510,14 +551,14 @@ export function positionNote(m:Model,i:number,en:boolean){
   const t=(cn:string,english:string)=>en?english:cn;
   if(m.accessory)return t('此项为配件，不含接口。','Accessory only. No connectors included.');
   if(m.shape==='A90')return t('此款电源横向安装，修改布局需要另核整板。','Horizontal power socket. Verify any change to the assembly.');
-  if(f==='MJ')return t('金属检修款独立选型。接口方向与 M 系列不同，安装尺寸需另核。','Metal mini panel. Check the cutout and connector orientation separately.');
+  if(insertFamilies.has(f)&&m.review)return t('此款布局待核，请另选有明确位置的型号进行定制。','Layout unverified. Choose a model with confirmed positions to customize.');
+  if(f==='MJ')return t('当前选择用于定制询价。金属检修款需另核方向和开孔尺寸。','For a custom quote. Verify orientation and cutout for the metal mini panel.');
   if(f==='M')return t('迷你款按整板选择。中央插座版、信号版和充电版分别选型。','Choose a complete mini assembly. Signal, socket and charging inserts are distinct.');
   if(f==='DK')return t('双框需分别注明左右两侧的接口和方向。此处按整套实物展示。','Confirm the contents of each bay. Shown as a complete assembly.');
-  if(f==='K')return t('标准分体款按整块内芯选择。带线与不带线的版本需单独核对。','Select a whole insert. Check the cable version separately.');
-  if(f==='KJ')return t('按整块内芯选型。下方列出该位置有不同接口的内芯，换款后同步更新整板。','Select a complete insert. Changing the insert replaces the whole layout.');
+  if(f==='K'||f==='KJ')return t('只改当前位，其余位置保留。定制内芯的开孔和接线需核图。','Edit one position at a time. Verify the insert cutout and wiring before ordering.');
   if(f==='W'){
     if(m.shape==='W4'||m.shape==='W6')return t('六位版带电源时，下中和右下合并为一个电源位。D-Sub 的安装方向和占位需核图。','Power takes both lower middle and right slots. Check D-Sub fit and clearance.');
-    return t('按实物整板切换。需要自由组合时，选择上方的六位版或四信号＋电源。','These are complete assemblies. For individual modules choose the 6-slot or 4 + power layout.');
+    return t('只改当前位。要改变位置数，请在面板上方切换布局。','Edit this position or select a different layout above the panel.');
   }
   if(i===3)return t('长位共用，DB9 与 DB25 二选一。特殊款需要整板切换。','DB9 and DB25 share this bay. Special models use a different plate.');
   if(f==='AR'||(f==='AP'&&i>0))return t('按样本编号选信号模块。相邻接头与背部出线空间需另核。','Select a numbered module. Check plug clearance and rear cable routing.');

@@ -15,7 +15,7 @@ export default function SelectionGuide() {
         modelHelp: 'Find pictures, specifications and files',
         cutout: 'Select by panel opening',
         cutoutHelp: 'Check round or rectangular RJ45 cutouts',
-        configure: 'Plan a combination panel',
+        configure: 'Custom panels',
         configureHelp: 'Choose interfaces and prepare a request',
         check: 'Three things to check',
         steps: [
@@ -40,7 +40,7 @@ export default function SelectionGuide() {
         modelHelp: '查图片、参数和产品资料',
         cutout: '按开孔找产品',
         cutoutHelp: '对照圆孔、矩形孔尺寸选网口',
-        configure: '组合面板需求',
+        configure: '组合面板定制',
         configureHelp: '选接口、填尺寸，整理定制需求',
         check: '选型先确认这三件事',
         steps: [
