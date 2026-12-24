@@ -14,6 +14,16 @@ const { searchPanels: search } = await import('../src/features/catalog/panel-mat
 hooks.deregister();
 
 const codes = raw=>search(raw).hits.map(hit=>hit.model.code);
+test('Metal panel queries honor A and P separately, without changing shielding or model searches',()=>{
+ for(const [text,target] of [['A金属款','AJ'],['P 系列的金属面板','AJ'],['A/P 金属款','AJ'],['K金属版','KJ'],['MSDD2xxxx 金属款','KJ'],['M metal panel','MJ']]){
+  assert.deepEqual(codes(text),codes(target),text);
+ }
+ assert.deepEqual(codes('AP金属款'),[]);
+ assert.deepEqual(codes('W金属款'),[]);
+ assert.deepEqual(codes('K4500004'),['K4500004']);
+ assert.ok(search('K 金属屏蔽 双网口').hits.every(h=>h.model.family==='K'));
+ assert.ok(!codes('K金属网口').some(v=>v.startsWith('KJ')));
+});
 
 test('one RJ45 and one DB9 reports real extra sockets and respects exclusions',()=>{
   const q=search('1网口 1db9');

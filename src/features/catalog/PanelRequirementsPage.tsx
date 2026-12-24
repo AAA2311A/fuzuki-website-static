@@ -139,7 +139,7 @@ function CountRequest({ locale, products, back, initial }: {locale: string; prod
         </div>
         <PanelSeries en={en} active={draft.frame} choose={frame=>{
           if(frame!==draft.frame)setDraft(changeFamily(draft,frame));
-        }} browse={()=>back(true)}/>
+        }} compare={frame=>setDraft({...draft,frame,model:''})} browse={()=>back(true)}/>
         <div className="pc-work">
           <section className="pc-view">
             <div className="pc-view-title">

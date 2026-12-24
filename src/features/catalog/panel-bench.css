@@ -467,3 +467,20 @@
 @media(min-width:861px) and (max-height:800px){
  .pb .pb-layouts+.pb-stage .pb-face{max-width:420px}
 }
+.pf-pair{display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px;margin-top:8px;font-size:13px;color:#475b67}
+.pf-pair button{display:inline-flex;gap:6px;align-items:center;min-height:34px;padding:4px 9px;border:1px solid #b5d7cc;border-radius:7px;background:#f4fbf8;color:#005b48;line-height:1.25}
+.pf-pair button b{font-weight:750}
+.pf-pair button span{font-size:18px;line-height:1}
+.pf-pair button:is(:hover,:focus-visible){border-color:#00795c;background:#e4f5ee}
+.pb-compare{display:flex;gap:3px 12px;flex-wrap:wrap;margin-top:10px;background:#f1f6f8;padding:8px 10px;border-radius:7px;color:#3b5360;font-size:13px}
+.pb-similar{margin-left:6px;color:#006750}
+@media(max-width:600px){
+ .pf-pair{gap:4px 6px;font-size:12px;margin-top:6px}
+ .pf-pair button{gap:4px;padding:4px 6px}
+ .pb-compare{font-size:12px;line-height:1.5}
+}
+@media(min-width:861px) and (max-height:800px){
+ .pb .pf-pair{margin-top:4px}
+ .pb .pf-pair button{min-height:30px}
+ .pb .pf-picker:has(.pf-pair)+.pb-grid .pb-face{max-width:380px}
+}

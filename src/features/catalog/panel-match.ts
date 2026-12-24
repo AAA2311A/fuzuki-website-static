@@ -1,4 +1,4 @@
-import { base, inventory, models, modules, series, shapes, terms, type Model } from './panel-layouts';
+import { base, inventory, metalSeriesQuery, models, modules, series, shapes, terms, type Model } from './panel-layouts';
 import { parsePanelQuery } from './panel-query';
 
 type Hit = { model: Model; extra: string[] };
@@ -97,7 +97,7 @@ export function searchPanels(raw:string): Result {
   const direct = codeHits(raw);
   if (direct.length) return {hits:direct,options:[],unknown:'',demand:{},exclude:[],strict:false};
   // In a pasted title the description must agree with the specified model.
-  const text = raw.normalize('NFKC').trim();
+  const text = metalSeriesQuery(raw)??raw.normalize('NFKC').trim();
   const title = text.match(/^[a-z][a-z0-9.-]*\d(?=[\s,:+、\u4e00-\u9fff])/i)?.[0] ?? '';
   const code = primary.has(compact(title)) ? compact(title) : '';
   const description = code ? text.slice(title.length) : text;

@@ -5,7 +5,7 @@ import {plate,svgURL} from './panel-art';
 import {searchPanels,trialPlate} from './panel-match';
 import {
   series,extraSeries,exactSeries,seriesInfo,layoutPresets,layoutNames,inventory,idOf,models,codeLabel,label,posName,shapes,choices,
-  validSlots,slotAlternatives,listedSlots,positionNote,samplePage,findReference,
+  validSlots,slotAlternatives,listedSlots,positionNote,samplePage,findReference,seriesPair,similarPanelPorts,
   type Series,type Model,
 } from './panel-layouts';
 import type {PanelProducts} from './panel-requirements';
@@ -70,6 +70,10 @@ export default function PanelBench({locale,products,manual,showAll=false,startSe
  const finder=useRef<HTMLDivElement>(null);
  const f=source.family;
  const meta=seriesInfo[f];
+ const comparing=catalog&&!historyOnly&&catalogScope&&seriesPair(f)?.targets.includes(catalogScope)?catalogScope:undefined;
+ const cutout=(family:Series)=>seriesInfo[family][2]?seriesInfo[family][2]+' mm':t('开孔待核','To confirm');
+ const similar=comparing?new Set(library.filter(m=>similarPanelPorts(source,slots,m))):undefined;
+ if(similar?.size)library.sort((a,b)=>Number(similar.has(b))-Number(similar.has(a)));
  const spots=shapes[source.shape]!;
  const pos=spots[at];
  const matched=findReference(slots,source);
@@ -289,17 +293,21 @@ export default function PanelBench({locale,products,manual,showAll=false,startSe
     </div>}
    </div>
   </header>
-  <PanelSeries compact={folded} active={f} en={en} choose={k=>{if(k!==f)choose(first(k));else setFolded(true);focusBoard()}} browse={()=>browse()}/>
+  <PanelSeries compact={folded} active={f} en={en} choose={k=>{if(k!==f)choose(first(k));else setFolded(true);focusBoard()}} compare={k=>browse(k)} browse={()=>browse()}/>
   {catalog&&<section className="pf-library">
     <header><button aria-pressed={!historyOnly} onClick={()=>setHistoryOnly(false)}>{t('面板规格','Catalogue')} · {total}</button>
       <button aria-pressed={historyOnly} onClick={()=>setHistoryOnly(true)}>{t('历史料号','Legacy codes')} · {historical.length}</button>
       <button onClick={()=>{setCatalog(false);focusBoard()}}>{t('收起','Close')} ×</button></header>
     <div className="pb-filters">{(['',...series] as const).map(v=><button key={v} aria-pressed={catalogScope===v} onClick={()=>setCatalogScope(v)}>{v||t('全部','All')}</button>)}</div>
     <label><input type="search" value={codeFilter} placeholder={t('在列表中筛选型号或接口','Filter by code or port')} onChange={e=>setCodeFilter(e.target.value)}/><b>{library.length} {t('条','results')}{accessories.length>0&&' + '+accessories.length+t(' 件配件',' accessories')}</b></label>
+    {comparing&&<div className="pb-compare" role="status">
+      <b>{t('参考开孔','Cutouts')} · {f} {cutout(f)} → {comparing} {cutout(comparing)}</b>
+      <span>{t('选定型号前请核对开孔、接口位置和接线。','Check cutouts, port positions and wiring before selecting a model.')}</span>
+    </div>}
     {historyOnly&&<p>{t('历史料号仅供询证。位置和在售情况待核，不会按接口自动推荐。','Legacy codes for reference. Layout and availability unverified.')}</p>}
     <div className="pb-models">{library.map(m=><button key={idOf(m)} data-pick={m.code} aria-pressed={!!matched&&idOf(matched)===idOf(m)} onClick={()=>{choose(m);focusBoard()}}>
       {!!m.slots.length&&!m.review&&<img width="42" height="60" alt="" loading="lazy" src={thumbnail(m)}/>}
-      <span><small>{m.family} {status(m)}</small><b>{brief(m,en)}</b><small>{listedSlots(m,en)}</small></span>
+      <span><small>{m.family} {status(m)}{similar?.has(m)&&<strong className="pb-similar">{t('接口组合相近','Similar ports')}</strong>}</small><b>{brief(m,en)}</b><small>{listedSlots(m,en)}</small></span>
     </button>)}</div>
     {accessories.map(m=><button key={m.code} data-accessory={m.code} className="pb-browse" onClick={()=>{choose(m);focusBoard()}}>{t('配件','Accessory')} · {m.code} · {listedSlots(m,en)}</button>)}
     {!library.length&&!accessories.length&&<p>{t('没有相符的条目，请换关键词或系列。','No results. Change the filter or series.')}</p>}

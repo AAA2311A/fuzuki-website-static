@@ -191,7 +191,7 @@ export function panelSketch(draft: PanelDraft, english = false): string {
   const cols = keys.length < 2 ? 1 : keys.length <= 4 ? 2 : 3;
   const rows = Math.max(1,Math.ceil(Math.min(keys.length,12)/cols));
   const title = english ? 'Layout request · not to scale' : '需求示意 · 不按比例';
-  const metal = draft.frame==='KJ'||draft.frame==='AJ';
+  const metal = draft.frame==='KJ'||draft.frame==='AJ'||draft.frame==='MJ';
   const width = cols===3?270:draft.frame==='W'?218:180;
   const edge = (300-width)/2;
   const scale = rows===4?0.72:rows===3?0.87:1;

@@ -4,12 +4,36 @@ export const extraSeries = ['M','AP','AR','DK'] as const;
 export const series = [...primarySeries, ...extraSeries] as const;
 export type Series = typeof series[number];
 
+// Family relationships only. Cutouts, slot order and part numbers remain
+// specific to the selected model, including the two different AJ counterparts.
+const metalGroups:ReadonlyArray<{metal:Series;standard:Series[]}>= [
+  {metal:'KJ',standard:['K']},
+  {metal:'AJ',standard:['A','P']},
+  {metal:'MJ',standard:['M']},
+];
+export function seriesPair(frame:string){
+  for(const {metal,standard} of metalGroups){
+    if(frame===metal)return {isMetal:true,targets:standard};
+    if(standard.some(f=>f===frame))return {isMetal:false,targets:[metal]};
+  }
+}
+
+// Only interpret an explicit request for a metal panel. “金属网口” describes
+// an interface, and “AP” is a series in its own right.
+export function metalSeriesQuery(value:string):Series|undefined {
+  const token=value.normalize('NFKC').toUpperCase().replace(/\s+/g,'');
+  const key=token.match(/^([A-Z]{1,2}|A\/P|P\/A|MSDD2(?:XXXX)?)(?:系列|SERIES)?(?:的)?(?:金属(?:版|款|面板|外壳)?|METAL(?:PANEL|VERSION)?)$/)?.[1];
+  if(!key)return;
+  const family=key==='A/P'||key==='P/A'?'A':key.startsWith('MSDD2')?'K':key;
+  return metalGroups.find(g=>g.metal===family||g.standard.some(s=>s===family))?.metal;
+}
+
 // Treat a complete series code as a filter. For example, "K" must not match KJ.
 export function exactSeries(value:string):Series|undefined {
   const key=value.normalize('NFKC').trim().toUpperCase().replace(/^(?:SERIES\s+)/,'').replace(/\s*(?:系列|SERIES)$/,'');
   if (/^MSDD2(?:XXXX)?$/.test(key)) return 'K';
   if (/^MSDD3(?:XXXX)?$/.test(key)) return 'W';
-  return series.find(f=>f===key);
+  return series.find(f=>f===key)??metalSeriesQuery(value);
 }
 export const seriesInfo = {
   A: ['电源下置','Lower power','55 × 90.5','04'],
@@ -540,6 +564,15 @@ export function inventory(slots:string[]) {
 }
 export function sameSlots(a:string[],b:string[]) {
   return a.length===b.length && a.every((k,i)=>k===b[i]);
+}
+// Sort related models by interface mix, never infer a replacement SKU.
+export function similarPanelPorts(source:Model,slots:string[],candidate:Model){
+  if(!seriesPair(source.family)?.targets.includes(candidate.family))return false;
+  if([source,candidate].some(m=>m.review||m.accessory||m.history||m.template))return false;
+  if(slots.includes('?')||candidate.slots.includes('?'))return false;
+  const ports=(values:string[])=>values.filter(v=>v!=='-').map(base).sort();
+  const required=ports(slots);
+  return required.length>0&&sameSlots(required,ports(candidate.slots));
 }
 export function slotAlternatives(m:Model,i:number,slots:string[]) {
   const pos=shapes[m.shape]?.[i];

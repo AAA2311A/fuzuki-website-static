@@ -1,4 +1,4 @@
-import {primarySeries,extraSeries,seriesInfo,byFamily,familyCount,catalogueModels,type Series,type Model} from './panel-layouts';
+import {primarySeries,extraSeries,seriesInfo,seriesPair,byFamily,familyCount,catalogueModels,type Series,type Model} from './panel-layouts';
 import {plate,svgURL} from './panel-art';
 import {panelPhotoUrl} from './panel-photos';
 
@@ -27,9 +27,10 @@ export function thumbnail(m:Model){
 }
 // Each preview uses the same front drawing as the editor, without callouts.
 // The reference photograph stays with the specific model, not its whole family.
-export default function PanelSeries({active,en,choose,browse,compact=false}:{
-  active:string;en:boolean;choose:(f:Series)=>void;browse:()=>void;compact?:boolean
+export default function PanelSeries({active,en,choose,browse,compare,compact=false}:{
+  active:string;en:boolean;choose:(f:Series)=>void;browse:()=>void;compare:(f:Series)=>void;compact?:boolean
 }){
+  const pair=seriesPair(active);
   const option=(f:Series)=>{
     const name=seriesInfo[f][en?1:0];
     const count=familyCount(f);
@@ -47,6 +48,13 @@ export default function PanelSeries({active,en,choose,browse,compact=false}:{
     <nav className="pf-gallery pf-primary" aria-label={en?'Main series':'主要系列'}>
       {primarySeries.map(option)}
     </nav>
+    {pair&&<div className="pf-pair">
+      <span>{active}{pair.isMetal?(en?' · Standard':' 对应系列'):(en?' · Metal':' 对应金属款')}</span>
+      {pair.targets.map(target=><button key={target} type="button" data-counterpart={target}
+        onClick={()=>compare(target)}>
+        <b>{target}</b> {seriesInfo[target][en?1:0]} <span aria-hidden="true">›</span>
+      </button>)}
+    </div>}
     {!compact&&<>
       <div className="pf-categories">
         <b>{en?'Mini & more':'迷你与扩展'}</b>

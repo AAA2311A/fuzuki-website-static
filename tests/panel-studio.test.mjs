@@ -4,7 +4,7 @@ import { extname } from 'node:path';
 import { registerHooks } from 'node:module';
 import { test } from 'node:test';
 import { photos, panelPhotoUrl } from '../src/features/catalog/panel-photos.ts';
-import { layoutPresets, layoutNames } from '../src/features/catalog/panel-layouts.ts';
+import { layoutPresets, layoutNames, seriesPair, similarPanelPorts } from '../src/features/catalog/panel-layouts.ts';
 import { models, byFamily, primarySeries, series, exactSeries, familyCount, idOf, shapes, label, choices, findReference, modules, validSlots,inventory } from '../src/features/catalog/panel-layouts.ts';
 const hooks=registerHooks({resolve(specifier,context,resolve) {
  return resolve(specifier.startsWith('.')&&!extname(specifier)?specifier+'.ts':specifier,context);
@@ -13,6 +13,27 @@ const {plate}=await import('../src/features/catalog/panel-art.ts');
 const {trialPlate}=await import('../src/features/catalog/panel-match.ts');
 hooks.deregister();
 const named=code=>models.find(m=>m.code===code);
+test('Metal families compare in both directions without substituting a model or a cutout',()=>{
+ for(const [frame,target] of [['K','KJ'],['A','AJ'],['P','AJ'],['M','MJ']]){
+  assert.deepEqual(seriesPair(frame),{isMetal:false,targets:[target]});
+  assert.ok(seriesPair(target).targets.includes(frame));
+  assert.ok(seriesPair(target).isMetal);
+  assert.equal(exactSeries(frame+'系列金属款'),target);
+ }
+ assert.deepEqual(seriesPair('AJ').targets,['A','P']);
+ for(const f of ['W','AP','AR','DK','custom'])assert.equal(seriesPair(f),undefined);
+ for(const [left,right] of [['K4500004','KJ118-4500004'],['A828','AJ828'],['P-11110-808','AJ828'],['M0111','MJ0111']]){
+  const a=named(left),b=named(right);
+  assert.ok(similarPanelPorts(a,a.slots,b));
+  assert.ok(similarPanelPorts(b,b.slots,a));
+  assert.equal(findReference(a.slots,a),a);
+  assert.equal(findReference(b.slots,b),b);
+ }
+ const k=named('K4500004');
+ assert.ok(!similarPanelPorts(k,['de','r','u'],named('KJ118-4500004')));
+ assert.ok(!similarPanelPorts(k,k.slots,named('K4510004')));
+ assert.ok(!similarPanelPorts(k,k.slots,{...named('KJ118-4500004'),review:true}));
+});
 test('Layout cards cover the supported positions and only use examples from their own family',()=>{
  for(const [f,n] of [['K',9],['KJ',7],['W',5],['MJ',2],['M',3]]){
   const cards=layoutPresets(f);
