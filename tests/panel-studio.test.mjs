@@ -4,6 +4,7 @@ import { extname } from 'node:path';
 import { registerHooks } from 'node:module';
 import { test } from 'node:test';
 import { photos, panelPhotoUrl } from '../src/features/catalog/panel-photos.ts';
+import { layoutPresets, layoutNames } from '../src/features/catalog/panel-layouts.ts';
 import { models, byFamily, primarySeries, series, exactSeries, familyCount, idOf, shapes, label, choices, findReference, modules, validSlots,inventory } from '../src/features/catalog/panel-layouts.ts';
 const hooks=registerHooks({resolve(specifier,context,resolve) {
  return resolve(specifier.startsWith('.')&&!extname(specifier)?specifier+'.ts':specifier,context);
@@ -12,6 +13,21 @@ const {plate}=await import('../src/features/catalog/panel-art.ts');
 const {trialPlate}=await import('../src/features/catalog/panel-match.ts');
 hooks.deregister();
 const named=code=>models.find(m=>m.code===code);
+test('Layout cards cover the supported positions and only use examples from their own family',()=>{
+ for(const [f,n] of [['K',9],['KJ',7],['W',5],['MJ',2],['M',3]]){
+  const cards=layoutPresets(f);
+  assert.equal(cards.length,n);
+  const available=byFamily(f).filter(m=>!m.review&&!m.accessory&&!m.history&&m.slots.length);
+  assert.deepEqual(new Set(cards.map(m=>m.shape)),new Set(available.map(m=>m.shape)));
+  for(const m of cards){
+   assert.ok(layoutNames[m.shape].every(Boolean));
+   assert.ok(available.includes(m));
+   assert.equal(shapes[m.shape].length,m.slots.length);
+  }
+ }
+ assert.deepEqual(layoutPresets('K').slice(0,3).map(m=>m.code),['K-02200-0970000','K4500004','MSDD20555']);
+ assert.equal(layoutPresets('KJ')[1].code,'KJ118-4500004');
+});
 test('Model photos work on the public site without the offline preview data',()=>{
  assert.equal(panelPhotoUrl(''),'');
  assert.equal(panelPhotoUrl(photos.K4500004),'/selection-references/panels/160.jpg');
