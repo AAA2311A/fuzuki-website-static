@@ -1,0 +1,59 @@
+import {primarySeries,extraSeries,seriesInfo,byFamily,familyCount,catalogueModels,type Series,type Model} from './panel-layouts';
+import {plate,svgURL} from './panel-art';
+import {panelPhotoUrl} from './panel-photos';
+
+const starts: Record<Series,string>={
+  A:'A828',P:'P-11110-808',W:'MSDD30606',KJ:'KJ118-540',AJ:'AJ828',K:'K-02200-0970000',
+  M:'M0101',AP:'AP1010110',AR:'AR03010110',DK:'MSDD51001',MJ:'MJ0111',
+};
+export const first=(f:Series)=>byFamily(f).find(m=>m.code===starts[f])!;
+export const familyTitle=(f:Series)=>f==='K'?'K · MSDD2xxxx':f==='W'?'W · MSDD3xxxx':f;
+export function localAsset(url:string){
+  if(typeof window==='undefined')return url;
+  const assets=(window as Window & {panelAssets?:Record<string,string>}).panelAssets;
+  return assets?.[url]||url;
+}
+export function shopImage(key:string){
+  const embedded=typeof window==='undefined'?undefined:(window as Window & {panelPhoto?:Record<string,string>}).panelPhoto?.[key];
+  return embedded || panelPhotoUrl(key);
+}
+const thumbs = new Map<Model,string>();
+export function thumbnail(m:Model){
+  if(!thumbs.has(m)){
+    const view=m.family==='DK'?'140 48 280 260':m.family==='M'||m.family==='MJ'?'165 38 230 286':'155 0 250 360';
+    thumbs.set(m,svgURL(plate(m,m.slots,-2).replace('0 0 560 360',view)));
+  }
+  return thumbs.get(m)!;
+}
+// Each preview uses the same front drawing as the editor, without callouts.
+// The reference photograph stays with the specific model, not its whole family.
+export default function PanelSeries({active,en,choose,browse,compact=false}:{
+  active:string;en:boolean;choose:(f:Series)=>void;browse:()=>void;compact?:boolean
+}){
+  const option=(f:Series)=>{
+    const name=seriesInfo[f][en?1:0];
+    const count=familyCount(f);
+    return <button key={f} type="button" data-series={f} aria-pressed={active===f}
+      aria-label={`${familyTitle(f)} · ${name} · ${count} ${en?'options':'款'}`} onClick={()=>choose(f)}>
+      <img className="pf-photo" src={thumbnail(first(f))} alt="" loading="lazy"/>
+      <span className="pf-details">
+        <b>{f}{!compact&&(f==='K'||f==='W')&&<i>{f==='K'?'MSDD2xxxx':'MSDD3xxxx'}</i>}</b>
+        <span>{name}</span>
+        <strong>{count} {en?'options':'款'}</strong>
+      </span>
+    </button>;
+  };
+  return <section className="pf-picker" data-compact={compact} id="pf-series" aria-label={en?'Panel series':'面板系列'}>
+    <nav className="pf-gallery pf-primary" aria-label={en?'Main series':'主要系列'}>
+      {primarySeries.map(option)}
+    </nav>
+    {!compact&&<>
+      <div className="pf-categories">
+        <b>{en?'Mini & more':'迷你与扩展'}</b>
+        <button type="button" data-all-models onClick={browse}>{en?'All models':'全部规格'} · {catalogueModels.length} ↗</button>
+      </div>
+      <nav className="pf-gallery" aria-label={en?'Mini & more':'迷你与扩展'}>{extraSeries.map(option)}</nav>
+      <p>{en?'Example front views. Select a series, then check the exact model.':'图示为各系列的参考款，选择后可查看具体型号。'}</p>
+    </>}
+  </section>;
+}
