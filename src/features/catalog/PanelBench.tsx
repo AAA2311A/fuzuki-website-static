@@ -4,7 +4,7 @@ import CopyableSummary from './JourneySummary';
 import {plate,svgURL} from './panel-art';
 import {searchPanels,trialPlate} from './panel-match';
 import {
-  series,extraSeries,exactSeries,seriesInfo,byFamily,idOf,models,codeLabel,label,posName,shapes,choices,
+  series,extraSeries,exactSeries,seriesInfo,layoutPresets,layoutNames,inventory,idOf,models,codeLabel,label,posName,shapes,choices,
   validSlots,slotAlternatives,listedSlots,positionNote,samplePage,findReference,
   type Series,type Model,
 } from './panel-layouts';
@@ -83,9 +83,15 @@ export default function PanelBench({locale,products,manual,showAll=false,startSe
  const options=choices(source,at);
  const related=slotAlternatives(source,at,slots);
  const locked=options.length===0;
- const presets=byFamily(f).filter(m=>!m.history);
+ const [allLayouts,setAllLayouts]=useState(false);
+ const presets=layoutPresets(f);
+ const activeLayout=presets.find(m=>m.shape===source.shape&&
+   (!['KJD','KJ','KJ1','M1'].includes(m.shape)||!!inventory(slots).power));
+ const visibleLayouts=allLayouts?presets:activeLayout&&!presets.slice(0,3).includes(activeLayout)
+   ?[...presets.slice(0,2),activeLayout]:presets.slice(0,3);
  const legacyCount=historical.filter(m=>m.family===f).length;
  const choose=(m:Model,focus?:number)=>{
+   setAllLayouts(false);
    setCatalog(false);setFolded(true);setReviewing(false);setMore(false);setSource(m);setSlots(m.slots);setAt(focus!==undefined&&shapes[m.shape]?.[focus]?focus:['A','AJ','P','AP','AR'].includes(m.family)?1:0);
    setFilter('');setOpen(false);setQuery('');setScope('');setHint('');setShown('');
  };
@@ -307,13 +313,19 @@ export default function PanelBench({locale,products,manual,showAll=false,startSe
       <button className="pb-browse" data-family-models={f} onClick={()=>browse(f)}>{t('选型号','Models')} · {familyCount(f)} ▾</button>
      </div>
     </header>
-    {f==='W'&&<div className="pb-wmode">{[['MSDD30606',t('常规款','Standard')],['@W6',t('六信号','6 signals')],['@W4',t('四信号＋电源','4 signals + AC')]].map(([key,text])=><button key={key} aria-pressed={key==='MSDD30606'?['W','W2','W3'].includes(source.shape):source.shape===key!.slice(1)} onClick={()=>choose(presets.find(x=>x.code===key)!)}>{text}</button>)}</div>}
-    {f==='K'&&<div className="pb-wmode" role="group" aria-label={t('K 系列常用组合','K series presets')}>
-      {[first('K'),presets.find(m=>m.code==='K4500004')!].map(m=>
-        <button key={m.code} type="button" data-preset={m.code} aria-pressed={matched===m} onClick={()=>choose(m)}>
-          {m.code==='K4500004'?t('德标插座＋双网口','German socket + 2 RJ45'):t('双网口＋双 USB','2 RJ45 + 2 USB')}
-        </button>)}
-    </div>}
+    {presets.length>0&&<section className="pb-layouts" aria-label={t('面板布局','Panel layouts')}>
+      <div><b>{t('先选布局','Choose layout')}</b><small>{t('点小图切换，点大图换接口','Tap a preset')}</small>
+        {presets.length>3&&<button type="button" aria-controls="pb-layout-options" aria-expanded={allLayouts} onClick={()=>setAllLayouts(!allLayouts)}>
+          {allLayouts?t('收起 ⌃','Less ⌃'):t('全部 '+presets.length+' 种 ⌄','All '+presets.length+' ⌄')}
+        </button>}
+      </div>
+      <div id="pb-layout-options">{visibleLayouts.map(m=>
+        <button key={m.code} type="button" data-preset={m.code} aria-pressed={activeLayout===m}
+          title={m.template?listedSlots(m,en):m.code+' · '+listedSlots(m,en)} onClick={()=>choose(m)}>
+          <img src={thumbnail(m)} width="30" height="40" alt=""/>
+          <span>{layoutNames[m.shape]![en?1:0]}{m.shape==='KJD'&&<small>{t('下方双口','2 below')}</small>}{m.shape==='KJ'&&<small>{t('上方双口','2 above')}</small>}</span>
+        </button>)}</div>
+    </section>}
     {hasSlots?<div className="pb-stage">
       <div className="pb-face">
        <img alt={model+' '+t('开盖正面示意图','front view')} src={svgURL(plate(ref,slots,at,en))} data-panel-sketch/>
@@ -335,7 +347,7 @@ export default function PanelBench({locale,products,manual,showAll=false,startSe
    </section>
    <section className="pb-editor">
     <div className="pf-edit-fields">
-    {hasSlots&&pos?<><div className="pb-editor-title"><div><small>{t('当前选择','Selected position')} · 0{at+1}</small><h2>{slotLabel(at)} <span>/</span> {labelOf(slots[at]!,en)}</h2></div>
+    {hasSlots&&pos?<><div className="pb-editor-title"><div><small>{presets.length&&!locked?t('再点位置换接口','Pick a position to edit'):t('当前选择','Selected position')} · 0{at+1}</small><h2>{slotLabel(at)} <span>/</span> {labelOf(slots[at]!,en)}</h2></div>
       <button className="pb-reset" onClick={()=>choose(source,at)}>{t('恢复参考款','Restore')}</button></div>
      <p className="pb-help">{positionNote(source,at,en)}</p>
      {!locked&&<>
