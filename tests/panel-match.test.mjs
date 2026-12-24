@@ -105,6 +105,24 @@ test('K and M series lookups do not leak across conflicting SKUs or charge-only 
   assert.deepEqual(codes('K series French socket 2 RJ45'),codes('K系列 法标 双网口'));
 });
 
+test('K4500004 is a German socket over two RJ45 ports, distinct from KJ and other power standards',()=>{
+  for (const text of ['德标插座＋双网口','上德标下双网口','上方德标插座，下方两个网口','K series German socket + 2 RJ45','Schuko + dual RJ45']){
+    const result=search(text);
+    assert.equal(result.hits[0]?.model.code,'K4500004',text);
+    assert.deepEqual(result.hits[0].model.slots,['de','r','r']);
+    assert.equal(result.unknown,'',text);
+  }
+  for (const text of ['K4500004 双网口','K4500004德标插座，双网口','K4500004 German-standard socket Dual Ethernet ports']){
+    assert.deepEqual(codes(text),['K4500004'],text);
+  }
+  assert.deepEqual(codes('K4500004 法标双网口'),[]);
+  assert.deepEqual(codes('K4500004 1网口'),[]);
+  assert.deepEqual(codes('K4500004 防水双网口'),[]);
+  assert.ok(!codes('上双网口下德标').includes('K4500004'));
+  assert.ok(!codes('KJ 德标双网口').includes('K4500004'));
+  assert.ok(codes('KJ 德标双网口').includes('KJ118-4500004'));
+});
+
 test('MSDD2 and MSDD3 expand to K and W respectively and accept interface filters',()=>{
   for(const [prefix,family] of [['MSDD2','K'],['MSDD3','W']]) {
     const hits=search(prefix).hits.map(h=>h.model);

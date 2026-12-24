@@ -41,9 +41,12 @@ export default function PanelBench({locale,products,manual,showAll=false,startSe
  const normalize=(value:string)=>value.normalize('NFKC').toUpperCase().replace(/[\s-]/g,'');
  const typedSeries=exactSeries(codeFilter);
  const textFilter=normalize(codeFilter);
+ const filtered=textFilter&&catalog&&!historyOnly?searchPanels(codeFilter):undefined;
+ const portMatches=filtered&&!filtered.unknown&&Object.keys(filtered.demand).length?new Set(filtered.hits.map(hit=>hit.model)):undefined;
  const matchesCatalogue=(m:Model)=>{
    if(catalogScope&&catalogScope!==m.family)return false;
    if(typedSeries)return typedSeries===m.family;
+   if(portMatches)return portMatches.has(m);
    return !textFilter||normalize(m.code+' '+familyTitle(m.family)+' '+m.variant+' '+listedSlots(m,en)).includes(textFilter);
  };
  const library=(historyOnly?historical:catalogueModels).filter(matchesCatalogue);
@@ -101,8 +104,12 @@ export default function PanelBench({locale,products,manual,showAll=false,startSe
     }
    }
   }catch{/* A private tab may disallow storage. */}
-  const ports=new URLSearchParams(window.location.search).get('ports')?.trim().slice(0,90);
+  const params=new URLSearchParams(window.location.search);
+  const ports=params.get('ports')?.trim().slice(0,90);
+  const requested=params.get('model')?.trim().toUpperCase();
+  const direct=requested?catalogueModels.filter(m=>m.code===requested):[];
   if(ports){setQuery(ports);setOpen(true)}
+  else if(!startSeries&&!showAll&&direct.length===1&&!direct[0]!.review)choose(direct[0]!);
   setLoaded(true);
   const outside=(e:Event)=>{if(!finder.current?.contains(e.target as Node))setOpen(false)};
   document.addEventListener('pointerdown',outside);return ()=>document.removeEventListener('pointerdown',outside);
@@ -111,12 +118,22 @@ export default function PanelBench({locale,products,manual,showAll=false,startSe
   if(loaded)try{sessionStorage.setItem(KEY,JSON.stringify({id:idOf(source),at,slots,form}))}catch{/* memory-only */}
  },[loaded,at,slots,source,form]);
  useEffect(()=>{
+  if(!loaded)return;
+  // Once edited, a shared model link must not overwrite the draft on refresh.
+  const url=new URL(window.location.href);
+  const shared=url.searchParams.get('model');
+  if(shared&&shared.toUpperCase()!==matched?.code){
+    url.searchParams.delete('model');
+    window.history.replaceState(window.history.state,'',url.href);
+  }
+ },[loaded,matched]);
+ useEffect(()=>{
   if(!open)return;
   finder.current?.querySelector('[data-current="true"]')?.scrollIntoView({block:'nearest'});
  },[cursor,open]);
  const search=(value:string,family:Series|''='')=>{setQuery(value);setMore(false);setScope(family);setCursor(0);setOpen(true);input.current?.focus({preventScroll:true});if(finder.current&&finder.current.getBoundingClientRect().top<0)finder.current.scrollIntoView({block:'start'})};
  const result=searchPanels(query);
- const suggestions=en?['1 RJ45 1 DB9','2 RJ45 1 USB','6 RJ45']:['1网口 1DB9','双网口 1USB','6个网口'];
+ const suggestions=en?['1 RJ45 1 DB9','2 RJ45 1 USB','6 RJ45','German socket + 2 RJ45']:['1网口 1DB9','双网口 1USB','6个网口','德标插座＋双网口'];
  const candidates=result.hits.filter(o=>!scope||scope===o.model.family);
  const demand=Object.keys(result.demand).length>0;
  const exact=demand?candidates.filter(x=>!x.extra.length):[];
@@ -133,6 +150,7 @@ export default function PanelBench({locale,products,manual,showAll=false,startSe
  const seriesHint=/^MSDD2(?:X{4})?$/i.test(query.trim())?'K':/^MSDD3(?:X{4})?$/i.test(query.trim())?'W':undefined;
  const want=Object.entries(result.demand).map(([key,n])=>(key==='power'?t('电源','Power'):label(key,en))+(n>0?' × '+n:'')).join('  ·  ');
  const layoutHint=(m:Model)=>{
+   if(result.demand.power)return listedSlots(m,en);
    const info=seriesInfo[m.family];
    return info[en?1:0]+' · '+(info[2]?t('参考开孔 ','Cutout ')+info[2]+' mm':t('开孔待核','Verify cutout'));
  };
@@ -290,6 +308,12 @@ export default function PanelBench({locale,products,manual,showAll=false,startSe
      </div>
     </header>
     {f==='W'&&<div className="pb-wmode">{[['MSDD30606',t('常规款','Standard')],['@W6',t('六信号','6 signals')],['@W4',t('四信号＋电源','4 signals + AC')]].map(([key,text])=><button key={key} aria-pressed={key==='MSDD30606'?['W','W2','W3'].includes(source.shape):source.shape===key!.slice(1)} onClick={()=>choose(presets.find(x=>x.code===key)!)}>{text}</button>)}</div>}
+    {f==='K'&&<div className="pb-wmode" role="group" aria-label={t('K 系列常用组合','K series presets')}>
+      {[first('K'),presets.find(m=>m.code==='K4500004')!].map(m=>
+        <button key={m.code} type="button" data-preset={m.code} aria-pressed={matched===m} onClick={()=>choose(m)}>
+          {m.code==='K4500004'?t('德标插座＋双网口','German socket + 2 RJ45'):t('双网口＋双 USB','2 RJ45 + 2 USB')}
+        </button>)}
+    </div>}
     {hasSlots?<div className="pb-stage">
       <div className="pb-face">
        <img alt={model+' '+t('开盖正面示意图','front view')} src={svgURL(plate(ref,slots,at,en))} data-panel-sketch/>
