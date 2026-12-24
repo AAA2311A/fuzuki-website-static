@@ -1777,7 +1777,7 @@ html {
   }
   .mobile-dock {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     position: fixed;
     left: 0;
     right: 0;
@@ -2963,6 +2963,35 @@ html {
 }
 .legacy-nav-group.is-open > .site-nav-dropdown {
   display: block;
+}
+/* Between the phone dock and full navigation keep the three selection links visible. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .site-navbar .site-nav-links {
+    display: flex;
+  }
+  .site-nav-links > :not([data-compact-link]) {
+    display: none;
+  }
+}
+@media (min-width: 768px) {
+  .site-navbar:lang(en) .site-nav-links {
+    gap: 4px;
+    font-size: 14px;
+  }
+  .site-navbar:lang(en) .site-nav-link {
+    font-size: 14px;
+    padding-inline: 5px;
+  }
+  .site-navbar:lang(en) :is(.site-brand, .site-nav-actions) {
+    gap: 8px;
+  }
+  .site-navbar:lang(en) .site-brand span {
+    font-size: 24px;
+  }
+  .site-navbar:lang(en) .site-nav-actions .btn {
+    padding-inline: 12px;
+    font-size: 14px;
+  }
 }
 .site-navbar {
   top: 0;

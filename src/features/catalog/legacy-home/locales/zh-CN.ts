@@ -15,7 +15,7 @@ export default {
   'portal.help': '技术支持',
   'portal.buy': '官方购买',
   'portal.global': '批量询价',
-  'navbar.configure': '组合面板需求',
+  'navbar.configure': '组合面板定制',
   ...customerSelectionZh,
   ...customerDetailZh,
   ...catalogDownloadsZh,

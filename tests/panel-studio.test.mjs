@@ -77,10 +77,40 @@ test('W power reserves the two lower slots. KJ assembly, frame and AJ are differ
  assert.ok(!validSlots(m,[...m.slots,'d']));
  assert.equal(inventory(named('MSDD30988').slots).d,6);
  assert.deepEqual(named('KJ118-540').slots,['r','u','g']);
- assert.deepEqual(choices(named('KJ118-540'),0),[]);
+ assert.ok(choices(named('KJ118-540'),0).includes('u'));
+ assert.ok(!choices(named('KJ118-540'),0).includes('g'));
  assert.ok(named('KJ118-001').accessory);
  assert.deepEqual(named('AJ828').slots,['a','r','u','d']);
  assert.equal(byFamily('AJ').filter(m=>!m.history).length,8);
+});
+test('K, W, KJ and MJ edit a single position and only identify unique, known layouts',()=>{
+ for(const [code,i,part,expected] of [
+  ['K-02200-0970000',3,'u3','K02200-02021303'],
+  ['MSDD30606',2,'d','MSDD30596'],
+  ['KJ118-540',1,'r',undefined],
+  ['MJ0111',2,'u',undefined],
+  ['MJ1000',0,'de',undefined],
+  ['MSDD20200',0,'c6',undefined],
+ ]){
+  const m=named(code),values=m.slots.slice();
+  assert.ok(choices(m,i).includes(part),code);
+  values[i]=part;
+  assert.ok(validSlots(m,values));
+  assert.equal(findReference(values,m)?.code,expected,code);
+  const drawing=plate(m,values,-1,false,true,!expected);
+  if(!expected){assert.match(drawing,/型号待核/);assert.ok(!drawing.includes(code))}
+ }
+ assert.equal(findReference(['r','r','p'],named('KJ118-540')).code,'KJ118-555');
+ assert.equal(findReference(['r','r','r','r'],named('K-02200-0970000')).code,'K-04000-1220000');
+ assert.equal(findReference(['r','r','r','r'],named('KJ118-097')).code,'KJ118-122');
+ assert.equal(findReference(['d','r','u'],named('MSDD20720')),undefined);
+ assert.ok(!validSlots(named('MJ0111'),['d','u','g']));
+ for(const f of ['K','W','KJ','MJ']){
+  for(const m of byFamily(f)){
+   if(m.review||m.history||m.accessory)assert.deepEqual(choices(m,0),[],m.code);
+   else m.slots.forEach((_,i)=>assert.ok(choices(m,i).length>1,m.code));
+  }
+ }
 });
 test('An exact two-port request on A can be tried without inventing a code',()=>{
  const a=trialPlate('1网口 1db9','');
