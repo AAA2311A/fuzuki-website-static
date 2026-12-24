@@ -3,7 +3,7 @@ import type { components } from '@fuzuki/api-client/public';
 import references from '../../data/site-references.json';
 import { storefronts } from '../catalog/contact-links';
 import { productLink } from '../catalog/product-navigation';
-import { isReviewedUsbLead } from '../../lib/product-review';
+import { correctedPanelTarget, isReviewedUsbLead } from '../../lib/product-review';
 
 interface Props {
   product?: components['schemas']['ProductDetail'];
@@ -32,7 +32,8 @@ const targets: Record<
   string,
   (typeof references.purchaseTargets)[keyof typeof references.purchaseTargets]
 > = references.purchaseTargets;
-const reviewed = product?.legacyPid ? targets[product.legacyPid] : undefined;
+const original = product?.legacyPid ? targets[product.legacyPid] : undefined;
+const reviewed = correctedPanelTarget(product?.legacyPid ?? '', original?.url) ?? original;
 const held = product?.specifications.cutout?.verification === 'conflict';
 const canCheckLength = product && reviewed?.kind === 'option' && isReviewedUsbLead(product);
 const purchase = (!held || canCheckLength) && reviewed && reviewed.url === product?.purchaseUrl ? reviewed : undefined;

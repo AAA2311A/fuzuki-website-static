@@ -196,11 +196,12 @@ export default function PanelBench({locale,products,manual,showAll=false,startSe
  const errors=!/^[1-9]\d{0,5}$/.test(form.quantity)||Number(form.quantity)>100000?t('请填 1 至 100000 的整数套数','Enter 1 to 100000 whole units'):
    [form.width,form.height,form.thickness].some(v=>v!==''&&(!/^\d+(?:\.\d+)?$/.test(v)||Number(v)<=0||Number(v)>10000))?t('请核对开孔和板厚，尺寸应大于 0','Check positive dimensions'):
    hasSlots&&slots.every(v=>v==='-')&&source.code!=='P-00000'?t('请选择至少一个接口','Choose a port'):'';
- // Unpublished layouts and additional requirements go through the inquiry path.
- const offer=loaded&&!errors&&matched&&pid&&!form.notes.trim()&&!form.protection.trim()&&
-   !form.width&&!form.height&&!form.thickness&&!form.fixed
-   ? products['pid:'+pid]?.offer : undefined;
- const pricing={offer,quantity:form.quantity,en};
+ // A shop SKU can exist before the model has a product page. Never transfer
+ // a reference model's purchasing links to a custom request.
+ const standard=loaded&&!errors&&!form.notes.trim()&&!form.protection.trim()&&
+   !form.width&&!form.height&&!form.thickness&&!form.fixed ? matched : undefined;
+ const offer=standard&&pid ? products['pid:'+pid]?.offer : undefined;
+ const pricing={offer,standard,quantity:form.quantity,en};
  const summary=(privateFields:boolean)=>[
     t('富崎组合面板需求','FUZUKI panel request')+' · '+f,
     (changed||ref.template?t('定制需求，待定型号','Custom request, code to confirm'):ref.review?t('需核对型号','Verify model'):t('参考型号','Reference model'))+' · '+(changed?f:brief(ref,en)),
