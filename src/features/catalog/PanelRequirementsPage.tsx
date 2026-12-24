@@ -3,7 +3,7 @@ import { Link } from './JourneyLink';
 import CopyableSummary from './JourneySummary';
 import PanelBench from './PanelBench';
 import PanelSeries,{localAsset} from './PanelSeries';
-import type {Series} from './panel-layouts';
+import {familyCount,series,type Series} from './panel-layouts';
 import {
   emptyPanelDraft, restoreDraft, panelErrors, panelSummary, panelSketch, examples, families,
   familySpec, changeFamily, countsChanged, currentExample, reviewNotes, portLabels, ports,
@@ -46,11 +46,12 @@ function Photo({ src, label, fallback }: {src?: string; label: string; fallback:
 export default function PanelRequirementsPage({ locale, products }: {locale: string; products: PanelProducts}) {
   const [manual,setManual]=useState<Series>();
   const [showAll,setAll]=useState(false);
-  if (!manual) return <PanelBench products={products} locale={locale} manual={setManual} showAll={showAll}/>;
-  return <CountRequest locale={locale} products={products} initial={manual} back={all=>{setManual(undefined);setAll(all)}} />;
+  const [startSeries,setStartSeries]=useState<Series>();
+  if (!manual) return <PanelBench products={products} locale={locale} manual={setManual} showAll={showAll} startSeries={startSeries}/>;
+  return <CountRequest locale={locale} products={products} initial={manual} back={(all,frame)=>{setManual(undefined);setAll(all);setStartSeries(frame)}} />;
 }
 
-function CountRequest({ locale, products, back, initial }: {locale: string; products: PanelProducts;initial:Series;back:(all:boolean)=>void}) {
+function CountRequest({ locale, products, back, initial }: {locale: string; products: PanelProducts;initial:Series;back:(all:boolean,frame?:Series)=>void}) {
   const en = locale === 'en';
   const lang = en ? 1 : 0;
   const t = (cn: string, english: string) => en ? english : cn;
@@ -73,6 +74,7 @@ function CountRequest({ locale, products, back, initial }: {locale: string; prod
   const summary = panelSummary(draft, en);
   const notes = reviewNotes(draft, en);
   const spec = familySpec(draft.frame);
+  const currentSeries = series.find(f=>f===draft.frame);
   const model = currentExample(draft)?.model;
   const product = model ? products[model] : undefined;
   const available = examples.filter(item => item.frame === draft.frame && products[item.model]);
@@ -130,7 +132,7 @@ function CountRequest({ locale, products, back, initial }: {locale: string; prod
       <div className="container">
         <div className="pc-title">
           <div>
-            <button type="button" className="pc-reset" onClick={()=>back(false)}>← {t('按位置试配','Back to layout editor')}</button>
+            <button type="button" className="pc-reset" onClick={()=>back(false,currentSeries)}>← {t('按位置试配','Back to layout editor')}</button>
             <h1>{t('只填接口数量','Request by port counts')}</h1>
           </div>
           <button type="button" className="pc-reset" onClick={reset}>{t('重新填写','Reset request')}</button>
@@ -154,6 +156,9 @@ function CountRequest({ locale, products, back, initial }: {locale: string; prod
               </figure>
             </div>
             <div className="pc-models" role="group" aria-label={t('套用参考配置','Use an example')}>
+              {currentSeries&&<button type="button" data-open-family={currentSeries} onClick={()=>back(true,currentSeries)}>
+                {currentSeries} · {t('选型号','Models')} ({familyCount(currentSeries)})<small>{t('按位置试配','Edit by position')} →</small>
+              </button>}
               {available.map(item=><button key={item.model} type="button" data-model={item.model}
                 aria-pressed={!dirty && item.model===model} onClick={()=>setDraft({...draft,...item})}>
                 {item.model}<small>{portList(item)}</small>

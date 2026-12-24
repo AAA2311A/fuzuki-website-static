@@ -73,7 +73,7 @@ function feature(id:string):string {
 }
 
 const outline=(x:number,y:number,w:number,h:number,r:number)=>box(x,y,w,h,r,'#ffffff00','#00000055',2);
-export function plate(m:Model,slots:string[],active=-1,en=false,annotated=false) {
+export function plate(m:Model,slots:string[],active=-1,en=false,annotated=false,custom=false) {
  const f=m.family;
  const metal=f==='KJ'||f==='AJ'||f==='MJ', wide=f==='W',modulePlate=wide||f==='KJ'||f==='K'||f==='DK';
  const mini=f==='M'||f==='MJ';
@@ -135,7 +135,8 @@ export function plate(m:Model,slots:string[],active=-1,en=false,annotated=false)
    if(annotated)lines+=group(point.side?490:70,point.line,box(-63,-25,126,50,7,'white','#b5c2cb')+
     '<text y="-5" font-size="12" fill="#576777">'+(i+1)+' · '+posName(point,en)+'</text><text y="14" font-size="13" font-weight="700" fill="#122e36">'+label(id,en)+'</text>');
  });
- const exportText=annotated?'<text x="280" y="382" font-size="16" font-weight="700" fill="#203641">FUZUKI   /   '+codeLabel(m,en)+'</text><text x="280" y="405" font-size="13" fill="#415664">'+(en?'Layout request only · not to scale':'定制需求示意 · 不按比例 · 非加工图')+'</text>':'';
+ const caption=custom?f+(en?' / Custom · verify model':' / 定制 · 型号待核'):codeLabel(m,en);
+ const exportText=annotated?'<text x="280" y="382" font-size="16" font-weight="700" fill="#203641">FUZUKI   /   '+caption+'</text><text x="280" y="405" font-size="13" fill="#415664">'+(en?'Layout request only · not to scale':'定制需求示意 · 不按比例 · 非加工图')+'</text>':'';
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 '+(annotated?'424':'360')+'" text-anchor="middle" font-family="Arial, Microsoft YaHei, sans-serif">'+defs+(annotated?box(0,0,560,424,0,'#f7fafb'):'')+body+lines+exportText+'</svg>';
 }
 export const svgURL=(svg:string)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);

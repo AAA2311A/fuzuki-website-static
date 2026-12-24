@@ -22,7 +22,7 @@ function distinct(values:string[]){return [...new Set(values)];}
 const brief=(m:Model,en:boolean)=>codeLabel(m,en)+(m.variant?' · '+m.variant:'');
 const labelOf=(v:string,en:boolean)=>v.startsWith('m')?v.slice(1)+' · '+label(v,en):label(v,en);
 
-export default function PanelBench({locale,products,manual,showAll=false}:{locale:string;products:PanelProducts;manual:(f:Series)=>void;showAll?:boolean}) {
+export default function PanelBench({locale,products,manual,showAll=false,startSeries}:{locale:string;products:PanelProducts;manual:(f:Series)=>void;showAll?:boolean;startSeries?:Series}) {
  const en=locale==='en';
  const [folded,setFolded]=useState(true);
  const [more,setMore]=useState(false);
@@ -32,7 +32,7 @@ export default function PanelBench({locale,products,manual,showAll=false}:{local
  });
  const [catalog,setCatalog]=useState(showAll);
  const [historyOnly,setHistoryOnly]=useState(false);
- const [catalogScope,setCatalogScope]=useState<Series|''>('');
+ const [catalogScope,setCatalogScope]=useState<Series|''>(showAll ? startSeries||'' : '');
  const [codeFilter,setCodeFilter]=useState('');
  const browse=(which:Series|''='',legacy=false)=>{
    setCatalogScope(which);setHistoryOnly(legacy);setCodeFilter('');setCatalog(true);setOpen(false);
@@ -49,9 +49,9 @@ export default function PanelBench({locale,products,manual,showAll=false}:{local
  const library=(historyOnly?historical:catalogueModels).filter(matchesCatalogue);
  const accessories=historyOnly?[]:models.filter(m=>m.accessory&&matchesCatalogue(m));
  const t=(cn:string,eng:string)=>en?eng:cn;
- const [source,setSource]=useState(first('A'));
+ const [source,setSource]=useState(first(startSeries||'A'));
  const [slots,setSlots]=useState(source.slots);
- const [at,setAt]=useState(1);
+ const [at,setAt]=useState(source.family==='A'?1:0);
  const [form,setForm]=useState({...blank});
  const [loaded,setLoaded]=useState(false);
  const [query,setQuery]=useState('');
@@ -92,7 +92,9 @@ export default function PanelBench({locale,products,manual,showAll=false}:{local
    if(previous){
     const m=models.find(item=>idOf(item)===previous.id);
     if(m&&validSlots(m,previous.slots)){
-      setSource(m);setSlots(previous.slots);setAt(Number.isInteger(previous.at)&&shapes[m.shape]![previous.at]?previous.at:0);
+      if(!startSeries||m.family===startSeries){
+        setSource(m);setSlots(previous.slots);setAt(Number.isInteger(previous.at)&&shapes[m.shape]![previous.at]?previous.at:0);
+      }
       const fields={...blank};
       for(const key of Object.keys(fields) as Array<keyof typeof fields>)if(typeof previous.form?.[key]==='string')fields[key]=previous.form[key].slice(0,key==='notes'?400:80);
       setForm(fields);
@@ -178,14 +180,25 @@ export default function PanelBench({locale,products,manual,showAll=false}:{local
  ].filter(Boolean).join('\n');
  const download=()=>{
     if(errors||!hasSlots)return;
-    const svg=plate(changed?{...source,code:f+' / '+t('定制','Custom'),template:false}:ref,slots,-1,en,true);
+   const svg=plate(ref,slots,-1,en,true,changed);
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
     a.download='FUZUKI-'+(changed||ref.template?f:ref.code)+'-layout.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
  };
  const openImage=(key:string,url:string)=>{setPhotoKey(key);setShown(url);modal.current?.showModal()};
  const photo=shopImage(photos[ref.code]||'')||(!ref.review&&pid&&ref.code!=='AJ828'&&ref.code!=='P-11110-808'&&products['pid:'+pid]?.image?localAsset(products['pid:'+pid]!.image):'');
  const sample='/selection-references/fuzuki-2026/page-'+page+'.webp';
- const chooseSlot=(i:number)=>{setAt(i);setFilter('');setHint('')};
+ const chooseSlot=(i:number)=>{
+   setAt(i);setFilter('');setHint('');
+   if(!window.matchMedia('(max-width: 860px)').matches)return;
+   requestAnimationFrame(()=>{
+     const editor=document.querySelector('.pb .pf-edit-fields')?.getBoundingClientRect();
+     if(!editor)return;
+     const dock=document.querySelector('.mobile-dock')?.clientHeight||0;
+     const bottom=window.innerHeight-dock-(document.querySelector('.pb-qty')?.clientHeight||0)-12;
+     const delta=Math.min(editor.top-92,editor.top+Math.min(editor.height,300)-bottom);
+     if(delta>0)window.scrollBy({top:delta,behavior:'instant'});
+   });
+ };
  const setSlot=(v:string)=>{const next=slots.slice();next[at]=v;setSlots(next);setFilter('');setHint('')};
  const broad=options.length>28;
  const groups=[['',t('全部','All')],['net',t('网络','LAN')],['usb','USB'],['av',t('视频 / 音频','AV')],['fiber',t('光纤','Fibre')],['db','D-Sub'],['other',t('其他','Other')]];
@@ -193,7 +206,7 @@ export default function PanelBench({locale,products,manual,showAll=false}:{local
  const update=(field:keyof typeof form,value:string)=>setForm({...form,[field]:value});
  const pending=ref.shape==='unknown';
  const status=(m:Model)=>m.history?t('历史料号','Legacy'):m.accessory?t('配件','Accessory'):m.shape==='unknown'?t('位置待核','Check layout'):m.review?t('待核','Check'):m.code==='AR03010110'||m.code==='AP1011310'?t('位置待核','Check layout'):m.template?t('定制','Custom'):'';
- const searchOptions=(v:string)=>{chooseSlot(at);search(v);input.current?.blur()};
+ const searchOptions=(v:string)=>{setFilter('');setHint('');search(v);input.current?.blur()};
  useEffect(()=>{
    if(!open||!finder.current)return;
    const view=window.visualViewport;
@@ -215,7 +228,7 @@ export default function PanelBench({locale,products,manual,showAll=false}:{local
  return <main className="pb" data-panel-ready={loaded} data-folded={folded} data-catalog={catalog} data-find={open}>
   <div className="pb-inner">
   <header className="pb-head">
-   <div className="pf-heading"><h1>{t('组合面板选型','Panel configurator')}</h1><p>{t('输入接口组合找型号，也可以直接点图调整。','Search by ports or select a position in the drawing.')}</p>
+   <div className="pf-heading"><h1>{t('组合面板定制','Custom panels')}</h1><p>{t('输入接口组合找型号，也可以直接点图调整。','Search by ports or select a position in the drawing.')}</p>
      <button type="button" className="pf-switch" aria-controls="pf-series" aria-expanded={!folded&&!catalog} onClick={toggleSeries}>{folded||catalog?(extraActive?f+' · ':'')+t('全部系列','All series'):t('收起系列','Collapse')} {folded||catalog?'⌄':'⌃'}</button>
    </div>
    <div className="pb-lookup" ref={finder} onKeyDown={ev=>{if(ev.key==='Escape')setOpen(false)}}>
@@ -273,7 +286,7 @@ export default function PanelBench({locale,products,manual,showAll=false}:{local
      <h2>{changed?f+' · '+t('定制','Custom'):brief(ref,en)}</h2></div>
      <div className="pf-actions">
       {photo&&!changed&&<button className="pf-open" type="button" onClick={()=>openImage(model,photo)}>{t('看实物','View photo')} <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5 18 18 M5 8H11M8 5V11"/></svg></button>}
-      <button className="pb-browse" onClick={()=>browse(f)}>{f} · {familyCount(f)} {t('款','options')} ▾</button>
+      <button className="pb-browse" data-family-models={f} onClick={()=>browse(f)}>{t('选型号','Models')} · {familyCount(f)} ▾</button>
      </div>
     </header>
     {f==='W'&&<div className="pb-wmode">{[['MSDD30606',t('常规款','Standard')],['@W6',t('六信号','6 signals')],['@W4',t('四信号＋电源','4 signals + AC')]].map(([key,text])=><button key={key} aria-pressed={key==='MSDD30606'?['W','W2','W3'].includes(source.shape):source.shape===key!.slice(1)} onClick={()=>choose(presets.find(x=>x.code===key)!)}>{text}</button>)}</div>}
@@ -309,14 +322,14 @@ export default function PanelBench({locale,products,manual,showAll=false}:{local
       </div>
      </>}
      {related.length>0&&<details key={source.code+'-'+at} open={locked} className={'pb-other'+(locked?' pb-locked':'')}>
-      <summary>{locked?t('切换整板','Switch assembly'):t('查看其他接口方案','Other layouts')} · {related.length}</summary>
+      <summary>{t('切换整板型号','Switch whole panel')} · {related.length}</summary>
       <div>{related.map(m=>{
        const index=shapes[m.shape]!.findIndex(s=>s.cn===pos.cn);
        return <button key={idOf(m)} data-related={m.code} onClick={()=>{choose(m,index);setHint(brief(m,en))}}>
         <b>{label(m.slots[index]!,en)}</b><span>{brief(m,en)}</span><small>{listedSlots(m,en)}</small>
        </button>})}</div></details>}
       {locked&&!related.length&&<button className="pb-browse" onClick={()=>browse(f)}>{t('查看其他布局','View other layouts')} →</button>}
-      <div className="pb-note" aria-live="polite">{hint?t('已切换整板','Loaded')+' · '+hint+' · '+listedSlots(ref,en):changed||ref.template?t('定制组合，完整型号由技术人员核对。','Custom layout. Final code needs review.'):listedSlots(ref,en)}</div>
+      <div className="pb-note" aria-live="polite">{hint?t('已切换整板','Loaded')+' · '+hint+' · ':''}{changed||ref.template?t('定制需求 · 型号及安装可行性待核。','Custom request · confirm fit and model. '):''}{listedSlots(changed?{...source,slots}:ref,en)}</div>
     </>:<><h2>{model}</h2><p className="pb-help">{packageNote}</p><button className="pb-browse" onClick={()=>choose(first(f))}>{t('回到系列参考款','Use series default')}</button></>}
     </div>
     <div className="pb-qty">
