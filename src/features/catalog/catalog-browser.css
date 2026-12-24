@@ -29,20 +29,26 @@
   margin: 0;
   font-size: 30px;
 }
-.catalog-browser .catalog-assistant {
+.catalog-browser .catalog-shortcuts {
+  display: flex;
+  gap: 8px;
+}
+.catalog-browser .catalog-shortcuts a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 7px 14px;
   color: var(--catalog-accent);
   border: 1px solid currentColor;
   border-radius: 8px;
   font-size: 14px;
   font-weight: 600;
+  text-align: center;
   text-decoration: none;
 }
-.catalog-browser .catalog-assistant:hover {
+.catalog-browser .catalog-shortcuts a:hover {
   background: var(--site-surface);
 }
 .catalog-browser .product-flow-types {
@@ -197,7 +203,7 @@
   .catalog-browser .public-page-heading h1 {
     font-size: 24px;
   }
-  .catalog-browser .catalog-assistant {
+  .catalog-browser .catalog-shortcuts a {
     padding: 6px 9px;
     gap: 4px;
     font-size: 13px;
@@ -250,6 +256,18 @@
   }
 }
 @media (max-width: 560px) {
+  .catalog-browser .catalog-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    margin-top: 4px;
+  }
+  .catalog-browser .catalog-shortcuts a {
+    padding-inline: 5px;
+  }
+  .catalog-browser .catalog-shortcuts span {
+    display: none;
+  }
   .catalog-browser .product-flow-grid.grid {
     grid-template-columns: minmax(0, 1fr);
   }

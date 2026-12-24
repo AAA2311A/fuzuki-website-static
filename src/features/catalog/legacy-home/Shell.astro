@@ -17,7 +17,6 @@ const productNavigationActive = [
   '/products-list',
   '/products-item',
   '/products-show',
-  '/configure',
   '/compare',
   '/inquiry',
 ].includes(routePath);
@@ -54,6 +53,7 @@ const nav = [
       ['portal.global', '/global'],
     ],
   ],
+  ['navbar.configure', '/configure', []],
   ['navbar.selection', '/selection', []],
   ['navbar.downloads', '/downloads', []],
   [
@@ -69,7 +69,7 @@ const wechat = 'https://work.weixin.qq.com/ca/cawcde4d18610434ac';
   <>
     <nav class="site-navbar fixed w-full z-50" aria-label={en ? 'Main navigation' : '主导航'}>
       <div class="container flex justify-between items-center">
-        <a href={url('/')} class="flex items-center gap-2 md:gap-4" aria-label="Fuzuki">
+        <a href={url('/')} class="site-brand flex items-center gap-2 md:gap-4" aria-label="Fuzuki">
           <img
             src="/assets/logo.562aa5d994df.webp"
             alt=""
@@ -81,7 +81,8 @@ const wechat = 'https://work.weixin.qq.com/ca/cawcde4d18610434ac';
         </a>
         <div class="site-nav-links hidden lg:flex items-center gap-3 xl:gap-4">
           {nav.map(([label, path, children]) => (
-            <div class="legacy-nav-group relative whitespace-nowrap text-center">
+            <div class="legacy-nav-group relative whitespace-nowrap text-center"
+              data-compact-link={['/products-list','/configure','/selection'].includes(path) ? '' : undefined}>
               <a
                 href={url(path)}
                 class="site-nav-link"
@@ -115,7 +116,7 @@ const wechat = 'https://work.weixin.qq.com/ca/cawcde4d18610434ac';
             {t('portal.buy')}
           </a>
         </div>
-        <div class="flex items-center gap-2 md:gap-4">
+        <div class="site-nav-actions flex items-center gap-2 md:gap-4">
           <button
             class="legacy-theme hidden xl:block"
             data-theme-toggle
@@ -176,6 +177,9 @@ const wechat = 'https://work.weixin.qq.com/ca/cawcde4d18610434ac';
               </a>
             ))}
         </div>
+        <a href={url('/products-show')} class="site-menu-link flex min-h-[48px] items-center justify-between rounded-xl px-4 font-semibold">
+          {t('navbar.showcase')} <span>→</span>
+        </a>
         <a
           href={url('/inquiry')}
           class="site-menu-link flex min-h-[48px] items-center justify-between rounded-xl px-4 mt-2 border border-[var(--site-border)] font-semibold"
@@ -285,6 +289,7 @@ const wechat = 'https://work.weixin.qq.com/ca/cawcde4d18610434ac';
       {[
         ['products', '/products-list', '▦'],
         ['selection', '/selection', '♧'],
+        ['configure', '/configure', ''],
         ['downloads', '/downloads', '⇩'],
         ['contact', '#contact', '♧'],
       ].map(([key, path]) => (
@@ -299,6 +304,7 @@ const wechat = 'https://work.weixin.qq.com/ca/cawcde4d18610434ac';
           }
           data-dock-href={url(path!)}
           data-dock-kind={key}
+          aria-label={key === 'configure' ? t('navbar.configure') : undefined}
           data-release={releaseId}
           data-locale={locale}
         >
@@ -324,6 +330,11 @@ const wechat = 'https://work.weixin.qq.com/ca/cawcde4d18610434ac';
               <>
                 <path d="M21 11a9 9 0 0 1-9 9H5l-3 2V11a10 10 0 0 1 19 0Z" />
                 <path d="m8 11 3 3 5-6" />
+              </>
+            ) : key === 'configure' ? (
+              <>
+                <rect x="5" y="2" width="14" height="20" rx="2" />
+                <path d="M9 6h2v4H9zM14 6h1v4h-1zM9 14h6v4H9z" />
               </>
             ) : key === 'downloads' ? (
               <path d="M4 3h11l5 5v13H4zM14 3v6h6M8 13h8M8 17h5" />
@@ -352,6 +363,7 @@ const wechat = 'https://work.weixin.qq.com/ca/cawcde4d18610434ac';
             [
               ['about', '/#about'],
               ['products', '/#products'],
+              ['navbar.configure', '/configure'],
               ['features', '/#features'],
               ['services', '/#services'],
               ['faq', '/#faq'],

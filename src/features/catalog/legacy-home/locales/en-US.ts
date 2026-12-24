@@ -18,7 +18,7 @@ export default {
   'portal.help': 'Technical support',
   'portal.buy': 'Where to buy',
   'portal.global': 'Bulk RFQ',
-  'navbar.configure': 'Panel requirements',
+  'navbar.configure': 'Custom panels',
   ...customerSelectionEn,
   ...customerDetailEn,
   ...catalogDownloadsEn,
