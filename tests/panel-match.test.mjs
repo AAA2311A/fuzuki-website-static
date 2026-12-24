@@ -14,6 +14,33 @@ const { searchPanels: search } = await import('../src/features/catalog/panel-mat
 hooks.deregister();
 
 const codes = raw=>search(raw).hits.map(hit=>hit.model.code);
+test('P808 searches require the named fibre interface and never count it as RJ45 or DB9',()=>{
+  const variants=['P808-LC','P808-SC','P808-ST'];
+  for(const raw of ['P808','光纤','P系列 光纤','P series fibre'])assert.deepEqual(codes(raw),variants,raw);
+  for(const port of ['LC','SC','ST']){
+    const code='P808-'+port;
+    for(const raw of [port.toLowerCase(),port+'光纤','光纤'+port,'P1'+port,code+'光纤'+port,
+      'P series '+port+' fiber + USB + DB9', '1个'+port+'光纤 1个USB 1个串口 不要网口']){
+      assert.deepEqual(codes(raw),[code],raw);
+    }
+    assert.deepEqual(search(port).demand,{[port.toLowerCase()]:-1});
+    assert.deepEqual(search(port).hits[0].extra,['a','u','d']);
+    for(const raw of ['2'+port,port+' 网口',port+' 2DB9',port+' 不带串口','A型 '+port,'只要'+port]){
+      assert.deepEqual(codes(raw),[],raw);
+    }
+  }
+  for(const raw of ['P808-LC 光纤SC','P808-ST 网口','SCADA','STP','PLC','LC + ST'])assert.deepEqual(codes(raw),[],raw);
+});
+test('Metal panel queries honor A and P separately, without changing shielding or model searches',()=>{
+ for(const [text,target] of [['A金属款','AJ'],['P 系列的金属面板','AJ'],['A/P 金属款','AJ'],['K金属版','KJ'],['MSDD2xxxx 金属款','KJ'],['M metal panel','MJ']]){
+  assert.deepEqual(codes(text),codes(target),text);
+ }
+ assert.deepEqual(codes('AP金属款'),[]);
+ assert.deepEqual(codes('W金属款'),[]);
+ assert.deepEqual(codes('K4500004'),['K4500004']);
+ assert.ok(search('K 金属屏蔽 双网口').hits.every(h=>h.model.family==='K'));
+ assert.ok(!codes('K金属网口').some(v=>v.startsWith('KJ')));
+});
 
 test('one RJ45 and one DB9 reports real extra sockets and respects exclusions',()=>{
   const q=search('1网口 1db9');

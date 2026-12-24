@@ -5,10 +5,13 @@ import { localeOf } from '../features/catalog/product-navigation';
 import { publicApi } from '../lib/api';
 import { getIndex } from '../lib/local-request';
 import { panelProducts } from '../features/catalog/panel-requirements';
-import { primarySeries } from '../features/catalog/panel-layouts';
+import { primarySeries, catalogueModels } from '../features/catalog/panel-layouts';
+import { panelOffers } from '../features/catalog/panel-offers';
+import { purchaseTargets } from '../data/site-references.json';
 const locale = localeOf(Astro.locals.pageUrl);
 const publication = await publicApi.GET('/public/publication');
-const products = panelProducts((await getIndex(locale)).rows);
+const { rows } = await getIndex(locale);
+const products = panelProducts(rows, panelOffers(rows, catalogueModels, purchaseTargets));
 ---
 
 <SiteLayout

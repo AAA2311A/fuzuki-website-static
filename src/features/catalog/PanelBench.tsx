@@ -5,13 +5,13 @@ import {plate,svgURL} from './panel-art';
 import {searchPanels,trialPlate} from './panel-match';
 import {
   series,extraSeries,exactSeries,seriesInfo,layoutPresets,layoutNames,inventory,idOf,models,codeLabel,label,posName,shapes,choices,
-  validSlots,slotAlternatives,listedSlots,positionNote,samplePage,findReference,
+  validSlots,slotAlternatives,listedSlots,positionNote,samplePage,findReference,seriesPair,similarPanelPorts,
   type Series,type Model,
 } from './panel-layouts';
 import type {PanelProducts} from './panel-requirements';
-import PanelSeries,{first,thumbnail,localAsset,shopImage,familyTitle} from './PanelSeries';
+import PanelSeries,{first,thumbnail,hasFront,modelPhoto} from './PanelSeries';
 import {catalogueModels,familyCount} from './panel-layouts';
-import {photos} from './panel-photos';
+import PanelPricing,{quoteText} from './PanelPricing';
 import './panel-bench.css';
 
 const KEY='fuzuki.position-editor.v2';
@@ -47,7 +47,7 @@ export default function PanelBench({locale,products,manual,showAll=false,startSe
    if(catalogScope&&catalogScope!==m.family)return false;
    if(typedSeries)return typedSeries===m.family;
    if(portMatches)return portMatches.has(m);
-   return !textFilter||normalize(m.code+' '+familyTitle(m.family)+' '+m.variant+' '+listedSlots(m,en)).includes(textFilter);
+   return !textFilter||normalize(m.code+' '+m.family+' '+m.variant+' '+listedSlots(m,en)).includes(textFilter);
  };
  const library=(historyOnly?historical:catalogueModels).filter(matchesCatalogue);
  const accessories=historyOnly?[]:models.filter(m=>m.accessory&&matchesCatalogue(m));
@@ -65,11 +65,16 @@ export default function PanelBench({locale,products,manual,showAll=false,startSe
  const [filter,setFilter]=useState('');
  const [hint,setHint]=useState('');
  const [photoKey,setPhotoKey]=useState('');
+ const [photoError,setPhotoError]=useState(false);
  const modal=useRef<HTMLDialogElement>(null);
  const input=useRef<HTMLInputElement>(null);
  const finder=useRef<HTMLDivElement>(null);
  const f=source.family;
  const meta=seriesInfo[f];
+ const comparing=catalog&&!historyOnly&&catalogScope&&seriesPair(f)?.targets.includes(catalogScope)?catalogScope:undefined;
+ const cutout=(family:Series)=>seriesInfo[family][2]?seriesInfo[family][2]+' mm':t('开孔待核','To confirm');
+ const similar=comparing?new Set(library.filter(m=>similarPanelPorts(source,slots,m))):undefined;
+ if(similar?.size)library.sort((a,b)=>Number(similar.has(b))-Number(similar.has(a)));
  const spots=shapes[source.shape]!;
  const pos=spots[at];
  const matched=findReference(slots,source);
@@ -115,7 +120,7 @@ export default function PanelBench({locale,products,manual,showAll=false,startSe
   const requested=params.get('model')?.trim().toUpperCase();
   const direct=requested?catalogueModels.filter(m=>m.code===requested):[];
   if(ports){setQuery(ports);setOpen(true)}
-  else if(!startSeries&&!showAll&&direct.length===1&&!direct[0]!.review)choose(direct[0]!);
+  else if(!startSeries&&!showAll&&direct.length===1&&hasFront(direct[0]!))choose(direct[0]!);
   setLoaded(true);
   const outside=(e:Event)=>{if(!finder.current?.contains(e.target as Node))setOpen(false)};
   document.addEventListener('pointerdown',outside);return ()=>document.removeEventListener('pointerdown',outside);
@@ -184,17 +189,23 @@ export default function PanelBench({locale,products,manual,showAll=false,startSe
    'MSDD30651':t('商品标识与标题不符，实物图和图纸的上下位置也有差异。','Product code and drawing disagree. Check the orientation.'),
    'MSDD30400':t('此型号有四网口记录，实物图另示四种接口。此处仅展示图中组合。','Conflicting layouts. Only the photo configuration is illustrated.'),
  };
- const packageNote=ref.history?t('历史料号仅供查找。供货情况、接口位置和开孔均待核。','Legacy record. Confirm availability and dimensions.'):issue[ref.code]||(ref.review?t('资料存在差异或缺少正面图，按供货版本核对。','Confirm the exact version and face layout.'):ref.accessory?t('仅配件，不包含面板组件。','Accessory only.'):t('正面示意，请以确认图为准。','Front view. Verify against an approved drawing.'));
+ const packageNote=ref.review&&hasFront(ref)?t('正面图已核对，订货前请确认完整料号和供货版本。','Front verified. Confirm order code and version before purchase.'):ref.history?t('历史料号仅供查找。供货情况、接口位置和开孔均待核。','Legacy record. Confirm availability and dimensions.'):issue[ref.code]||(ref.review?t('资料存在差异或缺少正面图，按供货版本核对。','Confirm the exact version and face layout.'):ref.accessory?t('仅配件，不包含面板组件。','Accessory only.'):t('正面示意，请以确认图为准。','Front view. Verify against an approved drawing.'));
  const dimNote=ref.history?'':f==='MJ'?t('金属检修款的开孔尺寸待核，不能套用 M 系列。','Verify this cutout separately from M.'):f==='W'?t('开孔高度有 98 与 98.5 mm 两种标注，按供货版核图。','Cutout heights differ (98 / 98.5 mm). Verify the drawing.'):
    (form.width&&Number(form.width)!==Number(meta[2].split(' × ')[0])||form.height&&Number(form.height)!==Number(meta[2].split(' × ')[1]))?
      t('实测尺寸和样本不同，请先核图。','Measured cutout differs from reference. Verify fit.'):'';
  const errors=!/^[1-9]\d{0,5}$/.test(form.quantity)||Number(form.quantity)>100000?t('请填 1 至 100000 的整数套数','Enter 1 to 100000 whole units'):
    [form.width,form.height,form.thickness].some(v=>v!==''&&(!/^\d+(?:\.\d+)?$/.test(v)||Number(v)<=0||Number(v)>10000))?t('请核对开孔和板厚，尺寸应大于 0','Check positive dimensions'):
    hasSlots&&slots.every(v=>v==='-')&&source.code!=='P-00000'?t('请选择至少一个接口','Choose a port'):'';
+ // Unpublished layouts and additional requirements go through the inquiry path.
+ const offer=loaded&&!errors&&matched&&pid&&!form.notes.trim()&&!form.protection.trim()&&
+   !form.width&&!form.height&&!form.thickness&&!form.fixed
+   ? products['pid:'+pid]?.offer : undefined;
+ const pricing={offer,quantity:form.quantity,en};
  const summary=(privateFields:boolean)=>[
     t('富崎组合面板需求','FUZUKI panel request')+' · '+f,
     (changed||ref.template?t('定制需求，待定型号','Custom request, code to confirm'):ref.review?t('需核对型号','Verify model'):t('参考型号','Reference model'))+' · '+(changed?f:brief(ref,en)),
     t('数量','Quantity')+' × '+form.quantity,
+    privateFields?quoteText(pricing):'',
     ...(hasSlots?slots.map((v,i)=>slotLabel(i)+' · '+labelOf(v,en)):[listedSlots(ref,en)]),
     form.width||form.height?t('实测开孔','Actual opening')+' '+(form.width||'?')+' × '+(form.height||'?')+' mm':'',
     form.fixed?t('开孔','Opening')+' · '+(form.fixed==='fixed'?t('不能修改','Fixed'):t('可调整','Adjustable')):'',
@@ -208,8 +219,8 @@ export default function PanelBench({locale,products,manual,showAll=false,startSe
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
     a.download='FUZUKI-'+(changed||ref.template?f:ref.code)+'-layout.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
  };
- const openImage=(key:string,url:string)=>{setPhotoKey(key);setShown(url);modal.current?.showModal()};
- const photo=shopImage(photos[ref.code]||'')||(!ref.review&&pid&&ref.code!=='AJ828'&&ref.code!=='P-11110-808'&&products['pid:'+pid]?.image?localAsset(products['pid:'+pid]!.image):'');
+ const openImage=(key:string,url:string)=>{setPhotoError(false);setPhotoKey(key);setShown(url);modal.current?.showModal()};
+ const photo=matched?modelPhoto(matched,products):'';
  const sample='/selection-references/fuzuki-2026/page-'+page+'.webp';
  const chooseSlot=(i:number)=>{
    setAt(i);setFilter('');setHint('');
@@ -229,7 +240,7 @@ export default function PanelBench({locale,products,manual,showAll=false,startSe
  const category=(v:string)=>/^m(01|02|15|17|21|22|23|27|28|29|30|31|32)$/.test(v)?'net':/^m(0[3-7]|13|14|19|20|34|36)$/.test(v)?'usb':/^m(08|10|12|33|35)$/.test(v)?'av':/^m(11|25|26)$/.test(v)?'fiber':/^[dlv]/.test(v)?'db':'other';
  const update=(field:keyof typeof form,value:string)=>setForm({...form,[field]:value});
  const pending=ref.shape==='unknown';
- const status=(m:Model)=>m.history?t('历史料号','Legacy'):m.accessory?t('配件','Accessory'):m.shape==='unknown'?t('位置待核','Check layout'):m.review?t('待核','Check'):m.code==='AR03010110'||m.code==='AP1011310'?t('位置待核','Check layout'):m.template?t('定制','Custom'):'';
+ const status=(m:Model)=>m.history?t('历史料号','Legacy'):m.accessory?t('配件','Accessory'):m.shape==='unknown'?t('位置待核','Check layout'):m.review?(hasFront(m)?t('订货号待核','Check code'):t('待核','Check')):m.code==='AR03010110'||m.code==='AP1011310'?t('位置待核','Check layout'):m.template?t('定制','Custom'):'';
  const searchOptions=(v:string)=>{setFilter('');setHint('');search(v);input.current?.blur()};
  useEffect(()=>{
    if(!open||!finder.current)return;
@@ -269,7 +280,7 @@ export default function PanelBench({locale,products,manual,showAll=false,startSe
     </div>
     {open&&<div className="pb-results" id="pb-results">
      <div className="pb-result-top">
-      <b>{!query.trim()?t('按需要的接口搜索','Try these combinations'):result.unknown?t('请核对输入','Check your request'):want||(seriesHint?familyTitle(seriesHint):t('选择型号','Choose a model'))}</b>
+      <b>{!query.trim()?t('按需要的接口搜索','Try these combinations'):result.unknown?t('请核对输入','Check your request'):want||(seriesHint?seriesHint:t('选择型号','Choose a model'))}</b>
       {!!query.trim()&&<select value={scope} aria-label={t('筛选系列','Filter by series')} onChange={e=>search(query,e.target.value as Series|'')}>{(['',...series] as const).map(v=><option key={v} value={v}>{v||t('全部系列','All series')}</option>)}</select>}
       <button onClick={()=>setOpen(false)} aria-label={t('收起','Close')}>×</button>
      </div>
@@ -280,7 +291,7 @@ export default function PanelBench({locale,products,manual,showAll=false,startSe
      <div className="pb-scroll">
       {!data.length&&!trial&&<div className="pb-none">{result.unknown?t('暂未识别「'+result.unknown+'」，试试数量加接口名。','Try counts and port names.'):t('没有符合全部条件的已核型号。可切换系列或填写定制需求。','No documented match. Try another family or request a custom layout.')}<button onClick={()=>manual(f)}>{t('自由填写需求','Free-form request')} →</button></div>}
       {data.map(({model:m,extra},i)=><button key={idOf(m)} data-hit={m.code} data-current={i===cursor} onClick={()=>{choose(m);input.current?.blur();focusBoard()}}>
-       {m.review||!m.slots.length?<span>{m.family}</span>:<img src={thumbnail(m)} alt={m.family} loading="lazy"/>}
+       {hasFront(m)?<img src={thumbnail(m)} alt={t('正面示意','Front diagram')} loading="lazy"/>:<span>{m.family}</span>}
        <div><b>{brief(m,en)}</b><small>{demand&&!extra.length&&!result.options.length?layoutHint(m):listedSlots(m,en)}</small></div><em><small>{m.family}</small>{status(m)||(demand?(extra.length?t('另带 ','Plus ')+extraText(m,extra):result.options.length?t('需核规格','Check spec'):t('接口吻合','Exact set')):'↗')}</em>
       </button>)}
      </div>
@@ -289,27 +300,43 @@ export default function PanelBench({locale,products,manual,showAll=false,startSe
     </div>}
    </div>
   </header>
-  <PanelSeries compact={folded} active={f} en={en} choose={k=>{if(k!==f)choose(first(k));else setFolded(true);focusBoard()}} browse={()=>browse()}/>
+  <PanelSeries compact={folded} active={f} en={en} choose={k=>{if(k!==f)choose(first(k));else setFolded(true);focusBoard()}} compare={k=>browse(k)} browse={()=>browse()}/>
   {catalog&&<section className="pf-library">
     <header><button aria-pressed={!historyOnly} onClick={()=>setHistoryOnly(false)}>{t('面板规格','Catalogue')} · {total}</button>
       <button aria-pressed={historyOnly} onClick={()=>setHistoryOnly(true)}>{t('历史料号','Legacy codes')} · {historical.length}</button>
       <button onClick={()=>{setCatalog(false);focusBoard()}}>{t('收起','Close')} ×</button></header>
     <div className="pb-filters">{(['',...series] as const).map(v=><button key={v} aria-pressed={catalogScope===v} onClick={()=>setCatalogScope(v)}>{v||t('全部','All')}</button>)}</div>
     <label><input type="search" value={codeFilter} placeholder={t('在列表中筛选型号或接口','Filter by code or port')} onChange={e=>setCodeFilter(e.target.value)}/><b>{library.length} {t('条','results')}{accessories.length>0&&' + '+accessories.length+t(' 件配件',' accessories')}</b></label>
+    {comparing&&<div className="pb-compare" role="status">
+      <b>{t('参考开孔','Cutouts')} · {f} {cutout(f)} → {comparing} {cutout(comparing)}</b>
+      <span>{t('选定型号前请核对开孔、接口位置和接线。','Check cutouts, port positions and wiring before selecting a model.')}</span>
+    </div>}
     {historyOnly&&<p>{t('历史料号仅供询证。位置和在售情况待核，不会按接口自动推荐。','Legacy codes for reference. Layout and availability unverified.')}</p>}
-    <div className="pb-models">{library.map(m=><button key={idOf(m)} data-pick={m.code} aria-pressed={!!matched&&idOf(matched)===idOf(m)} onClick={()=>{choose(m);focusBoard()}}>
-      {!!m.slots.length&&!m.review&&<img width="42" height="60" alt="" loading="lazy" src={thumbnail(m)}/>}
-      <span><small>{m.family} {status(m)}</small><b>{brief(m,en)}</b><small>{listedSlots(m,en)}</small></span>
-    </button>)}</div>
+    {!historyOnly&&<p className="pb-photo-key">{t('缩略图为正面示意，点相机查看该规格的实物图。','Front diagrams shown. Use the camera to view the exact version.')}</p>}
+    <div className="pb-models">{library.map(m=>{
+     const src=modelPhoto(m,products);
+     const name=brief(m,en);
+     return <div className="pb-product-card" key={idOf(m)}>
+     <button data-pick={m.code} aria-pressed={!!matched&&idOf(matched)===idOf(m)} onClick={()=>{choose(m);focusBoard()}}>
+      {hasFront(m)?<img width="42" height="60" alt={t('正面示意','Front diagram')} loading="lazy" src={thumbnail(m)}/>:
+        <span className="pb-await">{t('待核图','Pending')}</span>}
+      <span><small>{m.family} {status(m)}{similar?.has(m)&&<strong className="pb-similar">{t('接口组合相近','Similar ports')}</strong>}</small><b>{brief(m,en)}</b><small>{listedSlots(m,en)}</small></span>
+     </button>
+     {src&&<button type="button" className="pb-inspect" data-photo={m.code} title={name+' · '+t('看实物','View photo')}
+       aria-label={t('看实物 ','View photo ')+name} onClick={()=>openImage(name,src)}>
+       <svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg>
+     </button>}
+     </div>
+    })}</div>
     {accessories.map(m=><button key={m.code} data-accessory={m.code} className="pb-browse" onClick={()=>{choose(m);focusBoard()}}>{t('配件','Accessory')} · {m.code} · {listedSlots(m,en)}</button>)}
     {!library.length&&!accessories.length&&<p>{t('没有相符的条目，请换关键词或系列。','No results. Change the filter or series.')}</p>}
   </section>}
   <div className="pb-grid">
    <section className="pb-board">
-    <header><div><small>{familyTitle(f)} · {changed||ref.template?t('定制布局','Custom layout'):status(ref)||t('参考型号','Reference model')}</small>
+    <header><div><small>{f} · {changed||ref.template?t('定制布局','Custom layout'):status(ref)||t('参考型号','Reference model')}</small>
      <h2>{changed?f+' · '+t('定制','Custom'):brief(ref,en)}</h2></div>
      <div className="pf-actions">
-      {photo&&!changed&&<button className="pf-open" type="button" onClick={()=>openImage(model,photo)}>{t('看实物','View photo')} <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5 18 18 M5 8H11M8 5V11"/></svg></button>}
+      {photo&&!changed&&<button className="pf-open" type="button" onClick={()=>openImage(brief(ref,en),photo)}>{t('看实物','View photo')} <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5 18 18 M5 8H11M8 5V11"/></svg></button>}
       <button className="pb-browse" data-family-models={f} onClick={()=>browse(f)}>{t('选型号','Models')} · {familyCount(f)} ▾</button>
      </div>
     </header>
@@ -336,7 +363,7 @@ export default function PanelBench({locale,products,manual,showAll=false,startSe
         </button>
        </div>)}
       </div>
-    </div>:<div className="pb-empty">{pid&&products['pid:'+pid]?.image&&<img src={products['pid:'+pid]!.image} alt={ref.code}/>}<b>{listedSlots(ref,en)}</b><p>{pending?t('目前仅有规格资料，位置以确认图为准。','Location drawing pending.'):t('单独配件，选择整套面板后查看接口。','Choose an assembly to see ports.')}</p></div>}
+    </div>:<div className="pb-empty">{photo&&<img src={photo} alt={ref.code}/>}<b>{listedSlots(ref,en)}</b><p>{pending?t('目前仅有规格资料，位置以确认图为准。','Location drawing pending.'):t('单独配件，选择整套面板后查看接口。','Choose an assembly to see ports.')}</p></div>}
     <div className="pb-resources">
      <b>{f==='W'||f==='MJ'||ref.history?t('开孔待核','Verify cutout'):t('参考开孔 ','Cutout ')+meta[2]+' mm'}</b>
      {page&&!ref.history&&<a href={sample} target="_blank" rel="noreferrer">{t('样本','Guide')} P{page} ↗</a>}
@@ -368,12 +395,13 @@ export default function PanelBench({locale,products,manual,showAll=false,startSe
       <div className="pb-note" aria-live="polite">{hint?t('已切换整板','Loaded')+' · '+hint+' · ':''}{changed||ref.template?t('定制需求 · 型号及安装可行性待核。','Custom request · confirm fit and model. '):''}{listedSlots(changed?{...source,slots}:ref,en)}</div>
     </>:<><h2>{model}</h2><p className="pb-help">{packageNote}</p><button className="pb-browse" onClick={()=>choose(first(f))}>{t('回到系列参考款','Use series default')}</button></>}
     </div>
+    <PanelPricing {...pricing}/>
     <div className="pb-qty">
      <label htmlFor="pb-qty">{t('套数','Quantity')}</label>
      <div><button onClick={()=>update('quantity',String(Math.max(1,Math.floor(Number(form.quantity)||1)-1)))}>−</button>
        <input id="pb-qty" name="quantity" value={form.quantity} onChange={e=>update('quantity',e.target.value)} inputMode="numeric" maxLength={6}/>
        <button onClick={()=>update('quantity',String(Math.min(100000,Math.floor(Number(form.quantity)||0)+1)))}>+</button></div>
-     <button type="button" className="pb-go" disabled={!!errors} aria-controls="panel-request" aria-expanded={reviewing&&!errors} onClick={()=>{setReviewing(true);requestAnimationFrame(()=>document.getElementById('panel-request')?.scrollIntoView({block:'start'}))}}>{t('生成定制需求','Review request')} ↓</button>
+     <button type="button" className="pb-go" disabled={!!errors} aria-controls="panel-request" aria-expanded={reviewing&&!errors} onClick={()=>{setReviewing(true);requestAnimationFrame(()=>document.getElementById('panel-request')?.scrollIntoView({block:'start'}))}}>{t('生成询价需求','Request a quote')} ↓</button>
     </div>
     <details className="pb-measure"><summary>{t('已有开孔、板厚和补充要求','Existing cutout, thickness and notes')}</summary>
      <div>{(['width','height','thickness'] as const).map((key,i)=><label key={key}>{(en?['Width','Height','Thickness']:['孔宽','孔高','板厚'])[i]} (mm)<input name={key} inputMode="decimal" maxLength={8} value={form[key]} onChange={e=>update(key,e.target.value)}/></label>)}</div>
@@ -397,7 +425,8 @@ export default function PanelBench({locale,products,manual,showAll=false,startSe
 
   <dialog ref={modal} className="pb-dialog" onClick={e=>{if(e.target===modal.current)modal.current?.close()}}>
     <button aria-label={t('关闭','Close')} onClick={()=>modal.current?.close()}>×</button>
-    {shown&&<><img src={shown} alt={photoKey}/><div>{photoKey}</div></>}
+    {shown&&<>{photoError?<p role="status">{t('原图暂时无法加载，请稍后再试。','Photo unavailable. Please try again.')}</p>:
+       <img key={photoKey} src={shown} alt={photoKey} onError={()=>setPhotoError(true)}/>}<div>{photoKey}</div></>}
   </dialog>
  </div></main>
 }

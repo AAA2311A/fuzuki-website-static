@@ -1,4 +1,4 @@
-import { base, inventory, models, modules, series, shapes, terms, type Model } from './panel-layouts';
+import { base, inventory, metalSeriesQuery, models, modules, series, shapes, terms, type Model } from './panel-layouts';
 import { parsePanelQuery } from './panel-query';
 
 type Hit = { model: Model; extra: string[] };
@@ -97,8 +97,8 @@ export function searchPanels(raw:string): Result {
   const direct = codeHits(raw);
   if (direct.length) return {hits:direct,options:[],unknown:'',demand:{},exclude:[],strict:false};
   // In a pasted title the description must agree with the specified model.
-  const text = raw.normalize('NFKC').trim();
-  const title = text.match(/^[a-z][a-z0-9.-]*\d(?=[\s,:+、\u4e00-\u9fff])/i)?.[0] ?? '';
+  const text = metalSeriesQuery(raw)??raw.normalize('NFKC').trim();
+  const title = text.match(/^[a-z][a-z0-9.-]*\d(?:-?(?:LC|SC|ST))?(?=[\s,:+、\u4e00-\u9fff])/i)?.[0] ?? '';
   const code = primary.has(compact(title)) ? compact(title) : '';
   const description = code ? text.slice(title.length) : text;
   const topSocket = /上(?:方|面)?\s*(德标(?:电源)?(?:插座)?)\s*[,、]?\s*下(?:方|面)?\s*(?=(?:双|两|2|二)\s*(?:个|路)?\s*(?:网口|RJ[\s-]*45))/i;
@@ -106,6 +106,14 @@ export function searchPanels(raw:string): Result {
   const {counts:demand, options, unknown, family, prefix, exclude, strict} = parsePanelQuery(description.replace(topSocket,'$1 '));
   const result:Result = {hits:[], options, unknown, demand, exclude, strict};
   const required = Object.entries(demand);
+  // A bare fibre lookup lists alternatives without assuming which coupler
+  // the customer needs. Do not drop an unspecified fibre constraint in a mix.
+  if(!required.length&&!exclude.length&&!strict&&!options.length&&/^(光纤(?:接口|面板)?|fibre|fiber)$/i.test(unknown)){
+    result.unknown='';
+    result.hits=catalogue.filter(({model,code:entry})=>!model.review&&(!code||entry===code)&&(!family||model.family===family)&&
+      model.slots.some(id=>['lc','sc','st'].includes(base(id)))).map(({model})=>({model,extra:[]}));
+    return result;
+  }
   if (unknown || (family && !series.some(f=>f===family))) return {...result,unknown:unknown||family};
   const prefixRank = (model:Model) => prefix && !model.code.startsWith(prefix) ? 1 : 0;
   if (!required.length && !exclude.length) {
