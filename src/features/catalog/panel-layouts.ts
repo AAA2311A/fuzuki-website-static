@@ -1,6 +1,16 @@
 // Catalogue snapshots use stable public product IDs. Keep variants separate even where the catalogue repeats a SKU.
-export const series = ['A','P','W','KJ','AJ','K','M','AP','AR','DK','MJ'] as const;
+export const primarySeries = ['A','P','K','W','AJ','KJ','MJ'] as const;
+export const extraSeries = ['M','AP','AR','DK'] as const;
+export const series = [...primarySeries, ...extraSeries] as const;
 export type Series = typeof series[number];
+
+// Treat a complete series code as a filter. For example, "K" must not match KJ.
+export function exactSeries(value:string):Series|undefined {
+  const key=value.normalize('NFKC').trim().toUpperCase().replace(/^(?:SERIES\s+)/,'').replace(/\s*(?:系列|SERIES)$/,'');
+  if (/^MSDD2(?:XXXX)?$/.test(key)) return 'K';
+  if (/^MSDD3(?:XXXX)?$/.test(key)) return 'W';
+  return series.find(f=>f===key);
+}
 export const seriesInfo = {
   A: ['电源下置','Lower power','55 × 90.5','04'],
   P: ['电源上置','Upper power','55 × 90.5','07'],

@@ -5,13 +5,14 @@ import { localeOf } from '../features/catalog/product-navigation';
 import { publicApi } from '../lib/api';
 import { getIndex } from '../lib/local-request';
 import { panelProducts } from '../features/catalog/panel-requirements';
+import { primarySeries } from '../features/catalog/panel-layouts';
 const locale = localeOf(Astro.locals.pageUrl);
 const publication = await publicApi.GET('/public/publication');
 const products = panelProducts((await getIndex(locale)).rows);
 ---
 
 <SiteLayout
-  title={locale === 'en' ? 'Custom interface panels · A, P, W, KJ & AJ' : '组合面板定制 · A、P、W、KJ、AJ 系列'}
+  title={locale === 'en' ? 'Custom interface panels · '+primarySeries.join(', ') : '组合面板定制 · '+primarySeries.join('、')+' 系列'}
   releaseId={publication.data?.releaseId}
 >
   <PanelRequirementsPage locale={locale} products={products} client:load />

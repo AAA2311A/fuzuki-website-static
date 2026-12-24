@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import {seriesInfo,byFamily,familyCount,catalogueModels,type Series,type Model} from './panel-layouts';
+import {primarySeries,extraSeries,seriesInfo,byFamily,familyCount,catalogueModels,type Series,type Model} from './panel-layouts';
 import {plate,svgURL} from './panel-art';
+import {panelPhotoUrl} from './panel-photos';
 
 const starts: Record<Series,string>={
   A:'A828',P:'P-11110-808',W:'MSDD30606',KJ:'KJ118-540',AJ:'AJ828',K:'K-02200-0970000',
@@ -14,7 +14,8 @@ export function localAsset(url:string){
   return assets?.[url]||url;
 }
 export function shopImage(key:string){
-  return typeof window==='undefined'?undefined:(window as Window & {panelPhoto?:Record<string,string>}).panelPhoto?.[key];
+  const embedded=typeof window==='undefined'?undefined:(window as Window & {panelPhoto?:Record<string,string>}).panelPhoto?.[key];
+  return embedded || panelPhotoUrl(key);
 }
 const thumbs = new Map<Model,string>();
 export function thumbnail(m:Model){
@@ -26,32 +27,33 @@ export function thumbnail(m:Model){
 }
 // Each preview uses the same front drawing as the editor, without callouts.
 // The reference photograph stays with the specific model, not its whole family.
-const families:{cn:string;en:string;keys:Series[]}[]=[
-  {cn:'一体与分体',en:'Standard',keys:['A','P','K','W']},
-  {cn:'金属面板',en:'Metal',keys:['KJ','AJ','MJ']},
-  {cn:'迷你与扩展',en:'Mini & more',keys:['M','AP','AR','DK']},
-];
-export default function PanelSeries({active,en,choose,browse}:{
-  active:string;en:boolean;choose:(f:Series)=>void;browse:()=>void
+export default function PanelSeries({active,en,choose,browse,compact=false}:{
+  active:string;en:boolean;choose:(f:Series)=>void;browse:()=>void;compact?:boolean
 }){
-  const [group,setGroup]=useState(()=>Math.max(0,families.findIndex(g=>g.keys.some(k=>k===active))));
-  return <section className="pf-picker" id="pf-series" aria-label={en?'Panel series':'面板系列'}>
-    <div className="pf-categories">
-      {families.map((g,i)=><button type="button" key={g.en} data-group={i} aria-pressed={group===i} onClick={()=>setGroup(i)}>
-        {en?g.en:g.cn}<small>{g.keys.join(' · ')}</small>
-      </button>)}
-      <button type="button" data-all-models onClick={browse}>{en?'All models':'全部规格'} · {catalogueModels.length} ↗</button>
-    </div>
-    <nav className="pf-gallery" aria-label={en?'Example layouts':'系列示意图'}>
-      {families.map((g,i)=>g.keys.map(f=><button key={f} type="button" data-series={f} hidden={group!==i} aria-pressed={active===f} onClick={()=>choose(f)}>
-        <img className="pf-photo" src={thumbnail(first(f))} alt="" loading="lazy"/>
-        <span className="pf-details">
-          <b>{f}{(f==='K'||f==='W')&&<i>{f==='K'?'MSDD2xxxx':'MSDD3xxxx'}</i>}</b>
-          <span>{seriesInfo[f][en?1:0]}</span>
-          <strong>{familyCount(f)} {en?'options':'款'}</strong>
-        </span>
-      </button>))}
+  const option=(f:Series)=>{
+    const name=seriesInfo[f][en?1:0];
+    const count=familyCount(f);
+    return <button key={f} type="button" data-series={f} aria-pressed={active===f}
+      aria-label={`${familyTitle(f)} · ${name} · ${count} ${en?'options':'款'}`} onClick={()=>choose(f)}>
+      <img className="pf-photo" src={thumbnail(first(f))} alt="" loading="lazy"/>
+      <span className="pf-details">
+        <b>{f}{!compact&&(f==='K'||f==='W')&&<i>{f==='K'?'MSDD2xxxx':'MSDD3xxxx'}</i>}</b>
+        <span>{name}</span>
+        <strong>{count} {en?'options':'款'}</strong>
+      </span>
+    </button>;
+  };
+  return <section className="pf-picker" data-compact={compact} id="pf-series" aria-label={en?'Panel series':'面板系列'}>
+    <nav className="pf-gallery pf-primary" aria-label={en?'Main series':'主要系列'}>
+      {primarySeries.map(option)}
     </nav>
-    <p>{en?'Example front views. Select a series, then check the exact model.':'图示为各系列的参考款，选择后可查看具体型号。'}</p>
+    {!compact&&<>
+      <div className="pf-categories">
+        <b>{en?'Mini & more':'迷你与扩展'}</b>
+        <button type="button" data-all-models onClick={browse}>{en?'All models':'全部规格'} · {catalogueModels.length} ↗</button>
+      </div>
+      <nav className="pf-gallery" aria-label={en?'Mini & more':'迷你与扩展'}>{extraSeries.map(option)}</nav>
+      <p>{en?'Example front views. Select a series, then check the exact model.':'图示为各系列的参考款，选择后可查看具体型号。'}</p>
+    </>}
   </section>;
 }

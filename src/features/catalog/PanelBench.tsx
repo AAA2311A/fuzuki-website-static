@@ -4,28 +4,20 @@ import CopyableSummary from './JourneySummary';
 import {plate,svgURL} from './panel-art';
 import {searchPanels,trialPlate} from './panel-match';
 import {
-  series,seriesInfo,byFamily,idOf,models,codeLabel,label,posName,shapes,choices,
+  series,extraSeries,exactSeries,seriesInfo,byFamily,idOf,models,codeLabel,label,posName,shapes,choices,
   validSlots,slotAlternatives,listedSlots,positionNote,samplePage,findReference,
   type Series,type Model,
 } from './panel-layouts';
 import type {PanelProducts} from './panel-requirements';
 import PanelSeries,{first,thumbnail,localAsset,shopImage,familyTitle} from './PanelSeries';
 import {catalogueModels,familyCount} from './panel-layouts';
+import {photos} from './panel-photos';
 import './panel-bench.css';
 
 const KEY='fuzuki.position-editor.v2';
 const blank={width:'',height:'',thickness:'',quantity:'1',fixed:'',notes:'',protection:''};
 const total=catalogueModels.length;
 const historical=models.filter(m=>m.history);
-const photos:Record<string,string>={
-  'K40-68000-0120000':'285','MSDD20628':'287','MSDD20678':'294','40-68000-0820000':'295','MSDD20720':'296','MSDD20788-2VGA':'299','MSDD20710':'300','40-68000-1280000':'302','K40-68000-3250000':'306','K4590002':'313','MSDD20630':'374','MSDD20599':'380','MSDD20393-VGA':'388','K-00400-0950050':'396','MSDD20541':'398','MSDD20970':'412','K02200-02021303':'426','K-01010-5030000':'435','MSDD20880':'437','40-68000-0940000':'464','K40-68000-3040000':'510','MSDD20631':'124','MSDD20625':'071','MSDD20595':'081','MSDD20532':'163','MSDD20540':'164','MSDD20555':'165','MSDD20680':'182','MSDD20400':'245','MSDD20400-2USB2.0-1M':'245','MJ0111':'278','MJ1000':'525',
-  'KM40-68000-3040000':'061','A90-828':'front90',
-  A828:'544',AJ828:'260',AJ810:'445',AJ829:'234',AJ10000:'455','KJ118-540':'321','KJ118-4500004':'463',
-  'P-11110-808':'frontP','P-11110':'314','P-11110-808-M':'297','P-11010-806':'290','P-11105-803':'402','P90-11110-808':'542','P-11000-809':'551',
-  MSDD10660:'547',MSDD10672:'503',MSDD10673:'482',P21110:'401',AP1010110:'394',W06000:'456',MSDD30662:'171',MSDD30606:'172',
-  MSDD30988:'470',MSDD30910:'528',MSDD30400:'175',MSDD30718:'405',MSDD30639:'282',MSDD30630:'174',MSDD30656:'391',
-  'A828-HDMI':'177','A810-TYPEC':'159',A833:'214',A815:'176',A829:'343',A858:'483',MSDD30673:'476',
-};
 function distinct(values:string[]){return [...new Set(values)];}
 const brief=(m:Model,en:boolean)=>codeLabel(m,en)+(m.variant?' · '+m.variant:'');
 const labelOf=(v:string,en:boolean)=>v.startsWith('m')?v.slice(1)+' · '+label(v,en):label(v,en);
@@ -47,10 +39,15 @@ export default function PanelBench({locale,products,manual,showAll=false}:{local
    focusBoard();
  };
  const normalize=(value:string)=>value.normalize('NFKC').toUpperCase().replace(/[\s-]/g,'');
- const library=(historyOnly?historical:catalogueModels).filter(m=>
-   (!catalogScope||catalogScope===m.family)&&(!codeFilter||normalize(m.code+' '+familyTitle(m.family)+' '+m.variant+' '+listedSlots(m,en)).includes(normalize(codeFilter)))
- );
- const accessories=historyOnly?[]:models.filter(m=>m.accessory&&(!catalogScope||catalogScope===m.family)&&(!codeFilter||normalize(m.code+' '+listedSlots(m,en)).includes(normalize(codeFilter))));
+ const typedSeries=exactSeries(codeFilter);
+ const textFilter=normalize(codeFilter);
+ const matchesCatalogue=(m:Model)=>{
+   if(catalogScope&&catalogScope!==m.family)return false;
+   if(typedSeries)return typedSeries===m.family;
+   return !textFilter||normalize(m.code+' '+familyTitle(m.family)+' '+m.variant+' '+listedSlots(m,en)).includes(textFilter);
+ };
+ const library=(historyOnly?historical:catalogueModels).filter(matchesCatalogue);
+ const accessories=historyOnly?[]:models.filter(m=>m.accessory&&matchesCatalogue(m));
  const t=(cn:string,eng:string)=>en?eng:cn;
  const [source,setSource]=useState(first('A'));
  const [slots,setSlots]=useState(source.slots);
@@ -210,6 +207,7 @@ export default function PanelBench({locale,products,manual,showAll=false}:{local
    fit();view?.addEventListener('resize',fit);window.addEventListener('scroll',fit);
    return ()=>{view?.removeEventListener('resize',fit);window.removeEventListener('scroll',fit)};
  },[open]);
+ const extraActive=extraSeries.some(k=>k===f);
  const toggleSeries=()=>{
    setOpen(false);setCatalog(false);setFolded(catalog?false:!folded);
    focusBoard();
@@ -218,7 +216,7 @@ export default function PanelBench({locale,products,manual,showAll=false}:{local
   <div className="pb-inner">
   <header className="pb-head">
    <div className="pf-heading"><h1>{t('组合面板选型','Panel configurator')}</h1><p>{t('输入接口组合找型号，也可以直接点图调整。','Search by ports or select a position in the drawing.')}</p>
-     <button type="button" className="pf-switch" aria-controls="pf-series" aria-expanded={!folded&&!catalog} onClick={toggleSeries}>{folded||catalog?t('按系列选','Series'):t('收起系列','Collapse')} {folded||catalog?'⌄':'⌃'}</button>
+     <button type="button" className="pf-switch" aria-controls="pf-series" aria-expanded={!folded&&!catalog} onClick={toggleSeries}>{folded||catalog?(extraActive?f+' · ':'')+t('全部系列','All series'):t('收起系列','Collapse')} {folded||catalog?'⌄':'⌃'}</button>
    </div>
    <div className="pb-lookup" ref={finder} onKeyDown={ev=>{if(ev.key==='Escape')setOpen(false)}}>
     <div className="pb-bar">
@@ -254,7 +252,7 @@ export default function PanelBench({locale,products,manual,showAll=false}:{local
     </div>}
    </div>
   </header>
-  <PanelSeries key={f+'-'+folded} active={f} en={en} choose={k=>{choose(first(k));focusBoard()}} browse={()=>browse()}/>
+  <PanelSeries compact={folded} active={f} en={en} choose={k=>{if(k!==f)choose(first(k));else setFolded(true);focusBoard()}} browse={()=>browse()}/>
   {catalog&&<section className="pf-library">
     <header><button aria-pressed={!historyOnly} onClick={()=>setHistoryOnly(false)}>{t('面板规格','Catalogue')} · {total}</button>
       <button aria-pressed={historyOnly} onClick={()=>setHistoryOnly(true)}>{t('历史料号','Legacy codes')} · {historical.length}</button>
