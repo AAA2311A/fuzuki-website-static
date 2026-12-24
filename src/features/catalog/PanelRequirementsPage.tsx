@@ -68,9 +68,10 @@ function CountRequest({ locale, products, back, initial }: {locale: string; prod
   const current = product && catalogueModels.find(m=>m.pid===product.id&&m.code===model);
   const exact = !dirty&&current&&!current.review&&loaded;
   const photo = exact&&modelPhoto(current,products);
-  const offer = exact&&!errors.length&&!draft.notes.trim()&&!draft.protection.trim()&&
-    !draft.width&&!draft.height&&!draft.thickness&&draft.fixed==='unknown'?product?.offer:undefined;
-  const pricing={offer,quantity:draft.quantity,en};
+  const standard = exact&&!errors.length&&!draft.notes.trim()&&!draft.protection.trim()&&
+    !draft.width&&!draft.height&&!draft.thickness&&draft.fixed==='unknown'?current:undefined;
+  const offer = standard?product?.offer:undefined;
+  const pricing={offer,standard,quantity:draft.quantity,en};
   const summary = [panelSummary(draft,en),quoteText(pricing)].filter(Boolean).join('\n');
   const reference = spec?.page && '/selection-references/fuzuki-2026/page-'+spec.page+'.webp';
   const productLink = (id: string) => '/products-item?' + new URLSearchParams({pid:id,locale});

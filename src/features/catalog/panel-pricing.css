@@ -57,6 +57,33 @@
   text-decoration:none;
 }
 .panel-pricing .pp-store a:hover {color:white;background:#9b3a0b}
+.pp-skus summary {
+  cursor:pointer;
+  font-weight:650;
+  color:#00644e;
+  padding:7px 0;
+  overflow-wrap:anywhere;
+}
+.pp-skus small {display:block;margin-top:6px}
+.pp-links {display:grid;gap:6px;max-height:min(40vh,320px);overflow:auto}
+.pp-links a {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:4px 12px;
+  overflow-wrap:anywhere;
+  color:#163544;
+  background:white;
+  border:1px solid #cddfda;
+  border-radius:7px;
+  padding:9px 11px;
+  min-height:44px;
+  text-decoration:none;
+}
+.pp-links a:hover {border-color:#b85a28}
+.pp-links strong {color:#943409;font-weight:650}
+.pp-skus details,.pp-links a {scroll-margin-block:80px 150px}
 .panel-pricing textarea {display:block;width:100%;font-size:13px}
 @container (max-width:350px) {
   .panel-pricing .pp-table{font-size:13px;gap:5px 6px}

@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import type { components } from '@fuzuki/api-client/public';
 import { purchaseTargets } from '../../data/site-references.json';
+import { correctedPanelTarget } from '../../lib/product-review';
 import { displayTerm, fileDescription } from '../catalog/presentation';
 import { productLink, productReferenceLink } from '../catalog/product-navigation';
 import './ProductEvidence.css';
@@ -33,7 +34,8 @@ export function ProductEvidence({
     string,
     { kind: string; url: string; optionLabel: { zh: string; en: string } | null }
   >;
-  const target = product.legacyPid ? targets[product.legacyPid] : undefined;
+  const original = product.legacyPid ? targets[product.legacyPid] : undefined;
+  const target = correctedPanelTarget(product.legacyPid ?? '',original?.url) ?? original;
   const reviewed =
     target?.url === product.purchaseUrl && target?.kind === 'option' ? target : undefined;
   const purchaseUrl = product.purchaseUrl || 'https://shop72851379.taobao.com';

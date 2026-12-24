@@ -170,9 +170,34 @@ export function reviewUsbLead(row: Catalog['rows'][number], locale: string) {
 
 // Never change the published source or substitute a guessed dimension.
 // Apply the same presentation rules to prerendering and in-browser lookups.
+// These legacy pages were for an MSDD08 coupler or a different socket.
+// Only replace the known stale URL on the exact product, never a later update.
+export function correctedPanelTarget(pid:string, previousUrl?:string) {
+  const base = 'https://item.taobao.com/item.htm?id=';
+  const option = (model:string,item:string,sku:string,zh:string,en:string) => ({
+    model, kind:'option' as const, url:base+item+'&skuId='+sku, source:{url:base+item},
+    optionLabel:{zh:model+' '+zh,en:model+' '+en},
+  });
+  if (previousUrl === base + '611465463169') {
+    if (pid === '9ffd069c9f90a2a614f12b3eb47bf873')
+      return option('P-11110-808','544466180335','4156075920636','万用插座网口USB串口','Universal socket, RJ45, USB, serial');
+    if (pid === '0095205775fa5da85822362b722c08bc')
+      return option('P309-BB1m-FM','563742896693','5327006034234','五孔国标USB打印机口插座在上部','CN 5-pin socket at top, USB printer port');
+  }
+  if (previousUrl === base + '563742896693' && pid === 'b1737fc166080ef406f651f9630208b6')
+    return {model:'P-11105-803',kind:'listing' as const,url:base+'556117183471',source:null,optionLabel:null};
+}
+
+function reviewPanelLink(row: Catalog['rows'][number]) {
+  const p = row.product;
+  if (p.categoryId !== 'panel' || !p.legacyPid) return row;
+  const target = correctedPanelTarget(p.legacyPid,p.purchaseUrl);
+  return target && target.model===p.model ? {...row, product:{...p, purchaseUrl:target.url}} : row;
+}
+
 export function reviewCatalog(catalog: Catalog): Catalog {
   const rows = catalog.rows.map((input) => {
-    const row = reviewUsbLead(input, catalog.locale);
+    const row = reviewPanelLink(reviewUsbLead(input, catalog.locale));
     const p = row.product;
     const models = publicModels(p);
     const ambiguous = hasModelConflict(p.legacyPid ?? '');
