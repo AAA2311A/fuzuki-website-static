@@ -1,4 +1,6 @@
 ---
+import SelectionGuides from '../catalog/SelectionGuides.astro';
+import { byCutout } from '../catalog/selection-guides';
 import { getIndex } from '../../lib/local-request';
 import { canonicalProductPath } from '../catalog/product-navigation';
 import { cutoutChecks, doorCutouts } from './door-cutouts';
@@ -102,6 +104,7 @@ const text = en ? {
               <dt>{text.clearance}</dt>
               <dd>{text.cable}</dd>
             </dl>
+            {!en && <SelectionGuides items={byCutout[series]} />}
           </div>
         </article>
       );

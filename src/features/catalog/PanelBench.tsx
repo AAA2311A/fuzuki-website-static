@@ -11,6 +11,7 @@ import {
 import type {PanelProducts} from './panel-requirements';
 import PanelSeries,{first,thumbnail,hasFront,modelPhoto} from './PanelSeries';
 import {catalogueModels,familyCount} from './panel-layouts';
+import { guides, guideUrl } from './selection-guides';
 import PanelPricing,{quoteText} from './PanelPricing';
 import './panel-bench.css';
 
@@ -187,6 +188,7 @@ export default function PanelBench({locale,products,manual,showAll=false,startSe
    'K4620004':t('照片为内芯，需确认是否含外框。','Check frame inclusion.'),
    'MSDD30910':t('左下位置在实物图中为三孔插座，另有资料写网口，待核。','Lower left differs between photo and listing. Check before ordering.'),
    'MSDD30651':t('商品标识与标题不符，实物图和图纸的上下位置也有差异。','Product code and drawing disagree. Check the orientation.'),
+   'MSDD30581':t('仅参考接口布局。旧图外形尺寸与其他资料不一致，加工前请索取签核图。','Use the layout only. Confirm dimensions on an approved drawing before machining.'),
    'MSDD30400':t('此型号有四网口记录，实物图另示四种接口。此处仅展示图中组合。','Conflicting layouts. Only the photo configuration is illustrated.'),
  };
  const packageNote=ref.review&&hasFront(ref)?t('正面图已核对，订货前请确认完整料号和供货版本。','Front verified. Confirm order code and version before purchase.'):ref.history?t('历史料号仅供查找。供货情况、接口位置和开孔均待核。','Legacy record. Confirm availability and dimensions.'):issue[ref.code]||(ref.review?t('资料存在差异或缺少正面图，按供货版本核对。','Confirm the exact version and face layout.'):ref.accessory?t('仅配件，不包含面板组件。','Accessory only.'):t('正面示意，请以确认图为准。','Front view. Verify against an approved drawing.'));
@@ -369,6 +371,8 @@ export default function PanelBench({locale,products,manual,showAll=false,startSe
      <b>{f==='W'||f==='MJ'||ref.history?t('开孔待核','Verify cutout'):t('参考开孔 ','Cutout ')+meta[2]+' mm'}</b>
      {page&&!ref.history&&<a href={sample} target="_blank" rel="noreferrer">{t('样本','Guide')} P{page} ↗</a>}
      {pid&&!changed&&<Link locale={locale} to={'/products-item?pid='+pid} target="_blank" rel="noreferrer">{t('商品','Product')} ↗</Link>}
+     {!en&&matched?.code==='W06000'&&<button type="button" data-guide="six-ports"
+       onClick={()=>openImage(guides['six-ports'],guideUrl('six-ports'))}>正背面对照 ↗</button>}
      {hasSlots&&<button data-download-sketch disabled={!!errors} onClick={download}>{t('下载示意图','Save sketch')} ↓</button>}
     </div>
     {(dimNote||ref.review||issue[ref.code])&&<p className="pb-warn">{[dimNote,ref.review||issue[ref.code]?packageNote:''].filter(Boolean).join(' ')}</p>}
