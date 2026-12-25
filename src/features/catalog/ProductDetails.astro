@@ -3,6 +3,8 @@ import './legacy-journey.css';
 import './legacy-inquiry.css';
 import './catalog-legacy.css';
 import './product-engineering.css';
+import SelectionGuides from './SelectionGuides.astro';
+import { productGuides } from './selection-guides';
 import SeriesChoices from './SeriesChoices.astro';
 import type { components } from '@fuzuki/api-client/public';
 import PublicPrice from './PublicPrice.astro';
@@ -44,6 +46,19 @@ const images = product.resources.filter((resource) => resource.relationKind === 
 const spec = product.specifications;
 const model = product.model.trim();
 const modelPrefix = model && product.displayName.toUpperCase().startsWith(model.toUpperCase());
+const guideItems = productGuides(product.legacyPid ?? '', locale);
+const missingNote: Record<string, string> = {
+  '007f8b169b8a2ca73e5f705c36ccdfed': english
+    ? 'USB 1 m F/F · Female socket on the cabinet side. Confirm the cable end before ordering.'
+    : 'USB 1 m FF 母转母 · 柜内尾线为母口，请核对接入的公头线。',
+  '32138de2e5daa63cfa883b025324b1c3': english
+    ? 'Confirm the four port positions and the drawing for your version before machining.'
+    : '请提供四个位置分别需要的接口，确认布局和对应开孔图后再加工。',
+  '6b5886c4125e79ff4a95605a0d6cf81c': english
+    ? 'Confirm the upper-right connector and request a dimensioned drawing for your version.'
+    : '请确认右上角需要的接口，并索取对应版本的尺寸图后再加工。',
+};
+const note = missingNote[product.legacyPid ?? ''];
 const heroImage = images[0]?.url ?? product.thumbnail?.url;
 const reviewedFaq = productFaq(product);
 const faq = english ? reviewedFaq?.en : reviewedFaq?.zh;
@@ -118,7 +133,7 @@ const imageCaptions = images.map((image, index) => {
             {english ? 'Product images' : '产品图片'}
           </span>
           <span class="text-xs text-gray-500 dark:text-gray-400" data-gallery-count>
-            1 / {Math.max(1, images.length)}
+            {heroImage ? '1 / ' + Math.max(1, images.length) : (english ? 'To confirm' : '待核对')}
           </span>
         </div>
         {heroImage ? (
@@ -154,7 +169,7 @@ const imageCaptions = images.map((image, index) => {
           </a>
         ) : (
           <div class="image-unavailable">
-            {english ? 'Contact us for product images' : '图片暂未提供，请联系我们获取'}
+            {note ?? (english ? 'Contact us for product images' : '图片暂未提供，请联系我们获取')}
           </div>
         )}
         <figcaption
@@ -167,7 +182,9 @@ const imageCaptions = images.map((image, index) => {
                 {caption?.source ? caption.label : (copy?.name ?? product.displayName)}
               </p>
               <p class="mt-1 text-gray-600 dark:text-gray-300">
-                {caption?.description ??
+                {!heroImage && note ? (
+                  <a href="#product-contact" class="underline">{english ? 'Request a verified photo' : '联系核对实物图 →'}</a>
+                ) : caption?.description ??
                   (galleryFacts.length
                     ? english
                       ? 'Use the connector and configuration details below to identify this product.'
@@ -218,6 +235,7 @@ const imageCaptions = images.map((image, index) => {
           ))}
         </div>
       )}
+      <SelectionGuides items={guideItems} />
     </section>
     <div class="product-summary min-w-0">
       <p class="model-brand">{spec.brand?.value || product.brandKey}</p>
