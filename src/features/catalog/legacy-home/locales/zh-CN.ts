@@ -27,7 +27,7 @@ export default {
   'customer.callPhone': '拨打 {phone}',
   'customer.homeSearch': '输入型号或需求，查找产品',
   'customer.startSelection': '开始产品选型',
-  'navbar.about': '关于我们',
+  'navbar.about': '关于富崎',
   'navbar.products': '产品',
   'navbar.features': '行业应用',
   'navbar.services': '服务',
@@ -134,7 +134,7 @@ export default {
 
   slogan: '富崎提供工业接口转接器、前置组合面板与连接线缆，并提供选型和产品资料支持。',
   company: '公司',
-  about: '关于我们',
+  about: '关于富崎',
   products: '产品',
   features: '行业应用',
   services: '服务',

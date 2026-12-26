@@ -1,38 +1,25 @@
 import React from 'react';
-import { Link, useIntl } from './presentation';
+import { useIntl } from './presentation';
+import { companyPaths, companyName } from '../company';
+
 export default function About() {
   const en = useIntl().locale === 'en';
   return (
     <section id="about" className="fz-about">
       <div className="container">
         <div>
-          <small>FUZUKI　/　{en ? 'ABOUT' : '关于我们'}</small>
-          <h2>{en ? 'Connections for the cabinet door' : '专注控制柜的柜外连接'}</h2>
+          <small>FUZUKI　/　{en ? 'ABOUT US' : '关于富崎'}</small>
+          <h2>{en ? 'Industrial connections from Changzhou' : companyName}</h2>
           <p>
             {en
-              ? 'FUZUKI supplies panel-mount connectors, combination panels and cables. Start with a cutout or a list of ports, then check both sides of the connection.'
-              : '富崎提供面板安装连接器、前置组合面板与连接线束。选型从柜门开孔和接口需求开始，安装前再核对柜内走线、板厚与背部空间。'}
+              ? 'Founded in 1995 in Changzhou, China, our team helps you choose panel adapters, service panels and cable assemblies for your equipment.'
+              : '弘电成立于 1995 年。富崎为自动化设备提供面板转接器、前置组合面板和线束，支持按开孔选型、接口组合与图纸核对。'}
           </p>
-          <Link to="/support#technical-answers">
-            {en ? 'Installation questions' : '查看安装常见问题'} →
-          </Link>
+          <a href={companyPaths[en ? 'en' : 'zh-CN']}>
+            {en ? 'About FUZUKI and contact details' : '了解富崎与联系方式'} →
+          </a>
         </div>
-        <dl>
-          {['1995', '2015'].map((year) => (
-            <div key={year}>
-              <dt>{year}</dt>
-              <dd>
-                {year === '1995'
-                  ? en
-                    ? 'Company founded'
-                    : '公司成立'
-                  : en
-                    ? 'Expanded service nationwide'
-                    : '服务范围拓展至全国'}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <img src="/assets/industry/company.webp" alt="" width="1680" height="952" loading="lazy" />
       </div>
     </section>
   );

@@ -70,6 +70,13 @@ if (resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
         throw new Error('Rendered index differs from snapshot for '+locale);
       const path='dist/views/'+locale;
       const home=readFileSync(path+'/home.html','utf8');
+      const about=locale==='en'?'/about-en.html':'/about.html';
+      const profile=readFileSync('dist'+about,'utf8');
+      verifyPage(profile,db.releaseId,build);
+      if(!home.includes('href="'+about+'"') || !profile.includes('<html lang="'+locale+'"') ||
+         !profile.includes('id="business-contact"') || !profile.includes('href="tel:+8613961210199"') ||
+         !profile.includes('href="https://fuzuki.cn'+about+'"'))
+        throw new Error('Invalid company profile for '+locale);
       const cards=[...home.matchAll(/<a\b[^>]* data-industry="\d+"[^>]*>([\s\S]*?)<\/a>/g)];
       if(cards.length!==8)throw new Error('Incomplete industry guide for '+locale);
       for(const [link,content] of cards) {

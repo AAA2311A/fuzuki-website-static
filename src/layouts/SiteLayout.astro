@@ -3,6 +3,7 @@ import '../styles/site.css';
 import '../styles/legacy-shell.css';
 import '../styles/fontawesome/solid.css';
 import '../features/catalog/catalog-legacy.css';
+import { companyName } from '../features/catalog/company';
 import LegacyShell from '../features/catalog/legacy-home/Shell.astro';
 import { localeOf } from '../features/catalog/product-navigation';
 interface Props {
@@ -11,11 +12,13 @@ interface Props {
   description?: string;
   releaseId?: string;
   canonicalPath?: string;
+  localizedPaths?: Readonly<Record<'zh-CN' | 'en', string>>;
   locale?: string;
 }
 const { title, description: suppliedDescription, releaseId, canonicalPath } = Astro.props;
 const locale = Astro.props.locale ?? localeOf(Astro.locals.pageUrl);
 const english = locale === 'en';
+const { localizedPaths } = Astro.props;
 const summaries: Record<string, [string, string]> = {
   '/': [
     '富崎工业接口、前置面板与连接线缆，查看公开产品、技术资料和选型参考。',
@@ -69,12 +72,18 @@ if (Astro.locals.pageUrl.pathname === '/global') chineseAlternative.searchParams
 else chineseAlternative.searchParams.delete('locale');
 const englishAlternative = new URL(canonical);
 englishAlternative.searchParams.set('locale', 'en');
+if (localizedPaths) {
+  canonical.href = new URL(localizedPaths[english ? 'en' : 'zh-CN'], canonical).href;
+  chineseAlternative.href = new URL(localizedPaths['zh-CN'], canonical).href;
+  englishAlternative.href = new URL(localizedPaths.en, canonical).href;
+  languageUrl.href = english ? chineseAlternative.href : englishAlternative.href;
+}
 const siteSchema = {
   '@context': 'https://schema.org',
   '@graph': [
     {
       '@type': 'Organization',
-      name: '常州经济技术开发区弘电工业控制设备有限公司',
+      name: companyName,
       url: new URL('/', Astro.site ?? Astro.locals.pageUrl.origin).href,
       telephone: ['+86 13961210199'],
     },

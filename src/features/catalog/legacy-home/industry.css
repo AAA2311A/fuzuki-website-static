@@ -223,22 +223,24 @@
 .fz-about .container > div {
   max-width: 570px;
 }
-.fz-about dl {
-  display: flex;
-  gap: 30px;
+.fz-about img {
+  width: 44%;
+  height: 236px;
+  object-fit: cover;
+  object-position: right center;
+  border-radius: 10px;
 }
-.fz-about dl div {
-  border-left: 2px solid var(--site-border);
-  padding-left: 22px;
+.fz-about h2 {
+  text-wrap: balance;
+  font-size: clamp(20px, 2vw, 26px);
 }
-.fz-about dt {
-  font-size: 34px;
-  font-weight: 750;
-  color: var(--site-accent);
+.fz-about a {
+  font-weight: 650;
+  width: fit-content;
+  min-height: 44px;
 }
-.fz-about dd {
-  font-size: 14px;
-  color: var(--site-muted);
+.fz-about a:hover {
+  text-decoration: underline;
 }
 .fz-contact {
   background: #09283a;
@@ -283,6 +285,13 @@
   .pick-models,
   .industry-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fz-about img {
+    width: 100%;
+    height: clamp(160px, 35vw, 265px);
+  }
+  .fz-about .container > div {
+    max-width: none;
   }
   .fz-about .container,
   .fz-contact .container {
