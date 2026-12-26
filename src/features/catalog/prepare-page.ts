@@ -1,8 +1,9 @@
 import { cleanIds, validQuantity } from './journey-state';
 import { catalogQuery } from './product-navigation';
+import { originalLink } from './original-reference';
 import { getIndex,findRows } from '../../lib/local-request';
 import { catalogSearch } from '../../lib/catalog-search';
-import { comparisonFields, comparisonState } from './specification-view';
+import { comparisonLinks, comparisonRows, comparisonSummary } from './comparison';
 const url = new URL(location.href);
 const english=document.documentElement.lang==='en';
 const locale=english?'en':'zh-CN';
@@ -52,9 +53,13 @@ async function listing() {
     hint.textContent=labels.join(' · ') || (input.q ? tr('匹配程度优先','Best match first') : tr('常用型号优先','Frequently used models first'));
   }
   if(count)count.textContent=english?`${matched.length} products found`:`找到 ${matched.length} 个产品`;
+  const original=originalLink(input.q,matched.length,english);
+  if(original)document.querySelector('.product-flow-results-toolbar')?.after(original.link);
   if(!matched.length) {
+    document.querySelector('.product-flow-result-hint')?.remove();
+    if(hint)hint.textContent='';
     const text=document.createElement('p');
-    text.textContent=tr('暂无匹配产品，请尝试其他型号或放宽筛选条件。','No matching products. Try another model or relax the filters.');
+    text.textContent=tr('暂无匹配的富崎产品，请尝试其他型号或放宽筛选条件。','No matching FUZUKI products. Try another model or relax the filters.');
     grid.append(text);
     if(assistant && input.q) {
       const link=document.createElement('a');
@@ -86,9 +91,14 @@ async function journey(kind:'inquiry'|'compare') {
   const ids=cleanIds((url.searchParams.get('ids')??'').split(','),kind==='compare'?3:20);
   if(!ids.length)return;
   const catalog=await getIndex(locale);
-  const products=ids.map(id=>catalog.rows.find(r=>r.product.legacyPid===id || r.product.productId===id)?.product);
-  if(products.some(p=>!p))throw new Error('Invalid catalog reference');
-  const pages=await Promise.all(products.map(p=>fragment(`/views/${locale}/${kind}/${p?.legacyPid}.html`)));
+  const resolved=ids.map(id=>{
+    const product=catalog.rows.find(r=>r.product.legacyPid===id || r.product.productId===id)?.product;
+    if(!product)throw new Error('Invalid catalog reference');
+    return product;
+  });
+  // A shared comparison may reference the same product by either ID.
+  const products=kind==='compare'?[...new Set(resolved)]:resolved;
+  const pages=await Promise.all(products.map(p=>fragment(`/views/${locale}/${kind}/${p.legacyPid}.html`)));
   const root=pages[0]?.querySelector<HTMLElement>('[data-journey-page]');
   if(!root)return;
   root.querySelectorAll('script').forEach(node=>node.remove());
@@ -107,23 +117,32 @@ async function journey(kind:'inquiry'|'compare') {
     root.querySelectorAll<HTMLElement>('[data-catalog-intake]').forEach(setupInquiry);
   } else {
     const rows=[...root.querySelectorAll('table tr')];
-    const summary=root.querySelector<HTMLTextAreaElement>('[data-summary]');
     for(const doc of pages.slice(1)) {
       const other=doc.querySelectorAll('table tr');
       for(const [i,row] of rows.entries()) {
         const cell=other[i]?.lastElementChild;
         if(cell)row.append(cell);
       }
-      if(summary)summary.value+='\n\n'+doc.querySelector<HTMLTextAreaElement>('[data-summary]')?.value;
     }
-    const toggle=root.querySelector<HTMLInputElement>('[data-only-differences]');
-    if(toggle)toggle.disabled=ids.length<2;
-    root.querySelectorAll<HTMLElement>('[data-comparison-state]').forEach((row,i)=>{
-      const key=comparisonFields[i];
-      if(key)row.dataset.comparisonState=comparisonState(products.map(p=>p?.specifications[key]));
+    const releaseId=document.querySelector<HTMLMetaElement>('meta[name="fuzuki-release"]')!.content;
+    const links=comparisonLinks(products,locale,releaseId);
+    root.querySelectorAll<HTMLAnchorElement>('[data-remove-product]').forEach((link,i)=>{
+      link.href=links.remove[i]!;
     });
+    root.querySelector<HTMLButtonElement>('[data-copy-comparison]')!.dataset.copyComparison=links.share;
+    root.querySelector<HTMLInputElement>('[data-only-differences]')!.disabled=products.length<2;
+    const specs=comparisonRows(products,locale);
+    for(const {field,state,badge} of specs) {
+      const row=root.querySelector<HTMLTableRowElement>(`[data-comparison-field="${field}"]`)!;
+      row.dataset.comparisonState=state;
+      row.classList.toggle('journey-spec-different',state==='different');
+      const label=row.querySelector<HTMLElement>('[data-comparison-badge]')!;
+      label.className=state==='different'?'journey-spec-label':'journey-muted block';
+      label.textContent=badge;
+    }
+    root.querySelector<HTMLTextAreaElement>('[data-summary]')!.value=
+      comparisonSummary(products,specs,locale,releaseId,url.origin);
     document.querySelector('[data-journey-page]')?.replaceWith(root);
-    window.dispatchEvent(new Event('comparison-ready'));
   }
 }
 

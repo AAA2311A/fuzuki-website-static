@@ -1,9 +1,11 @@
 import { localRequest } from '../../lib/local-request';
+import { originalLink } from './original-reference';
 import { M0111_PID, productLink } from './product-navigation';
 import type { components } from '@fuzuki/api-client/public';
 const input = document.querySelector<HTMLInputElement>('#home-product-search');
 const form = input?.form;
 const en = document.documentElement.lang === 'en';
+const locale = en ? 'en' : 'zh-CN';
 const copy: Record<string, string> = JSON.parse(
   document.getElementById('home-search-copy')?.textContent ?? '{}',
 );
@@ -17,7 +19,6 @@ const node = <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, clas
 };
 let timer: ReturnType<typeof setTimeout>;
 let request: AbortController | undefined;
-let publication: Promise<{ releaseId: string }> | undefined;
 function compactPrice(product: components['schemas']['ProductDetail']) {
   const wrap = node('div', undefined, 'mt-3 border-t border-[var(--site-border)] pt-3');
   const price = product.publicPrice;
@@ -58,10 +59,8 @@ function compactPrice(product: components['schemas']['ProductDetail']) {
 }
 async function search() {
   if (!input) return;
-  request?.abort();
   const active = new AbortController();
   request = active;
-  document.querySelector('#home-search-results')?.remove();
   const query = input.value.trim();
   if (!query) return;
   const results = node('section', undefined, 'home-search-results');
@@ -78,14 +77,14 @@ async function search() {
   results.append(heading);
   form?.after(results);
   try {
-    publication ??= localRequest('/api/v1/public/publication').then((response) => {
-      if (!response.ok) throw Error('publication');
-      return response.json();
-    });
-    const { releaseId } = await publication;
+    // getIndex already shares successful loads and evicts failed ones.
+    const publication = await localRequest('/api/v1/public/publication?locale=' + locale);
+    if (active.signal.aborted) return;
+    if (!publication.ok) throw Error('publication');
+    const { releaseId } = await publication.json();
     const params = new URLSearchParams({
       releaseId,
-      locale: en ? 'en' : 'zh-CN',
+      locale,
       q: query,
       page: '1',
       pageSize: '8',
@@ -98,7 +97,7 @@ async function search() {
     const detailResponse = ids
       ? await localRequest(
           '/api/v1/public/products/by-ids?' +
-            new URLSearchParams({ releaseId, locale: en ? 'en' : 'zh-CN', ids }),
+            new URLSearchParams({ releaseId, locale, ids }),
           { signal: active.signal },
         )
       : undefined;
@@ -108,15 +107,17 @@ async function search() {
       : { items: [] };
     if (active.signal.aborted) return;
     status.textContent = t('count', data.total);
+    const original = originalLink(query, data.total, en);
+    if (original) results.append(original.link);
     const list = node('ul');
     const from =
-      '/products-list?' + new URLSearchParams({ search: query, locale: en ? 'en' : 'zh-CN' });
+      '/products-list?' + new URLSearchParams({ search: query, locale });
     for (const item of data.items) {
       const product = details.items.find((detail) => detail.productId === item.productId);
       const li = node('li');
       const link = node('a', undefined, 'home-search-product');
       const pid = item.legacyPid ?? item.productId;
-      link.href = productLink(pid, en ? 'en' : 'zh-CN', releaseId, from);
+      link.href = productLink(pid, locale, releaseId, from);
       if (pid === M0111_PID) link.addEventListener('click', () => {
         // A home search has no results URL in its referrer. Pass it once, within this tab.
         try {
@@ -149,12 +150,11 @@ async function search() {
     }
     results.append(list);
     if (!data.total) {
-      const empty = node('div', undefined, 'p-3 text-sm');
       const assistant = node('a', t('askAssistant') + ' →', 'home-search-all');
       assistant.href =
-        '/selection?' + new URLSearchParams({ question: query, locale: en ? 'en' : 'zh-CN' });
-      empty.append(node('p', t('empty')), assistant);
-      results.append(empty);
+        '/selection?' + new URLSearchParams({ question: query, locale });
+      if (!original?.matched) results.append(node('p', t('empty'), 'p-3 text-sm'));
+      results.append(assistant);
     }
     const all = node(
       'a',
@@ -164,15 +164,14 @@ async function search() {
     all.href = from;
     results.append(all);
   } catch {
-    if (!active.signal.aborted) {
-      publication = undefined;
-      status.textContent = t('loadFailed');
-    }
+    if (!active.signal.aborted) status.textContent = t('loadFailed');
   }
 }
 input?.addEventListener('input', () => {
   clearTimeout(timer);
-  timer = setTimeout(() => void search(), 180);
+  request?.abort();
+  document.querySelector('#home-search-results')?.remove();
+  if (input.value.trim()) timer = setTimeout(() => void search(), 180);
 });
 input?.addEventListener('focus', () => {
   const results = document.querySelector<HTMLElement>('#home-search-results');

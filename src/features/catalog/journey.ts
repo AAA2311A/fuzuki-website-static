@@ -6,6 +6,7 @@ import {
   readInquiry,
   validQuantity,
 } from './journey-state';
+import { filterComparison } from './comparison';
 import { M0111_PID } from './product-navigation';
 
 const locale = document.documentElement.lang === 'en' ? 'en' : 'zh-CN';
@@ -322,6 +323,7 @@ if (page) {
   const url = new URL(window.location.href);
   const ids = url.searchParams.get('ids');
   const comparePage = page.dataset.journeyPage === 'compare';
+  const removeLinks = page.querySelectorAll<HTMLAnchorElement>('[data-remove-product]');
   const clear = document.querySelector<HTMLButtonElement>('[data-clear-journey]');
   const confirmClear = document.querySelector<HTMLButtonElement>('[data-confirm-clear-journey]');
   clear?.addEventListener('click', () => {
@@ -340,7 +342,9 @@ if (page) {
     const saved = comparePage ? comparison : inquiry.map((item) => item.pid);
     if (saved.length) window.location.replace(urlFor(comparePage ? '/compare' : '/inquiry', saved));
   } else if (comparePage) {
-    comparison = cleanIds(ids.split(','), 3);
+    comparison = removeLinks.length
+      ? Array.from(removeLinks, link => link.dataset.removeProduct!)
+      : cleanIds(ids.split(','), 3);
     persist();
   } else {
     const quantities = (url.searchParams.get('quantities') ?? '').split(',');
@@ -354,25 +358,26 @@ if (page) {
       })),
     );
   }
-  document.querySelectorAll<HTMLAnchorElement>('[data-remove-product]').forEach((link) =>
-    link.addEventListener('click', () => {
-      const id = link.dataset.removeProduct;
-      if (comparePage) comparison = comparison.filter((value) => value !== id);
-      else {
-        changeInquiry((items) => items.filter((item) => item.pid !== id));
+  // Compare links already contain the remaining columns. Only the destination tab updates its list.
+  if (!comparePage) {
+    removeLinks.forEach((link) =>
+      link.addEventListener('click', () => {
+        changeInquiry((items) => items.filter((item) => item.pid !== link.dataset.removeProduct));
         link.href = inquiryPageURL();
-      }
-      persist();
-    }),
-  );
-  const difference = document.querySelector<HTMLInputElement>('[data-only-differences]');
-  difference?.addEventListener('change', () =>
-    document
-      .querySelectorAll<HTMLTableRowElement>('[data-comparison-state="same"]')
-      .forEach((row) => {
-        row.hidden = difference.checked;
+        persist();
       }),
-  );
+    );
+  }
+  const difference = page.querySelector<HTMLInputElement>('[data-only-differences]');
+  difference?.addEventListener('change', () => {
+    const rows = page.querySelectorAll<HTMLTableRowElement>('[data-comparison-field]');
+    const visible = filterComparison(rows, difference.checked);
+    const count = page.querySelector<HTMLElement>('[data-difference-count]')!;
+    count.hidden = !difference.checked;
+    count.textContent = english
+      ? `Showing ${visible} / ${rows.length} specification rows. Sources and enquiry actions remain visible.`
+      : `显示 ${visible} / ${rows.length} 项参数，资料出处与咨询入口保留。`;
+  });
   document.querySelectorAll<HTMLInputElement>('[data-inquiry-quantity]').forEach((input) => {
     const id = input.dataset.inquiryQuantity ?? '';
     if (!url.searchParams.has('quantities'))
@@ -463,6 +468,23 @@ document
     if (cancel) cancel.hidden = true;
   });
 // ──────────────────── 人工复制与咨询交接 ────────────────────
+
+const copyComparison = document.querySelector<HTMLButtonElement>('[data-copy-comparison]');
+copyComparison?.addEventListener('click', async () => {
+  const href = new URL(copyComparison.dataset.copyComparison!, window.location.origin).href;
+  const field = document.querySelector<HTMLTextAreaElement>('[data-comparison-link]')!;
+  try {
+    await navigator.clipboard.writeText(href);
+    field.hidden = true;
+    tell(english ? 'Comparison link copied.' : '对比链接已复制。');
+  } catch {
+    field.value = href;
+    field.hidden = false;
+    field.focus();
+    field.select();
+    tell(english ? 'Copy the selected comparison link manually.' : '请手动复制已选中的对比链接。');
+  }
+});
 
 document.addEventListener('click', async (event) => {
   const button = (event.target as Element).closest<HTMLButtonElement>('[data-copy-public-link]');
