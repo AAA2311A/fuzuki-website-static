@@ -5,7 +5,7 @@ import OriginalReference from './OriginalReference.astro';
 import './catalog-browser.css';
 import './product-engineering.css';
 import './SeriesChoices.css';
-import { displayTerm } from './presentation';
+import { catalogFilters, filterTerm } from './catalog-filters';
 import { catalogLink, catalogQuery } from './product-navigation';
 import { apiMessage, type ApiError } from '../../lib/api';
 import type { components, operations } from '@fuzuki/api-client/public';
@@ -24,13 +24,7 @@ interface Props {
 }
 const { query, releaseId, listing, filters, error, details = [] } = Astro.props;
 const english = query.locale === 'en';
-const categories = [
-  { value: '', label: english ? 'All' : '全部' },
-  { value: 'panel', label: english ? 'Panels' : '前置面板' },
-  { value: 'adapter', label: english ? 'Adapters' : '转接器' },
-  { value: 'wire', label: english ? 'Cables' : '线束' },
-  { value: 'other', label: english ? 'Other' : '配件' },
-];
+const { categories, labels, chips, documents, parameterCount } = catalogFilters(query, releaseId);
 const categoryImages:Record<string,string> = {
   panel: 'panel-home.4f8231c88413.webp', adapter: 'adapter-home.0a91cefcd283.webp',
   wire: 'wire-home.d6b4773f26bd.webp', other: 'other-home.a5ab42acc4b8.webp',
@@ -54,27 +48,10 @@ const itemList = listing?.data
     }
   : undefined;
 const filterGroups = [
-  {
-    name: 'categoryId',
-    label: english ? 'Category' : '产品类别',
-    options: filters?.data?.categories ?? [],
-  },
-  { name: 'cutout', label: english ? 'Cutout' : '开孔尺寸', options: filters?.data?.cutouts ?? [] },
-  {
-    name: 'interface',
-    label: english ? 'Interface' : '接口',
-    options: filters?.data?.interfaces ?? [],
-  },
-  {
-    name: 'material',
-    label: english ? 'Material' : '材质',
-    options: filters?.data?.materials ?? [],
-  },
-  {
-    name: 'mounting',
-    label: english ? 'Mounting' : '安装方式',
-    options: filters?.data?.mountings ?? [],
-  },
+  { name: 'cutout', options: filters?.data?.cutouts ?? [] },
+  { name: 'interface', options: filters?.data?.interfaces ?? [] },
+  { name: 'material', options: filters?.data?.materials ?? [] },
+  { name: 'mounting', options: filters?.data?.mountings ?? [] },
 ] as const;
 ---
 
@@ -119,6 +96,7 @@ const filterGroups = [
       {categories.map((option) => (
         <a
           role="button"
+          data-category={option.value}
           aria-pressed={query.categoryId === option.value}
           href={catalogLink({ ...query, releaseId, categoryId: option.value, page: 1 })}
         >
@@ -155,16 +133,12 @@ const filterGroups = [
         type="button"
         class="product-flow-filter-toggle"
         data-catalog-filter-toggle
-        aria-expanded={!!(query.cutout || query.interface || query.material || query.mounting)}
+        aria-expanded={parameterCount > 0}
         aria-controls="product-flow-cutout-controls"
       >
-        {english ? 'Parameter filters' : '参数筛选'}
-        {(query.cutout || query.interface || query.material || query.mounting) && (
-          <span>· {english ? 'Applied' : '已应用'}</span>
-        )}
-        <span aria-hidden="true">
-          {query.cutout || query.interface || query.material || query.mounting ? '−' : '+'}
-        </span>
+        {english ? 'Filters' : '参数筛选'}
+        <span class="catalog-filter-count" hidden={!parameterCount}>{parameterCount}</span>
+        <span aria-hidden="true">{parameterCount ? '−' : '+'}</span>
       </button>
       <p class="catalog-query-hint">
         {english ? 'Try “MSDD08” or “30 mm RJ45”.' : '试试“MSDD08”“30mm 网口”或“2个网口1个USB”'}
@@ -172,36 +146,34 @@ const filterGroups = [
       <div
         class="product-flow-cutout mt-4"
         id="product-flow-cutout-controls"
-        hidden={!(query.cutout || query.interface || query.material || query.mounting)}
+        hidden={!parameterCount}
       >
         <div class="grid grid-cols-1 min-[440px]:grid-cols-2 md:grid-cols-4 gap-3">
-          {filterGroups
-            .filter((group) => group.name !== 'categoryId')
-            .map((group) => (
-              <label
-                class="block text-sm font-medium text-gray-800 dark:text-gray-200"
-                for={`product-${group.name}`}
+          {filterGroups.map((group) => (
+            <label
+              class="block text-sm font-medium text-gray-800 dark:text-gray-200"
+              for={`product-${group.name}`}
+            >
+              {labels[group.name]}
+              <select
+                class="block w-full mt-2 px-3 py-3 rounded-lg border border-gray-300"
+                id={`product-${group.name}`}
+                name={group.name}
+                data-catalog-filter
               >
-                {group.label}
-                <select
-                  class="block w-full mt-2 px-3 py-3 rounded-lg border border-gray-300"
-                  id={`product-${group.name}`}
-                  name={group.name}
-                  data-catalog-filter
-                >
-                  <option value="">
-                    {english ? 'All' : group.name === 'cutout' ? '全部开孔尺寸' : '全部'}
+                <option value="">
+                  {english ? 'All' : group.name === 'cutout' ? '全部开孔尺寸' : '全部'}
+                </option>
+                {group.options.map((option) => (
+                  <option value={option.value} selected={query[group.name] === option.value}>
+                    {english || option.label === option.value
+                      ? filterTerm(group.name, option.value, query.locale)
+                      : option.label}
                   </option>
-                  {group.options.map((option) => (
-                    <option value={option.value} selected={query[group.name] === option.value}>
-                      {option.label === option.value
-                        ? displayTerm(option.value, query.locale)
-                        : option.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ))}
+                ))}
+              </select>
+            </label>
+          ))}
         </div>
         <p class="product-search-hint">
           {english
@@ -210,28 +182,22 @@ const filterGroups = [
         </p>
       </div>
     </form>
-    {(query.q || filterGroups.some((group) => query[group.name])) && (
-      <div class="product-flow-filter-chips">
-        {[
-          { name: 'q', label: query.q },
-          ...filterGroups.map((group) => ({
-            name: group.name,
-            label: query[group.name]
-              ? `${group.label}: ${(group.name === 'categoryId' && categories.find((category) => category.value === query.categoryId)?.label) || displayTerm(query[group.name], query.locale)}`
-              : '',
-          })),
-        ]
-          .filter((chip) => chip.label)
-          .map((chip) => (
-            <a
-              href={catalogLink({ ...query, releaseId, [chip.name]: '', page: 1 })}
-              aria-label={`${english ? 'Remove filter' : '移除条件'}: ${chip.label}`}
-            >
-              {chip.label} <span>×</span>
-            </a>
-          ))}
-      </div>
+    {parameterCount > 0 && (
+      <script is:inline>
+        // 预生成列表在外部脚本加载前即可展示，避免手机首屏先展开再跳动。
+        if (!matchMedia('(min-width: 768px)').matches) {
+          const toggle = document.querySelector('[data-catalog-filter-toggle]');
+          toggle.setAttribute('aria-expanded', 'false');
+          toggle.lastElementChild.textContent = '+';
+          document.getElementById('product-flow-cutout-controls').hidden = true;
+        }
+      </script>
     )}
+    <div class="product-flow-filter-chips">
+      {chips.map((chip) => (
+        <a href={chip.href} aria-label={chip.remove} title={chip.remove}><span>{chip.text}</span></a>
+      ))}
+    </div>
     <p class="catalog-loading" role="status">{english ? 'Finding matching models…' : '正在匹配型号与规格…'}</p>
     {listing?.data ? (
       <>
@@ -258,19 +224,12 @@ const filterGroups = [
             </a>
             <span>{english ? 'Saved locally until submitted' : '无需登录 · 提交前保存在本机'}</span>
           </div>
-          {query.q && (
-            <a
-              class="product-flow-document-link"
-              href={`/downloads?${new URLSearchParams({ model: query.q, locale: query.locale })}`}
-            >
-              {english ? 'Find drawings / files for this search' : '用此关键词找图纸 / 资料'} →
-            </a>
-          )}
-          {(query.q || filterGroups.some((group) => query[group.name])) && (
-            <a class="clear-filters" href={catalogLink({ locale: query.locale, releaseId })}>
-              {english ? 'Clear filters' : '清除筛选'}
-            </a>
-          )}
+          <a class="product-flow-document-link" hidden={!documents} href={documents}>
+            {english ? 'Find drawings and files' : '用此关键词找图纸 / 资料'} →
+          </a>
+          <a class="clear-filters" hidden={!chips.length} href={catalogLink({ locale: query.locale, releaseId })}>
+            {english ? 'Clear filters' : '清除筛选'}
+          </a>
         </div>
         <OriginalReference query={query.q} total={listing.data.total} english={english} />
         <p class="product-flow-result-hint" hidden={!listing.data.total}>
@@ -310,7 +269,7 @@ const filterGroups = [
                 >
                   {english ? 'Clear' : '放宽'}{' '}
                   {suggestion.clearFilters
-                    .map((name) => filterGroups.find((group) => group.name === name)?.label ?? name)
+                    .map((name) => labels[name] ?? name)
                     .join(' / ')}{' '}
                   ({suggestion.count})
                 </a>
@@ -376,13 +335,52 @@ const filterGroups = [
   </div>
 </div>
 <script>
+  import { catalogFilters } from './catalog-filters';
+  import { catalogQuery } from './product-navigation';
+
+  // 非预生成查询复用通用列表或分类页 HTML，页面上的条件须与当前网址一致。
+  const form = document.querySelector<HTMLFormElement>('[data-catalog-search]');
+  if (form && !document.querySelector('meta[name="fuzuki-view"][content="indexed"]')) {
+    const query = catalogQuery(new URL(location.href));
+    const releaseId = form.querySelector<HTMLInputElement>('[name="releaseId"]')!.value;
+    const { chips, parameterCount, documents } = catalogFilters(query, releaseId);
+    for (const link of document.querySelectorAll<HTMLElement>('.product-flow-types [data-category]')) {
+      link.setAttribute('aria-pressed', String(link.dataset.category === query.categoryId));
+    }
+    const count = form.querySelector<HTMLElement>('.catalog-filter-count')!;
+    count.hidden = !parameterCount;
+    count.textContent = String(parameterCount);
+    const selected = document.querySelector('.product-flow-filter-chips')!;
+    selected.replaceChildren(...chips.map((chip) => {
+      const link = document.createElement('a');
+      link.href = chip.href;
+      link.setAttribute('aria-label', chip.remove);
+      link.title = chip.remove;
+      const label = document.createElement('span');
+      label.textContent = chip.text;
+      link.append(label);
+      return link;
+    }));
+    const toolbar = document.querySelector('.product-flow-results-toolbar');
+    if (toolbar) {
+      toolbar.querySelector<HTMLElement>('.clear-filters')!.hidden = !chips.length;
+      const files = toolbar.querySelector<HTMLAnchorElement>('.product-flow-document-link')!;
+      files.hidden = !documents;
+      if (documents) files.href = documents;
+    }
+  }
+
   const toggle = document.querySelector<HTMLButtonElement>('[data-catalog-filter-toggle]');
-  toggle?.addEventListener('click', () => {
-    const open = toggle.getAttribute('aria-expanded') !== 'true';
-    toggle.setAttribute('aria-expanded', String(open));
-    document.getElementById('product-flow-cutout-controls')?.toggleAttribute('hidden', !open);
-    toggle.lastElementChild!.textContent = open ? '−' : '+';
-  });
+  if (toggle) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      document.getElementById('product-flow-cutout-controls')?.toggleAttribute('hidden', !open);
+      toggle.lastElementChild!.textContent = open ? '−' : '+';
+    };
+    const count = toggle.querySelector<HTMLElement>('.catalog-filter-count')!;
+    setOpen(window.matchMedia('(min-width: 768px)').matches && !count.hidden);
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  }
   document
     .querySelectorAll<HTMLSelectElement>('[data-catalog-filter]')
     .forEach((select) => select.addEventListener('change', () => select.form?.requestSubmit()));

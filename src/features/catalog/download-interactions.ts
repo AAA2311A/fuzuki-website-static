@@ -1,37 +1,46 @@
-import { filterDocuments } from './filter-documents';
+import { documentAddress, filterDocuments } from './filter-documents';
 filterDocuments(document, new URL(location.href));
 let pending: AbortController | undefined;
 let timer: ReturnType<typeof setTimeout>;
-async function update(url: URL, selector = '[data-cad-section]') {
+
+async function update(url: URL, selector: string, cleared?: HTMLFormElement | null) {
   pending?.abort();
   const request = new AbortController();
   pending = request;
   const section = document.querySelector<HTMLElement>(selector);
   if (!section) return;
-  const input = document.activeElement as HTMLInputElement;
-  const focused = section.contains(input) && (input.name === 'model' || input.name === 'language');
-  const start = focused ? input.selectionStart : null;
-  const end = focused ? input.selectionEnd : null;
+  // 点击预览或切换表单时，输入可能仍在防抖。清除链接仅重置所在的表单。
+  for (const form of document.querySelectorAll<HTMLFormElement>(
+    'main [data-cad-search], main [data-catalog-language-search]',
+  )) {
+    if (form === cleared) continue;
+    new FormData(form).forEach((value, key) => url.searchParams.set(key, String(value)));
+  }
   try {
     const response = await fetch(url, { signal: request.signal });
     if (!response.ok) return;
     const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
     const next = doc.querySelector(selector);
     if (!next || request.signal.aborted) return;
-    filterDocuments(doc,url);
+    const input = document.activeElement as HTMLInputElement;
+    const focused = section.contains(input) && (input.name === 'model' || input.name === 'language');
+    const start = focused ? input.selectionStart : null;
+    const end = focused ? input.selectionEnd : null;
+    const address = documentAddress(new URL(location.href), url);
     next.querySelectorAll('script').forEach((script) => script.remove());
     section.replaceWith(next);
+    filterDocuments(document, address);
     if (focused) {
       const field = next.querySelector<HTMLInputElement>('input[name=' + input.name + ']');
       field?.focus({ preventScroll: true });
       if (start !== null && end !== null) field?.setSelectionRange(start, end);
     }
-    if (selector === '[data-cad-section]') {
-      const address = new URL(location.href);
-      const model = url.searchParams.get('model');
-      if (model) address.searchParams.set('model', model);
-      else address.searchParams.delete('model');
-      history.replaceState(history.state, '', address);
+    history.replaceState(history.state, '', address);
+    if (url.searchParams.has('preview') || url.searchParams.has('drawing')) {
+      const destination = url.searchParams.get('drawing')
+        ? document.querySelector('[data-cad-preview]')
+        : document.getElementById(url.hash.slice(1));
+      destination?.scrollIntoView({ block: 'start', behavior: 'instant' });
     }
   } catch {
     /* Keep the last usable result when a request is interrupted. */
@@ -46,10 +55,8 @@ document.addEventListener('submit', (event) => {
     return;
   event.preventDefault();
   clearTimeout(timer);
-  const url = new URL(form.action);
-  new FormData(form).forEach((value, key) => url.searchParams.set(key, String(value)));
   void update(
-    url,
+    new URL(form.action),
     form.matches('[data-catalog-language-search]')
       ? '[data-catalogs-section]'
       : '[data-cad-section]',
@@ -64,6 +71,7 @@ document.addEventListener('input', (event) => {
     '[data-cad-search] input[name=model],[data-catalog-language-search] input[name=language]',
   );
   if (!input || input.closest('.legacy-mobile-tool')) return;
+  pending?.abort();
   clearTimeout(timer);
   timer = setTimeout(() => input.form?.requestSubmit(), 180);
 });
@@ -74,6 +82,7 @@ document.addEventListener('click', (event) => {
   if (
     !a ||
     a.closest('.legacy-mobile-tool') ||
+    a.matches('[href^="#"]') ||
     a.hasAttribute('download') ||
     a.target === '_blank' ||
     event.ctrlKey ||
@@ -93,5 +102,6 @@ document.addEventListener('click', (event) => {
         ? 'main'
         : '[data-catalogs-section]'
       : '[data-cad-section]',
+    a.closest('form'),
   );
 });

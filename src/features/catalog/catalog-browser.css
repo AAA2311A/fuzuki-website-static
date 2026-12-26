@@ -7,6 +7,9 @@
   color: var(--catalog-accent);
   padding: 1rem 0;
 }
+.catalog-pending .catalog-browser {
+  min-height: 100vh;
+}
 .product-flow-list.catalog-browser {
   --catalog-accent: #12634e;
   --catalog-tint: #e5f4ed;
@@ -83,6 +86,19 @@
 .catalog-browser .product-flow-filter-toggle {
   margin: 0;
 }
+.catalog-browser .catalog-filter-count:not([hidden]) {
+  min-width: 20px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--catalog-accent);
+  color: var(--site-surface);
+  line-height: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.catalog-browser .product-flow-results-toolbar a[hidden] {
+  display: none;
+}
 .catalog-browser .catalog-query-hint,
 .catalog-browser .product-flow-cutout {
   grid-column: 1 / -1;
@@ -95,12 +111,42 @@
 }
 .catalog-browser.product-flow-list .product-flow-filter-chips {
   margin: 0 0 8px;
+  gap: 6px;
 }
 .catalog-browser .product-flow-filter-chips a {
-  min-height: 34px;
-  padding: 5px 10px;
+  min-height: 38px;
+  max-width: 100%;
+  gap: 5px;
+  padding: 5px 8px;
   color: var(--catalog-accent);
-  overflow-wrap: anywhere;
+  background: var(--catalog-tint);
+  border-color: color-mix(in srgb, var(--catalog-accent) 26%, transparent);
+}
+.catalog-browser .product-flow-filter-chips a:is(:hover, :focus-visible) {
+  border-color: var(--catalog-accent);
+}
+.catalog-browser .product-flow-filter-chips a span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.catalog-browser .product-flow-filter-chips a::after {
+  content: '×';
+  font-size: 17px;
+  line-height: 1;
+}
+.catalog-browser .product-flow-grid > p:only-child {
+  grid-column: 1 / -1;
+  color: var(--site-ink);
+  line-height: 1.7;
+}
+.catalog-browser .product-flow-grid > p:only-child a {
+  color: var(--catalog-accent);
+}
+.catalog-browser .catalog-title-link {
+  margin-bottom: 10px;
+  border: 1px solid var(--site-border);
+  background: var(--site-surface);
 }
 .catalog-browser .product-flow-results-toolbar {
   gap: 6px 12px;
@@ -310,7 +356,7 @@
   .catalog-browser .product-flow-types a{font-size:13px;flex-direction:column;gap:4px}
 }
 @media(max-width:660px){
-  .catalog-browser .product-flow-types{grid-template-columns: minmax(44px,.66fr) repeat(4,minmax(0,1fr));overflow:visible}
+  .catalog-browser .product-flow-types{grid-template-columns: minmax(44px,.66fr) 1fr minmax(62px,1fr) 1fr 1fr;overflow:visible}
   .catalog-browser .product-flow-types a{font-size:12px;padding:5px 2px;overflow-wrap:anywhere}
   .catalog-browser .category-preview{width:35px;height:35px}
 }

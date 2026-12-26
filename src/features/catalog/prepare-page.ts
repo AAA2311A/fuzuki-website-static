@@ -1,6 +1,7 @@
 import { cleanIds, validQuantity } from './journey-state';
 import { catalogQuery } from './product-navigation';
 import { originalLink } from './original-reference';
+import { emptySearchTitleLink } from './title-reference';
 import { getIndex,findRows } from '../../lib/local-request';
 import { catalogSearch } from '../../lib/catalog-search';
 import { comparisonLinks, comparisonRows, comparisonSummary } from './comparison';
@@ -56,6 +57,8 @@ async function listing() {
   const original=originalLink(input.q,matched.length,english);
   if(original)document.querySelector('.product-flow-results-toolbar')?.after(original.link);
   if(!matched.length) {
+    const byTitle=emptySearchTitleLink(db,input);
+    if(byTitle)document.querySelector('.product-flow-results-toolbar')?.after(byTitle);
     document.querySelector('.product-flow-result-hint')?.remove();
     if(hint)hint.textContent='';
     const text=document.createElement('p');

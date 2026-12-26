@@ -29,6 +29,8 @@ const hooks = registerHooks({
   },
 });
 const { originalSource } = await import('../src/features/catalog/original-source.ts');
+const { emptySearchTitleLink } = await import('../src/features/catalog/title-reference.ts');
+const { getIndex } = await import('../src/lib/local-request.ts');
 const base = specialistSites.find(site => site.id === 'crossref').href;
 const origin = 'https://fuzuki.cn';
 
@@ -99,9 +101,9 @@ for (const lang of ['en', 'zh-CN']) {
     };
     t.after(() => { delete globalThis.document; });
     await import('../src/features/catalog/home-search.ts?' + lang);
-    const enter = value => {
+    const enter = (value, isComposing = false) => {
       input.value = value;
-      input.dispatchEvent(new globalThis.Event('input'));
+      input.dispatchEvent(Object.assign(new globalThis.Event('input'), { isComposing }));
       check(!results, 'Stale result while typing ' + value);
     };
     const search = async value => {
@@ -110,8 +112,9 @@ for (const lang of ['en', 'zh-CN']) {
       await setImmediate();
       const list = results.children.find(item => item.tag === 'ul');
       const link = results.children.find(item => item.className === 'catalog-original');
+      const byTitle = results.children.find(item => item.className?.includes('catalog-title-link'));
       check(list, 'Search failed for ' + value);
-      return { products: list.children.map(item => item.children[0]), link };
+      return { products: list.children.map(item => item.children[0]), link, byTitle };
     };
     enter('09455451560');
     t.mock.timers.tick(180);
@@ -119,6 +122,27 @@ for (const lang of ['en', 'zh-CN']) {
     pending.reject(new Error('Interrupted index load'));
     await setImmediate();
     check(!results, 'Cancelled search should stay closed');
+    enter('wangkou', true);
+    t.mock.timers.tick(300);
+    check(!results && paths.length === 1, 'Search fired before IME confirmation');
+    enter('网口', true);
+    input.dispatchEvent(new globalThis.Event('compositionend'));
+    t.mock.timers.tick(180);
+    await setImmediate();
+    check(results.children.some(item => item.tag === 'ul' && item.children.length), 'No committed IME results');
+    let scrolledTo;
+    input.focus = () => input.dispatchEvent(new globalThis.Event('focus'));
+    input.scrollIntoView = options => { scrolledTo = options.block; };
+    const key = (key, isComposing = false) => input.dispatchEvent(
+      Object.assign(new globalThis.Event('keydown', { cancelable: true }), { key, isComposing }),
+    );
+    check(key('Escape', true) && !results.hidden, 'IME should handle its own Escape');
+    check(key('Enter'), 'Enter should submit the search form');
+    check(!key('Escape') && results.hidden && input.value === '网口', 'Collapse without clearing');
+    check(scrolledTo === 'nearest', 'The search field should be in view after Escape');
+    check(key('Escape'), 'Native Escape after collapse');
+    input.focus();
+    check(!results.hidden, 'Reopen suggestions on focus');
     const first = await search('MURR 4000680004580001');
     check(!first.products.length && first.link.href.endsWith('model=4000-68000-4580001'), 'Exact match');
     check(first.link.referrerPolicy === 'no-referrer', 'Original query in referrer');
@@ -127,7 +151,24 @@ for (const lang of ['en', 'zh-CN']) {
       check(products.length && link.href.endsWith('model=' + value), 'Product and original: ' + value);
     }
     const normal = await search('M0111');
-    check(!normal.link && normal.products.some(p => p.href.includes(M0111_PID)), 'M0111 product');
+    check(!normal.link && !normal.byTitle && normal.products.some(p => p.href.includes(M0111_PID)), 'M0111 product');
+    await t.test('a full name can point to a single record without establishing a match', async () => {
+      const catalog = await getIndex(lang);
+      const row = catalog.rows.find(r => r.product.legacyPid === '7948984f14a5e131279204f617747168');
+      const q = row.product.displayName;
+      const { products, byTitle } = await search(q);
+      check(!products.length && !!byTitle, 'Expected only a title reference');
+      const url = new URL(byTitle.href, origin);
+      check(url.origin === origin && url.pathname === '/products-item' &&
+        url.searchParams.get('pid') === row.product.legacyPid && url.searchParams.get('locale') === lang,
+      'Wrong title reference');
+      check(new URL(url.searchParams.get('from'), origin).searchParams.get('q') === q, 'Return to the same query');
+      check(!emptySearchTitleLink({ ...catalog, rows: [...catalog.rows, row] }, { q }), 'Ambiguous title');
+      check(!emptySearchTitleLink(catalog, { q: q + 'X' }), 'Partial title');
+      for (const key of ['categoryId', 'cutout', 'interface', 'material', 'mounting']) {
+        check(!emptySearchTitleLink(catalog, { q, [key]: 'selected' }), 'Ignored ' + key);
+      }
+    });
     check((await search('USB')).products.length === 8, 'Eight suggestions');
     enter('');
     const index = '/indexes/' + lang + '.json';
