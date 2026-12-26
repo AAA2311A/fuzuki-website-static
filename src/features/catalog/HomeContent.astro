@@ -67,3 +67,61 @@ const { locale } = Astro.props;
     });
   }
 </script>
+
+<style is:global>
+  #home-product-search,
+  .home-search-results :is(a, button) {
+    scroll-margin-block: 96px 12px;
+  }
+  .home-search-keys {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--site-muted);
+  }
+  .home-search-results-heading kbd {
+    margin-left: 6px;
+    padding: 0 4px;
+    border: 1px solid var(--site-border);
+    border-radius: 4px;
+    font: inherit;
+    font-size: 11px;
+  }
+  .home-search-price,
+  .home-search-price dl,
+  .home-search-price dl > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 16px;
+  }
+  .home-search-price {
+    margin-top: 6px;
+    padding-top: 5px;
+    border-top: 1px solid var(--site-border);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--site-muted);
+  }
+  .home-search-price dl > div {
+    column-gap: 6px;
+  }
+  .home-search-price dd {
+    white-space: nowrap;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--site-accent);
+  }
+  .home-search-product:focus-visible {
+    background: var(--site-soft);
+  }
+  @media (max-width: 767px) {
+    #home-product-search,
+    .home-search-results :is(a, button) {
+      scroll-margin-block: 82px calc(76px + env(safe-area-inset-bottom));
+    }
+    .home-search-keys,
+    .home-search-results-heading kbd {
+      display: none;
+    }
+  }
+</style>
