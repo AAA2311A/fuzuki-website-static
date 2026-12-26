@@ -241,7 +241,21 @@ const summary = comparisonSummary(products, rows, locale, releaseId ?? '', Astro
           </section>
         </>
       ) : (
-        <section class="journey-summary">
+        <section class="journey-summary" data-comparison-start>
+          <script is:inline>
+            // 对比链接和空清单共用静态页面，首绘时先区分两者。
+            if (new URLSearchParams(location.search).get('ids')) {
+              document.currentScript.parentElement.setAttribute('data-reading', '');
+            }
+          </script>
+          <div role="status" class="comparison-loading">
+            <strong>{english ? 'Loading products for comparison…' : '正在读取对比商品…'}</strong>
+            <p>
+              {english
+                ? 'Specifications and items to confirm will appear here.'
+                : '载入后会在这里显示各款参数和待确认项。'}
+            </p>
+          </div>
           <h2>{english ? 'Choose products to compare' : '先加入想比较的产品'}</h2>
           <p>
             {english
@@ -251,6 +265,14 @@ const summary = comparisonSummary(products, rows, locale, releaseId ?? '', Astro
           <a href={`/products-list?locale=${locale}`} class="btn mt-4">
             {english ? 'Browse products' : '浏览产品'}
           </a>
+          <script>
+            import { cleanIds } from '../features/catalog/journey-state';
+
+            // 无有效 ID 时不会发起请求，保留原有空清单。
+            const start = document.querySelector('[data-comparison-start][data-reading]');
+            const ids = new URLSearchParams(location.search).get('ids') ?? '';
+            if (start && !cleanIds(ids.split(','), 3).length) start.removeAttribute('data-reading');
+          </script>
         </section>
       )}
     </div>
@@ -258,6 +280,35 @@ const summary = comparisonSummary(products, rows, locale, releaseId ?? '', Astro
 </SiteLayout>
 
 <style is:global>
+  [data-journey-page='compare']:has([data-comparison-start][data-reading]) {
+    min-height: 100vh;
+  }
+  [data-comparison-start]:not([data-reading]) .comparison-loading,
+  [data-comparison-start][data-reading] > :not(.comparison-loading),
+  main:has(> .notice[role='alert']) [data-comparison-start][data-reading] {
+    display: none;
+  }
+  [data-comparison-start] .comparison-loading {
+    border-left: 3px solid var(--site-accent);
+    padding-left: 16px;
+  }
+  [data-comparison-start] .comparison-loading strong {
+    font-size: 18px;
+  }
+  /* 读取失败时，复用页面原有的错误提示，给固定导航留出空间。 */
+  main:has(> .notice[role='alert'] + [data-journey-page='compare']) {
+    display: flow-root;
+    background: var(--site-soft);
+  }
+  .notice[role='alert']:has(+ [data-journey-page='compare']) {
+    width: min(1152px, 100% - 32px);
+    margin: 96px auto 0;
+    color: var(--site-ink);
+    background: var(--site-surface);
+  }
+  main > .notice[role='alert'] + [data-journey-page='compare'] {
+    padding-top: 22px;
+  }
   .journey-compare-table .comparison-sources div + div {
     margin-top: 8px;
   }
