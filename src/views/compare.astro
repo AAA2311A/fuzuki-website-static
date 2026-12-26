@@ -23,6 +23,12 @@ const result =
     : undefined;
 if (result && !result.data) Astro.response.status = result.response.status;
 const products = result?.data?.items ?? [];
+// 多个规格可引用同一份资料。对比页只合并标题和地址都相同的链接。
+const sources = products.map((product) =>
+  product.evidence?.filter((source, index, entries) =>
+    entries.findIndex((item) => item.url === source.url && item.title === source.title) === index,
+  ),
+);
 const rows = comparisonRows(products, locale);
 const links = comparisonLinks(products, locale, releaseId ?? '');
 const summary = comparisonSummary(products, rows, locale, releaseId ?? '', Astro.site ?? Astro.locals.pageUrl.origin);
@@ -79,11 +85,7 @@ const summary = comparisonSummary(products, rows, locale, releaseId ?? '', Astro
             class="journey-table-scroll"
             tabindex="0"
             role="region"
-            aria-label={
-              english
-                ? 'Product comparison table, horizontally scrollable'
-                : '产品参数对比表，可横向滚动'
-            }
+            aria-label={english ? 'Product comparison table' : '产品参数对比表'}
           >
             <table class="journey-compare-table">
               <caption class="sr-only">
@@ -93,18 +95,19 @@ const summary = comparisonSummary(products, rows, locale, releaseId ?? '', Astro
                 <tr>
                   <th scope="col">{english ? 'Specification' : '对比项目'}</th>
                   {products.map((product, index) => (
-                    <th scope="col">
+                    <th scope="col" aria-labelledby={'compare-name-' + product.productId}>
                       <div class="journey-compare-image">
                         {product.thumbnail && (
                           <img
                             src={product.thumbnail.variants[0]?.url ?? product.thumbnail.url}
-                            alt={product.displayName}
+                            alt=""
                             loading="lazy"
                             style="width:100%;height:100%;object-fit:contain"
                           />
                         )}
                       </div>
                       <a
+                        id={'compare-name-' + product.productId}
                         href={productLink(
                           product.legacyPid ?? product.productId,
                           locale,
@@ -118,6 +121,7 @@ const summary = comparisonSummary(products, rows, locale, releaseId ?? '', Astro
                           class="journey-muted underline min-h-[44px] inline-flex items-center"
                           href={links.remove[index]}
                           data-remove-product={product.legacyPid ?? product.productId}
+                          aria-describedby={'compare-name-' + product.productId}
                         >
                           {english ? 'Remove' : '移出对比'}
                         </a>
@@ -147,10 +151,10 @@ const summary = comparisonSummary(products, rows, locale, releaseId ?? '', Astro
                 ))}
                 <tr>
                   <th scope="row">{english ? 'Source documents' : '资料出处'}</th>
-                  {products.map((product) => (
-                    <td>
-                      {product.evidence?.length ? (
-                        product.evidence.map((source) => (
+                  {products.map((product, index) => (
+                    <td class="comparison-sources">
+                      {sources[index]?.length ? (
+                        sources[index].map((source) => (
                           <div>
                             <a href={source.url} target="_blank" rel="noopener noreferrer">
                               {source.title} ↗
@@ -180,11 +184,13 @@ const summary = comparisonSummary(products, rows, locale, releaseId ?? '', Astro
                         type="button"
                         disabled
                         data-add-inquiry={product.legacyPid ?? product.productId}
+                        aria-describedby={'compare-name-' + product.productId}
                       >
                         {english ? '+ Add to enquiry' : '+ 加入询价清单'}
                       </button>
                       <a
                         class="inline-flex min-h-[44px] items-center mt-2"
+                        aria-describedby={'compare-name-' + product.productId}
                         href={`/selection?${new URLSearchParams({ product: product.legacyPid ?? product.productId, locale })}`}
                       >
                         {english ? 'Ask about this model' : '咨询这款'} →
@@ -235,7 +241,21 @@ const summary = comparisonSummary(products, rows, locale, releaseId ?? '', Astro
           </section>
         </>
       ) : (
-        <section class="journey-summary">
+        <section class="journey-summary" data-comparison-start>
+          <script is:inline>
+            // 对比链接和空清单共用静态页面，首绘时先区分两者。
+            if (new URLSearchParams(location.search).get('ids')) {
+              document.currentScript.parentElement.setAttribute('data-reading', '');
+            }
+          </script>
+          <div role="status" class="comparison-loading">
+            <strong>{english ? 'Loading products for comparison…' : '正在读取对比商品…'}</strong>
+            <p>
+              {english
+                ? 'Specifications and items to confirm will appear here.'
+                : '载入后会在这里显示各款参数和待确认项。'}
+            </p>
+          </div>
           <h2>{english ? 'Choose products to compare' : '先加入想比较的产品'}</h2>
           <p>
             {english
@@ -245,8 +265,124 @@ const summary = comparisonSummary(products, rows, locale, releaseId ?? '', Astro
           <a href={`/products-list?locale=${locale}`} class="btn mt-4">
             {english ? 'Browse products' : '浏览产品'}
           </a>
+          <script>
+            import { cleanIds } from '../features/catalog/journey-state';
+
+            // 无有效 ID 时不会发起请求，保留原有空清单。
+            const start = document.querySelector('[data-comparison-start][data-reading]');
+            const ids = new URLSearchParams(location.search).get('ids') ?? '';
+            if (start && !cleanIds(ids.split(','), 3).length) start.removeAttribute('data-reading');
+          </script>
         </section>
       )}
     </div>
   </div>
 </SiteLayout>
+
+<style is:global>
+  [data-journey-page='compare']:has([data-comparison-start][data-reading]) {
+    min-height: 100vh;
+  }
+  [data-comparison-start]:not([data-reading]) .comparison-loading,
+  [data-comparison-start][data-reading] > :not(.comparison-loading),
+  main:has(> .notice[role='alert']) [data-comparison-start][data-reading] {
+    display: none;
+  }
+  [data-comparison-start] .comparison-loading {
+    border-left: 3px solid var(--site-accent);
+    padding-left: 16px;
+  }
+  [data-comparison-start] .comparison-loading strong {
+    font-size: 18px;
+  }
+  /* 读取失败时，复用页面原有的错误提示，给固定导航留出空间。 */
+  main:has(> .notice[role='alert'] + [data-journey-page='compare']) {
+    display: flow-root;
+    background: var(--site-soft);
+  }
+  .notice[role='alert']:has(+ [data-journey-page='compare']) {
+    width: min(1152px, 100% - 32px);
+    margin: 96px auto 0;
+    color: var(--site-ink);
+    background: var(--site-surface);
+  }
+  main > .notice[role='alert'] + [data-journey-page='compare'] {
+    padding-top: 22px;
+  }
+  .journey-compare-table .comparison-sources div + div {
+    margin-top: 8px;
+  }
+  @media (max-width: 767px) {
+    .journey-compare-table .comparison-sources a {
+      display: flex;
+      align-items: center;
+      min-height: 40px;
+    }
+  }
+  @media (max-width: 575px) {
+    /* 参数名独占一行，让所有产品共用下一行的宽度。 */
+    .journey-compare-table,
+    .journey-compare-table thead,
+    .journey-compare-table tbody {
+      display: block;
+      min-width: 0;
+    }
+    .journey-compare-table tr:not([hidden]) {
+      display: flex;
+      flex-wrap: wrap;
+    }
+    .journey-compare-table th,
+    .journey-compare-table td {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 10px 8px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .journey-compare-table thead th:first-child {
+      /* 保留第一列表头，读屏顺序与下方各行一致。 */
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .journey-compare-table thead th {
+      display: flex;
+      flex-direction: column;
+    }
+    .journey-compare-table thead th > div:last-child {
+      margin-top: auto;
+    }
+    .journey-compare-table .journey-compare-image {
+      width: 100%;
+      max-width: 120px;
+      height: 80px;
+      margin-bottom: 8px;
+      overflow: hidden;
+      border-radius: 6px;
+      background: white;
+    }
+    .journey-compare-table th[scope='row'] {
+      position: static;
+      flex-basis: 100%;
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 2px 8px;
+      padding-block: 7px;
+      border-right: 0;
+      font-size: 12px;
+    }
+    .journey-compare-table [data-comparison-badge] {
+      font-size: 11px;
+    }
+    .journey-compare-table .product-inquiry-toggle {
+      padding: 7px 6px;
+      font-size: 12px;
+      text-align: center;
+    }
+  }
+</style>

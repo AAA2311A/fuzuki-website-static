@@ -29,8 +29,9 @@ const catalogs = references.catalogs.filter((item) =>
   ),
 );
 const current = references.catalogs.find((item) => item.slug === preview);
+const target = { locale, ...(releaseId ? { releaseId } : {}) };
 const pageLink = (slug?: string) =>
-  `/downloads?${new URLSearchParams({ locale, ...(releaseId ? { releaseId } : {}), ...(search ? { language: search } : {}), preview: slug ?? '' })}#catalogs`;
+  `/downloads?${new URLSearchParams({ ...target, ...(search ? { language: search } : {}), preview: slug ?? '' })}#catalogs`;
 ---
 
 <section id="catalogs" class="document-section" data-catalogs-section>
@@ -61,7 +62,7 @@ const pageLink = (slug?: string) =>
         >
           {english ? 'Download PDF' : '下载 PDF'}
         </a>
-        <span class="self-center text-gray-500">{(current.bytes / 1000000).toFixed(1)} MB</span>
+        <span class="self-center text-gray-500 dark:text-gray-300">{(current.bytes / 1000000).toFixed(1)} MB</span>
       </div>
       <iframe
         src={current.url}
@@ -105,14 +106,12 @@ const pageLink = (slug?: string) =>
             placeholder={t('searchPlaceholder')}
             class="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-3 text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
           />
-          {search && (
-            <a
-              href={pageLink().replace(/([?&])language=[^&]*/, '$1language=')}
-              class="inline-flex items-center shrink-0 rounded-lg px-4 py-3 border border-gray-300 bg-white text-gray-800 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-            >
-              {t('clear')}
-            </a>
-          )}
+          <a
+            href={`/downloads?${new URLSearchParams({ ...target, language: '' })}#catalogs`}
+            class="inline-flex items-center shrink-0 rounded-lg px-4 py-3 border border-gray-300 bg-white text-gray-800 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+          >
+            {t('clear')}
+          </a>
         </div>
       </form>
       <p class="text-sm text-gray-600 dark:text-gray-300 max-w-3xl mb-7">{t('sizeHint')}</p>
@@ -230,3 +229,8 @@ const pageLink = (slug?: string) =>
 <script>
   import './download-interactions';
 </script>
+<style is:global>
+  [data-catalog-language-search] #catalog-language-search:placeholder-shown + a {
+    display: none;
+  }
+</style>
