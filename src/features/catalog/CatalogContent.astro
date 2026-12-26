@@ -1,6 +1,7 @@
 ---
 import './catalog-legacy.css';
 import ProductCard from './ProductCard.astro';
+import OriginalReference from './OriginalReference.astro';
 import './catalog-browser.css';
 import './product-engineering.css';
 import './SeriesChoices.css';
@@ -241,7 +242,7 @@ const filterGroups = [
                 ? `${listing.data.total} products found`
                 : `找到 ${listing.data.total} 个产品`}
             </p>
-            <small class="text-xs text-gray-500 dark:text-gray-300">
+            <small class="text-xs text-gray-500 dark:text-gray-300" hidden={!listing.data.total}>
               {query.q
                 ? english
                   ? 'Best match first, then frequently used models'
@@ -271,7 +272,8 @@ const filterGroups = [
             </a>
           )}
         </div>
-        <p class="product-flow-result-hint">
+        <OriginalReference query={query.q} total={listing.data.total} english={english} />
+        <p class="product-flow-result-hint" hidden={!listing.data.total}>
           {english
             ? 'Open a product to check its specifications, then continue browsing.'
             : '点击产品图可查看型号、规格与图纸'}
@@ -290,7 +292,7 @@ const filterGroups = [
           </div>
         ) : (
           <div class="notice">
-            <h2>{english ? 'No matching products' : '暂无匹配产品'}</h2>
+            <h2>{english ? 'No matching FUZUKI products' : '暂无匹配的富崎产品'}</h2>
             <p>
               {english
                 ? 'Try a different model or relax the selected filters.'
