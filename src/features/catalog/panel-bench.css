@@ -495,3 +495,18 @@
  .pb .pb-models .pb-product-card .pb-inspect{min-height:42px;width:40px}
  .pb .pb-models .pb-product-card:has(.pb-inspect) [data-pick]{padding-right:45px}
 }
+
+
+.pb .panel-presets{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0;font-size:13px;color:var(--sub)}
+.pb .panel-presets button{padding:8px 12px;border-radius:6px;background:white;color:#076447;border:1px solid #c9ded6;font-weight:600}
+.pb .panel-presets button:hover{background:#e0f2ea}
+@media(min-width:800px){
+  .pb .pb-head {border-radius:10px;padding:21px 24px;background:linear-gradient(90deg,#061f33 18%,#052539db 46%,#09293830 96%),url(/assets/industry/panelbench.webp) center 50% / cover}
+  .pb .pf-heading h1,.pb .pf-heading p {color:white}
+  .pb .pf-heading .pf-switch {background:white;color:#096044}
+}
+@media(max-width:640px){
+  .pb .panel-presets {gap:5px}
+  .pb .panel-presets span {display:none}
+  .pb .panel-presets button{padding:8px 5px;font-size:12px;flex:auto;text-align:center}
+}

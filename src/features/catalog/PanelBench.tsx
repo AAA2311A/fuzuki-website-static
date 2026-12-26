@@ -302,6 +302,11 @@ export default function PanelBench({locale,products,manual,showAll=false,startSe
    </div>
   </header>
   <PanelSeries compact={folded} active={f} en={en} choose={k=>{if(k!==f)choose(first(k));else setFolded(true);focusBoard()}} compare={k=>browse(k)} browse={()=>browse()}/>
+  {!catalog && <nav className="panel-presets" aria-label={t('按常用组合开始','Start with a port combination')}>
+    <span>{t('试选组合','Try a combination')}</span>
+    {['1RJ45 1DB9','1RJ45 1USB','2RJ45','6RJ45'].map(value=>
+     <button key={value} onClick={()=>search(value)} type="button">{value.replace('RJ45',en?' RJ45':' 网口').replace(' 1DB9',' + 1 DB9').replace(' 1USB',' + 1 USB')}</button>)}
+  </nav>}
   {catalog&&<section className="pf-library">
     <header><button aria-pressed={!historyOnly} onClick={()=>setHistoryOnly(false)}>{t('面板规格','Catalogue')} · {total}</button>
       <button aria-pressed={historyOnly} onClick={()=>setHistoryOnly(true)}>{t('历史料号','Legacy codes')} · {historical.length}</button>

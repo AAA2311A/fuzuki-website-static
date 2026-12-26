@@ -33,7 +33,7 @@ export default {
 
   'navbar.about': 'About Us',
   'navbar.products': 'Products',
-  'navbar.features': 'Features',
+  'navbar.features': 'Applications',
   'navbar.services': 'Services',
   'navbar.faq': 'FAQ',
   'navbar.showcase': 'Showcase',
@@ -147,7 +147,7 @@ export default {
   company: 'Company',
   about: 'About Us',
   products: 'Products',
-  features: 'Features',
+  features: 'Applications',
   services: 'Services',
   faq: 'FAQ',
   more: 'More',

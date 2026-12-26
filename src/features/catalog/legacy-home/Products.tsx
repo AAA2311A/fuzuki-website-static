@@ -31,6 +31,7 @@ export default function Products() {
       <div className="container">
         <div className="home-section-heading">
           <h2>{zh ? '产品中心' : 'Products'}</h2>
+          <a href="#features" className="home-text-link product-scenario-link">{zh ? '行业应用' : 'Applications'} ↓</a>
           <Link to="/products-list" className="home-text-link">
             {zh ? '查看全部产品' : 'View all products'} <span aria-hidden="true">→</span>
           </Link>

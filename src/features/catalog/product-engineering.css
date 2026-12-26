@@ -252,3 +252,9 @@
 .product-flow-preview .product-detail-compact .product-image-link .product-image {
   height: min(31dvh, 260px);
 }
+
+
+.product-summary .fit-check {margin-top:14px;border-left:3px solid var(--model-green);border-radius:0 6px 6px 0;background:var(--model-tint);font-size:14px;padding:0 14px}
+.product-summary .fit-check summary {cursor:pointer;font-weight:650;padding-block:12px;color:var(--model-green)}
+.product-summary .fit-check p {line-height:1.6}
+.product-summary .fit-check a {display:inline-flex;align-items:center;min-height:44px;margin-right:14px;font-weight:600;color:var(--model-green)}
