@@ -25,11 +25,15 @@ const { query, releaseId, listing, filters, error, details = [] } = Astro.props;
 const english = query.locale === 'en';
 const categories = [
   { value: '', label: english ? 'All' : '全部' },
-  { value: 'panel', label: english ? 'Front panel interfaces' : '前置面板接口' },
-  { value: 'adapter', label: english ? 'Panel mount adapters' : '面板安装适配器' },
-  { value: 'wire', label: english ? 'Panel mount cables' : '面板安装线束' },
-  { value: 'other', label: english ? 'Others' : '其他' },
+  { value: 'panel', label: english ? 'Panels' : '前置面板' },
+  { value: 'adapter', label: english ? 'Adapters' : '转接器' },
+  { value: 'wire', label: english ? 'Cables' : '线束' },
+  { value: 'other', label: english ? 'Other' : '配件' },
 ];
+const categoryImages:Record<string,string> = {
+  panel: 'panel-home.4f8231c88413.webp', adapter: 'adapter-home.0a91cefcd283.webp',
+  wire: 'wire-home.d6b4773f26bd.webp', other: 'other-home.a5ab42acc4b8.webp',
+};
 const totalPages = listing?.data ? Math.ceil(listing.data.total / listing.data.pageSize) : 0;
 const currentPage = listing?.data?.page ?? query.page;
 const itemList = listing?.data
@@ -117,6 +121,7 @@ const filterGroups = [
           aria-pressed={query.categoryId === option.value}
           href={catalogLink({ ...query, releaseId, categoryId: option.value, page: 1 })}
         >
+          {categoryImages[option.value] && <img class="category-preview" alt="" src={'/assets/' + categoryImages[option.value]} width="46" height="46"/>}
           {option.label}
         </a>
       ))}

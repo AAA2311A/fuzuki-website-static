@@ -11,31 +11,6 @@ const { locale } = Astro.props;
 ---
 
 <Home locale={locale} />
-<style>
-  :global(.company-hero .company-hero-shortcuts) {
-    grid-template-columns: 1.8fr 1fr 1fr;
-  }
-  :global(.company-hero .company-hero-shortcuts a:first-child) {
-    border-color: var(--site-accent);
-    color: var(--site-accent);
-  }
-  @media (max-width: 1100px) {
-    :global(.company-hero .company-hero-shortcuts) {
-      grid-template-columns: 1fr 1fr;
-    }
-    :global(.company-hero .company-hero-shortcuts a) {
-      min-height: 46px;
-      font-size: 14px;
-    }
-    :global(.company-hero .company-hero-shortcuts a:first-child) {
-      grid-column: 1 / -1;
-      flex-wrap: nowrap;
-    }
-    :global(.company-hero .company-hero-shortcuts a:first-child span:last-child) {
-      display: inline;
-    }
-  }
-</style>
 <script
   type="application/json"
   id="home-search-copy"
@@ -64,4 +39,29 @@ const { locale } = Astro.props;
     }),
   );
   import './home-search';
+  const filters = document.querySelector<HTMLElement>('[data-industry-filters]');
+  if (filters) {
+    filters.hidden = false;
+    const buttons = filters.querySelectorAll('button');
+    const cards = document.querySelectorAll<HTMLElement>('[data-industry]');
+    buttons.forEach((button) => button.addEventListener('click', () => {
+      buttons.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+      cards.forEach(card => {
+        card.hidden = button.dataset.group !== '0' && card.dataset.industry !== button.dataset.group;
+      });
+    }));
+  }
+  const controls = document.querySelector<HTMLElement>('.cabinet-controls');
+  const products = document.querySelectorAll<HTMLElement>('[data-featured-product]');
+  if (controls && products.length > 1) {
+    let selected = 0;
+    controls.hidden = false;
+    controls.querySelectorAll('button').forEach((button) => {
+      button.addEventListener('click', () => {
+        products[selected]!.hidden = true;
+        selected = (selected + Number(button.dataset.step) + products.length) % products.length;
+        products[selected]!.hidden = false;
+      });
+    });
+  }
 </script>
