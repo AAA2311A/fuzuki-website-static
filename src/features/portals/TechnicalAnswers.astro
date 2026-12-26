@@ -68,6 +68,12 @@ const categories = [
             </summary>
             <div class="tq-body">
               <p>{answer}</p>
+              {item.id === 'rear-clearance' && (
+                <figure class="tq-clearance">
+                  <img loading="lazy" decoding="async" width="720" height="408" src="/assets/industry/wiring.webp" alt="" />
+                  <figcaption>{t('柜内走线示意（AI 生成）。请实测接口背面到线槽的净距。','Illustrative AI image. Measure the actual clearance from the back of the port to the cable duct.')}</figcaption>
+                </figure>
+              )}
               <p class="tq-check">{check}</p>
               <div class="tq-links">
                 {item.drawing && <a href="/drawings/cad/MSDD08-panel-cutout.pdf">{t('MSDD08 开孔图 · PDF','MSDD08 drawing · PDF')} ↗</a>}

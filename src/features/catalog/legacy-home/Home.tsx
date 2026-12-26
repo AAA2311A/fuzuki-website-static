@@ -1,5 +1,6 @@
 import React from 'react';
 import { LocaleContext, useIntl } from './presentation';
+import './industry.css';
 import Hero from './Hero';
 import { specialistSites } from './specialist-sites';
 import Products from './Products';
@@ -86,13 +87,13 @@ export default function Home({ locale }: { locale: string }) {
     <LocaleContext.Provider value={locale}>
       <Hero />
       <Products />
-      <SpecialistServices />
+      <Features />
       <SelectionGuide />
       <CatalogDownloads />
+      <SpecialistServices />
       <About />
-      <Features />
-      <Services />
       <FAQ />
+      <Services />
     </LocaleContext.Provider>
   );
 }

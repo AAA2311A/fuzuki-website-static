@@ -272,6 +272,12 @@ const imageCaptions = images.map((image, index) => {
           {english ? 'Check fit with the assistant' : '智能选型核对本款'} →
         </a>
       </div>
+      {model && <details class="fit-check">
+        <summary>{english ? 'What to verify before ordering' : '下单前核对什么？'}</summary>
+        <p>{english ? 'Match the complete suffix, both connectors, the cutout and the space behind the door.' : '核对完整型号后缀、两端接口、柜门开孔和背部空间。'}</p>
+        <a href={'/downloads?' + new URLSearchParams({locale, q: model}) + '#cad-documents'}>{english ? 'Look up drawings' : '按型号查图纸'} →</a>
+        <a href={'/support?locale=' + locale + '#qa-rear-clearance'}>{english ? 'Check clearance' : '查看背部空间说明'} →</a>
+      </details>}
       <PublicPrice
         price={product.publicPrice}
         locale={locale}

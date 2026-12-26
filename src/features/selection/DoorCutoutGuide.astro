@@ -38,6 +38,7 @@ const text = en ? {
   <div class="inner">
     <div class="intro">
       <div>
+        <span class="cutout-label">FUZUKI　/　RJ45</span>
         <h2 id="cutout-title">{text.title}</h2>
         <p>{text.intro}</p>
       </div>
@@ -128,6 +129,20 @@ const text = en ? {
     flex-wrap: wrap;
     gap: 4px 16px;
     margin-bottom: 14px;
+  }
+  .intro {
+    color:white;
+    border-radius:10px;
+    padding:24px;
+    background:linear-gradient(90deg,#062638 5%,#092738de 44%,#091e2c44),url(/assets/industry/plates.webp) 68% center/cover;
+  }
+  .intro .cutout-label {color:#95edc1;font-size:11px;letter-spacing:.12em;font-weight:700}
+  .intro p {color:#dbedf5}
+  .intro h2 {margin:5px 0}
+  .intro a {padding:10px 14px;background:white;color:#104937;border-radius:6px}
+  @media(max-width:760px){
+    .intro {padding:16px;gap:9px;background-position:62% center;background-blend-mode:multiply;background-color:#567085}
+    .intro a {padding:6px 0;color:#c2fce3;background:transparent}
   }
   h2 {
     font-size: clamp(19px, 3vw, 25px);
