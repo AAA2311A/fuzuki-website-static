@@ -1,5 +1,6 @@
 ---
 import Home from './legacy-home/Home';
+import OriginalReference from './OriginalReference.astro';
 import { customerSelectionZh, customerSelectionEn } from './legacy-home/locales/customerSelection';
 interface Props {
   locale: string;
@@ -11,6 +12,7 @@ const { locale } = Astro.props;
 ---
 
 <Home locale={locale} />
+<OriginalReference />
 <script
   type="application/json"
   id="home-search-copy"
