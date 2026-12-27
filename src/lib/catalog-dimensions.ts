@@ -16,7 +16,7 @@ export function cableLength(text: string) {
 
 export function panelThickness(residual: string) {
   // Prefer a labelled thickness so "开孔30mm 板厚6mm" is not read as a 30 mm panel.
-  const thickness = residual.match(/(?:板厚|门厚|厚度|厚|(?:panel\s+)?thickness)\s*(?:[:=为是≤]|不超过|最大)?\s*(\d+(?:\.\d+)?)\s*(?:mm|毫米)?/) ??
+  const thickness = residual.match(/(?:板厚|门厚|厚度|厚|(?:panel\s+)?thickness)\s*(?:[:=为是≤]|不超过|最大|刚好是?|正好是?|恰好是?|约为?|为?大约|实测|exactly|is)?\s*(\d+(?:\.\d+)?)\s*(?:mm|毫米)?/) ??
     residual.match(/(?<![.\d])(\d+(?:\.\d+)?)\s*(?:mm|毫米)\s*(?:厚|的?(?:面板|门板|钢板|柜门|板|门)|thick|plate|(?:cabinet\s+)?panel(?!\s+mount))/);
   const panel = thickness?.[1];
   return { panel, rest: thickness ? residual.replace(thickness[0], ' ') : residual };

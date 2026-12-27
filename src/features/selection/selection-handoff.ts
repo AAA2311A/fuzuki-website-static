@@ -1,3 +1,4 @@
+import { adviceKey, choices, topics } from '../../lib/selection-advice';
 import { hasCutoutConflict, hasModelConflict } from '../../lib/product-review';
 import type { SelectionResponse } from './conversation-state';
 import type { InquiryItem } from '../catalog/journey-state';
@@ -102,6 +103,7 @@ export function enquiryNote(
   english: boolean,
   forList = false,
 ) {
+  const topic = adviceKey(response.decision.ruleId);
   const model = selected?.product.model;
   const scoped = response.context.requirements.filter(
     (item) =>
@@ -157,6 +159,9 @@ export function enquiryNote(
     response.decision.candidates.length === 1 &&
     response.decision.engineeringResults.some(c => c.comparison === 'unmet' || c.comparison === 'conflict');
   return [
+    !forList && topic && (english ? '[Selection review] ' + topic : '【选型待核】' + topics[topic]),
+    !forList && !topic && !response.decision.candidates.length && (english ? '[Selection review] No match' : '【选型待核】未匹配'),
+    topic && response.context.requestedModels.join(' / '),
     selected && (english ? 'Model to verify · ' : '意向型号（待核对） · ') + selectionName(selected.product),
     reference && (english ? 'Reference only, please reselect · ' : '原型号仅供参考，请重新选型 · ') +
       response.context.requestedModels[0],
@@ -171,6 +176,7 @@ export function enquiryNote(
 
 export function guidanceOptions(response: SelectionResponse | undefined, english: boolean) {
   const prompt = response?.decision.followupQuestions[0] ?? '';
+  if (Object.hasOwn(choices, prompt)) return choices[prompt]!;
   const requirements = response?.context.requirements ?? [];
   const known = (name: Requirement['name']) =>
     requirements.some(
@@ -199,8 +205,8 @@ export function guidanceOptions(response: SelectionResponse | undefined, english
     return known('cutout')
       ? []
       : english
-        ? ['Cutout 22 mm', 'Cutout 30 mm', 'Cutout unknown']
-        : ['开孔 22 mm', '开孔 30 mm', '开孔待确认'];
+        ? ['Cutout 22 mm', 'Cutout 22.5 mm', 'Cutout 30 mm', 'Cutout unknown']
+        : ['开孔 22 mm', '开孔 22.5 mm', '开孔 30 mm', '开孔待确认'];
   if (/实际板厚|panel thickness/i.test(prompt))
     return known('panelThickness')
       ? []

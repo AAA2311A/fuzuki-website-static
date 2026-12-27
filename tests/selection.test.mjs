@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { extname } from 'node:path';
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 
 // Node's native TS loader requires extensions for the app's relative imports.
 const hooks = registerHooks({
@@ -17,7 +17,7 @@ const { productQuestion } = await import('../src/features/selection/product-ques
 const { eligibleCandidates, enquiryNote, canOfferPurchase, guidanceOptions, listURL } = await import('../src/features/selection/selection-handoff.ts');
 const { sharedModels, inquiryLine } = await import('../src/features/catalog/inquiry-line.ts');
 const { saveSelectionNote, takeSelectionNote } = await import('../src/features/catalog/journey-state.ts');
-hooks.deregister();
+after(() => hooks.deregister());
 
 // CI runs tests before building the search indexes. Use only published rows.
 const db = JSON.parse(readFileSync(new URL('../data/public-catalog.json', import.meta.url)));
@@ -454,4 +454,71 @@ test('product entry keeps the current variant without interpreting the title as 
     }
     assert.ok(productQuestion({ model: '', displayName: 'Panel adapter' }, c === en).includes('Panel adapter'));
   }
+});
+
+test('customer scenarios distinguish physical dimensions, options and installation risks', async()=>{
+  const questions=[
+    ['接口不好插', /安装干涉/],['要一个柜门USB',/用途/],['尺寸准吗',/外形/],
+    ['原来22孔按钮，能直接换网口吗？',/先量实际孔径/],['22mm和22.5mm开孔能通用吗？',/不能直接/],
+    ['电柜门板厚6mm，哪种网口能装？',/MSDD90401S-CAT5E/],
+    ['30mm网口，板厚6mm，12只',/MSDD90401S-CAT5E/],
+    ['MSDD90401S-CAT6A，板厚6mm能装吗？',/超过允许板厚/],
+    ['MSDD228-CAT6，板厚刚好7mm能装吗？',/边界/],
+    ['MSDD228-CAT6止转孔两平边间距是多少？',/供货版次/],
+    ['MSDD227-USB3.0AA能夹多厚的板？',/后端外形/],
+    ['MSDD227-USB3.0AA，板厚10mm能装吗？',/后端外形/],
+    ['柜门背后空间很小，怎么选择网口？',/净距/],
+    ['网线已经压好水晶头，两边能直接插吗？',/双母口/],
+    ['MSDD08-CAT5E送网线吗？',/不含网线/],
+    ['不打开电柜怎么连接PLC调试？',/M0111/],
+    ['网口插上线以后还能防水吗？',/插线状态/],['MSDD90600-1插着线防水吗？',/插线状态/],
+    ['两根电缆穿一个孔，怎么实现密封？',/外径/],
+    ['1网口 1DB9',/M0101、K-01010-5030000/],
+    ['MSDD08开孔多大？',/18\.3.*22\.9.*29/],
+    ['MSDD228-CAT6和MSDD228-CAT5E开孔通用吗？',/不能直接套用/],
+    ['P11100的一米USB线尾是公头还是母头？',/F\/F.*F\/M/],
+    ['USB延长3米和5米，传输速度有区别吗？',/无法保证/],
+    ['M0111开孔尺寸是多少？',/开孔/],['柜门网口已插到底但电脑不识别',/设备端/],
+    ['MSDD08-CAT6A外壳是什么材质？',/防护盖/],
+    ['柜内需要两个RJ45和一个USB，买10套',/筛选/],
+  ];
+  for(const [message,pattern] of questions){
+    const r=await selectLocal(cn,{message,history:[]});
+    assert.match(r.summary,pattern,message);
+    if(r.decision.ruleId.startsWith('guide:')){
+      assert.deepEqual(r.decision.candidates,[]);
+      assert.equal(r.decision.followupQuestions.length,1);
+      assert.match(enquiryNote(r,undefined,false),/^【选型待核】/);
+    }
+  }
+});
+
+test('quick replies stay with the immediately preceding question; no raw chat in handoff',async()=>{
+  for(const [first,next,expected] of [
+    ['要一个柜门USB','导出数据',/导出数据/],['不打开电柜怎么连接PLC调试？','DB9 串口',/针脚/],
+    ['电脑不识别','直连正常',/逐根/],['电脑不识别','直连也不识别',/设备接口/],
+    ['1网口 1DB9','母头',/1网口 1DB9.*母头/],
+  ]){
+    const a=await selectLocal(cn,{message:first,history:[]});
+    const prompt=a.decision.followupQuestions[0];
+    assert.ok(guidanceOptions(a,false).includes(next));
+    const b=await selectLocal(cn,{message:next,history:[
+      {role:'user',content:first},{role:'assistant',content:prompt}]});
+    assert.match(b.summary,expected);
+    const note=enquiryNote(b,undefined,false);
+    assert.ok(!note.includes(prompt));
+    if (next==='母头') assert.match(note,/DB9 母头/);
+  }
+});
+
+test('natural panel examples work without passing arbitrary text or excluded ports to the configurator', async()=>{
+  for (const message of ['1 个网口和 1 个 DB9 怎么配？','需要1路网口和1个DB9串口','一个网口一个DB9']) {
+    const response=await selectLocal(cn,{message,history:[]});
+    assert.match(response.summary,/M0101/);
+    assert.match(enquiryNote(response,undefined,false),/1网口 1DB9/);
+  }
+  for (const message of ['网口不要DB9','1网口 1DB9 备注ZZZ','1网口 1DB9 1HDMI']) {
+    assert.notEqual((await selectLocal(cn,{message,history:[]})).decision.ruleId,'guide:panel');
+  }
+  assert.match((await selectLocal(cn,{message:'MSDD228-CAT6，板厚7.5mm',history:[]})).summary,/超过 7 mm/);
 });

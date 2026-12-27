@@ -40,10 +40,10 @@ export function cutoutChecks(series: typeof doorCutouts[number]['series'], en: b
   switch (series) {
     case 'MSDD228':
       return en ? [
-        'A round hole allows free rotation. For anti-rotation cutouts, check across the flats. CAT5E measures 17 mm and CAT6 measures 17.5 mm.',
+        'A round hole allows free rotation. For anti-rotation cutouts, check across the flats. CAT5E shows 17 mm. CAT6 drawings differ. Confirm the supplied revision before machining.',
         'Check the door thickness and clearance for the rear nut against your chosen model.',
       ] : [
-        '圆孔可自由安装。若有止转平面，请量两平面间距。CAT5E 为 17 mm，CAT6 为 17.5 mm。',
+        '圆孔可自由安装。若有止转平面，请量两平面间距。CAT5E 图示为 17 mm。CAT6 图纸有差异，加工前按供货版次确认。',
         '量门板厚度，按所选型号确认后螺母的锁紧余量。',
       ];
     case 'MSDD90401S':
