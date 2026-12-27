@@ -1,0 +1,13 @@
+---
+interface Props { english: boolean; pid?: string }
+const { english, pid } = Astro.props;
+---
+<div class="saved-products" data-saved-products>
+  {pid && <button disabled type="button" data-save-model={pid}>{english ? 'Save model' : '收藏本款'}</button>}
+  <details data-saved-drawer>
+    <summary>{english ? 'Saved models' : '我的收藏'} (<span data-saved-count>0</span>)</summary>
+    <p>{english ? 'On this browser only · up to 20 models' : '仅保存在当前浏览器，最多 20 款'}</p>
+    <ul data-saved-list></ul>
+  </details>
+  <span role="status" data-save-status></span>
+</div>

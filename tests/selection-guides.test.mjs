@@ -1,3 +1,4 @@
+import { estimatedTotal } from '../src/features/catalog/journey-state.ts';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -52,4 +53,12 @@ for (const locale of ['zh-CN', 'en']) test(locale + ' – hold disputed photos a
     assert.ok(!p.resources.some(r => r.relationKind==='technical-document'));
     assert.doesNotMatch(JSON.stringify(p), /69\s*[x×]\s*98/);
   }
+});
+
+test('Reference estimates keep fen precision and never price invalid quantities', () => {
+  assert.equal(estimatedTotal('44.97', '12'), '539.64');
+  assert.equal(estimatedTotal('39.8', '12'), '477.60');
+  assert.equal(estimatedTotal('0.01', '100000'), '1000.00');
+  for (const value of ['', '-1', '0', '3.5', '100001', '1e3']) assert.equal(estimatedTotal('18', value), null);
+  for (const value of ['', '1.001', 'TBD', '-15', '9e2']) assert.equal(estimatedTotal(value, '12'), null);
 });

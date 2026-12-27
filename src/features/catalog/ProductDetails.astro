@@ -1,4 +1,5 @@
 ---
+import SavedProducts from './SavedProducts.astro';
 import './legacy-journey.css';
 import './legacy-inquiry.css';
 import './catalog-legacy.css';
@@ -236,6 +237,7 @@ const imageCaptions = images.map((image, index) => {
         </div>
       )}
       <SelectionGuides items={guideItems} />
+      {!english && <a class="visual-link" href="/support#visual-guides">全部选型图 →</a>}
     </section>
     <div class="product-summary min-w-0">
       <p class="model-brand">{spec.brand?.value || product.brandKey}</p>
@@ -254,6 +256,13 @@ const imageCaptions = images.map((image, index) => {
       {!modelPrefix && model && <p class="model-caption">{model}</p>}
       {summary && <p class="model-summary">{summary}</p>}
       <SeriesChoices product={product} locale={locale} releaseId={releaseId} />
+      <SavedProducts {english} pid={product.legacyPid ?? product.productId} />
+      <div class="order-intent">
+        <label>{english ? 'Quantity' : '采购数量'}
+          <input type="text" inputmode="numeric" pattern="[1-9][0-9]{0,5}" value="1" data-order-quantity />
+        </label>
+        <span>{english ? 'Enquire to confirm stock and lead time.' : '库存和交期按型号、数量询价确认'}</span>
+      </div>
       <div class="model-actions">
         <button
           type="button"
@@ -273,6 +282,7 @@ const imageCaptions = images.map((image, index) => {
         </button>
       </div>
       <div class="model-tools">
+        {purchase && <a href="#shop-options">{english ? 'Taobao options' : '淘宝规格'} ↓</a>}
         <a data-inquiry-link data-inquiry-access-link href="/inquiry">
           {english ? 'Enquiry list' : '询价清单'} →
         </a>
@@ -421,7 +431,7 @@ const imageCaptions = images.map((image, index) => {
       {product.purchaseUrl && (
       <section
         class="mt-6 rounded-xl border border-[var(--site-border)] bg-[var(--site-surface)] p-4"
-        data-purchase-summary
+        id="shop-options" style="scroll-margin-top: 100px" data-purchase-summary
       >
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="font-bold text-gray-900 dark:text-white">
