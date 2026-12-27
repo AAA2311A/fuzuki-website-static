@@ -36,6 +36,11 @@ async function update(url: URL, selector: string, cleared?: HTMLFormElement | nu
       if (start !== null && end !== null) field?.setSelectionRange(start, end);
     }
     history.replaceState(history.state, '', address);
+    // 页头不随资料区替换。沿用各语言链接的目标语种和回程地址，只同步资料状态。
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('.site-language-switcher a[lang]')) {
+      const target = documentAddress(new URL(link.href), url);
+      link.href = target.pathname + target.search + target.hash;
+    }
     if (url.searchParams.has('preview') || url.searchParams.has('drawing')) {
       const destination = url.searchParams.get('drawing')
         ? document.querySelector('[data-cad-preview]')
