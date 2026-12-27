@@ -54,3 +54,13 @@ export function readInquiry(storage: Pick<Storage, 'getItem'>): InquiryItem[] {
     return [];
   }
 }
+
+/** Reference total for published CNY prices, computed in fen. */
+export function estimatedTotal(unit: string, count: string) {
+  const quantity = validQuantity(count);
+  if (!quantity || !/^\d{1,9}(?:\.\d{1,2})?$/.test(unit)) return null;
+  const [whole, fraction = ''] = unit.split('.');
+  const fen = (Number(whole) * 100 + Number(fraction.padEnd(2, '0'))) * quantity;
+  if (!Number.isSafeInteger(fen)) return null;
+  return Math.floor(fen / 100) + '.' + String(fen % 100).padStart(2, '0');
+}

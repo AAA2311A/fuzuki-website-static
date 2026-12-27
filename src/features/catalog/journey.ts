@@ -1,5 +1,7 @@
+import './saved-products';
 import {
   cleanIds,
+  estimatedTotal,
   COMPARE_KEY,
   INQUIRY_KEY,
   readComparison,
@@ -31,6 +33,14 @@ const urlFor = (path: string, ids: string[]) =>
   `${path}?${new URLSearchParams({ locale, releaseId, ids: ids.join(','), ...(path === '/inquiry' ? { quantities: ids.map((id) => inquiry.find((item) => item.pid === id)?.quantity ?? 1).join(',') } : {}) })}`;
 
 // ──────────────────── 产品清单与显式导航 ────────────────────
+
+function pricePreview(field: HTMLInputElement) {
+  field.closest('.product-summary')?.querySelectorAll<HTMLElement>('[data-estimate-unit]').forEach(el => {
+    const total = estimatedTotal(el.dataset.estimateUnit ?? '', field.value);
+    el.hidden = !total || field.value === '1';
+    el.textContent = el.hidden ? '' : (english ? 'Est. total ' : '预估合计 ') + '¥' + total;
+  });
+}
 
 function paint(): void {
   document
@@ -79,7 +89,16 @@ function paint(): void {
       : '';
   });
   document.querySelectorAll<HTMLButtonElement>('[data-add-inquiry]').forEach((button) => {
-    const selected = inquiry.some((item) => item.pid === button.dataset.addInquiry);
+    const item = inquiry.find((item) => item.pid === button.dataset.addInquiry);
+    const selected = !!item;
+    const field = button.closest('.product-summary')?.querySelector<HTMLInputElement>('[data-order-quantity]');
+    if (field) {
+      if (item) field.value = String(item.quantity);
+      pricePreview(field);
+      field.readOnly = selected;
+      if (selected) field.setCustomValidity('');
+      field.title = selected ? (english ? 'Edit in the enquiry list' : '在询价清单中修改数量') : '';
+    }
     const full = !selected && inquiry.length >= 20;
     button.textContent = selected
       ? english
@@ -198,12 +217,19 @@ document.addEventListener('click', (event) => {
   const button = (event.target as Element).closest<HTMLButtonElement>('[data-add-inquiry]');
   if (button) {
     const id = button.dataset.addInquiry ?? '';
+    const field = button.closest('.product-summary')?.querySelector<HTMLInputElement>('[data-order-quantity]');
+    const quantity = field ? validQuantity(field.value) : 1;
+    if (!quantity) {
+      field?.setCustomValidity(english ? 'Enter a whole number from 1 to 100000.' : '请输入 1 到 100000 的整数。');
+      field?.reportValidity();
+      return;
+    }
     let alreadyAdded = false,
       full = false;
     changeInquiry((items) => {
       alreadyAdded = items.some((item) => item.pid === id);
       full = items.length >= 20;
-      return alreadyAdded || full ? items : [...items, { pid: id, quantity: 1 }];
+      return alreadyAdded || full ? items : [...items, { pid: id, quantity }];
     });
     if (alreadyAdded) {
       window.location.assign(inquiryPageURL());
@@ -220,6 +246,18 @@ document.addEventListener('click', (event) => {
   if (!(event.target as Element).closest('[data-clear-comparison]')) return;
   comparison = [];
   persist();
+});
+document.addEventListener('input', event => {
+  const field = event.target;
+  if (field instanceof HTMLInputElement && field.hasAttribute('data-order-quantity')) {
+    field.setCustomValidity('');
+    pricePreview(field);
+  }
+});
+window.addEventListener('pageshow', event => {
+  if (!event.persisted || !document.querySelector('[data-order-quantity]')) return;
+  try { inquiry = readInquiry(localStorage); } catch { return; }
+  paint();
 });
 document.addEventListener('fuzuki:product-content', paint);
 function documentContext(): void {

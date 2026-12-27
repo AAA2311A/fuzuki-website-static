@@ -60,6 +60,7 @@ const dual = price?.ordinaryAmount && price.specialAmount;
             >
               ¥{row.amount}
             </dd>
+            {!compact && <dd hidden class="text-sm mt-1" data-estimate-unit={row.amount}></dd>}
           </div>
         ))}
       </dl>

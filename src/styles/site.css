@@ -510,7 +510,17 @@ th {
   display: block;
   min-width: 0;
 }
-.image-preview {
+.product-visual-guide .image-unavailable {
+  padding: 18px 22px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--site-ink);
+}
+dialog.image-preview {
+  margin: auto;
+  padding: 0;
+  max-width: calc(100vw - 24px);
   width: min(1000px, calc(100% - 24px));
   max-height: calc(100dvh - 24px);
   border: 1px solid var(--border);
@@ -521,12 +531,23 @@ th {
 .image-preview::backdrop {
   background: #12261db3;
 }
+.image-preview :is(button, a) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--site-accent);
+}
+.image-preview button { margin-left: auto; }
 .image-preview img {
   display: block;
   width: 100%;
-  height: min(72dvh, 700px);
+  height: min(72dvh, 700px, calc(100dvh - 124px));
   object-fit: contain;
-  margin: 12px 0;
+  margin: 0;
 }
 #faq details {
   padding: 16px 0;

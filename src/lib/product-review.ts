@@ -195,13 +195,34 @@ function reviewPanelLink(row: Catalog['rows'][number]) {
   return target && target.model===p.model ? {...row, product:{...p, purchaseUrl:target.url}} : row;
 }
 
+// These two lead photos conflict with their option labels. Only suppress the
+// reviewed originals, never swap siblings or overwrite a future corrected photo.
+function reviewPanelPhoto(row: Catalog['rows'][number]) {
+  const p = row.product;
+  const ff = p.legacyPid === '007f8b169b8a2ca73e5f705c36ccdfed';
+  if (!ff && p.legacyPid !== '5b0bdc1784b3127b2e5aa10cef08612f') return row;
+  const digest = ff ? '71040df606d5b694e11242d99b170c859f1d3f972c9d26159b454c556dea1bc9'
+    : '4a9756df1bfccadf80569788f983a43928ba7a118e174dd062b5a12ac6610fba';
+  if (!p.resources.some(file => file.relationKind === 'image' && file.digest === digest)) return row;
+  const thumbnail = ff || !p.thumbnail ? null : {
+    ...p.thumbnail, url: '/selection-references/panels/P11100FM.webp', width: 800, height: 800, variants: [],
+  };
+  return { ...row, product: { ...p, thumbnail, resources: p.resources.filter(file =>
+    file.digest !== digest && file.relationKind !== 'image-variant'), documentBundle: undefined } };
+}
+
+// The public dimensions disagree with the drawings. Keep the exact SKU and
+// enquiry route available, without suggesting a machining size for either panel.
+const pendingPanels = new Set(['32138de2e5daa63cfa883b025324b1c3', '6b5886c4125e79ff4a95605a0d6cf81c']);
+
 export function reviewCatalog(catalog: Catalog): Catalog {
   const rows = catalog.rows.map((input) => {
-    const row = reviewPanelLink(reviewUsbLead(input, catalog.locale));
+    const row = reviewPanelPhoto(reviewPanelLink(reviewUsbLead(input, catalog.locale)));
     const p = row.product;
     const models = publicModels(p);
     const ambiguous = hasModelConflict(p.legacyPid ?? '');
-    const cutout = models.some(hasCutoutConflict);
+    const pendingPanel = pendingPanels.has(p.legacyPid ?? '');
+    const cutout = pendingPanel || models.some(hasCutoutConflict);
     const resources = reviewedFiles(p, models, cutout, ambiguous);
     if (!ambiguous && !cutout && resources.length === p.resources.length) return row;
 
@@ -223,12 +244,17 @@ export function reviewCatalog(catalog: Catalog): Catalog {
     if (!cutout) return { ...row, product };
 
     // The detail, series and purchase views must not offer an unresolved option.
-    product.purchaseUrl = undefined;
+    if (!pendingPanel) product.purchaseUrl = undefined;
     product.specifications = holdCutout(p.specifications);
     product.configurations = p.configurations.map((c) => ({ ...c, specifications: holdCutout(c.specifications) }));
     const mentionsCutout = /开孔|切孔|CUT[- ]?OUT/i;
     product.sourceDescription = p.sourceDescription?.split('\n').filter((line) => !mentionsCutout.test(line)).join('\n');
     product.evidence = p.evidence?.filter((e) => !mentionsCutout.test(e.excerpt) && !e.kind.startsWith('cad-'));
+    if (pendingPanel) {
+      product.specifications.outsideDimensions = { value: null, unit: null, verification: 'conflict', evidenceRefs: [] };
+      product.sourceDescription = undefined;
+      product.evidence = [];
+    }
     return { ...row, product, specs: { ...row.specs, cutout: '' } };
   });
   return { ...catalog, rows };

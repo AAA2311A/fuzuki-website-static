@@ -34,7 +34,7 @@ function setupAnswers(root: HTMLElement) {
     setLanguageLink();
   }
   function filter() {
-    if (location.hash.startsWith('#qa-')) history.replaceState(history.state, '', '#' + root.id);
+    if (location.hash.startsWith('#qa-') || location.hash.startsWith('#guide-')) history.replaceState(history.state, '', '#' + root.id);
     showResults();
   }
   buttons.forEach(btn => btn.addEventListener('click', () => {
@@ -53,14 +53,16 @@ function setupAnswers(root: HTMLElement) {
     setLanguageLink();
   });
   function followLink() {
-    const entry = entries.find(el => '#' + el.id === location.hash);
+    const target = document.getElementById(location.hash.slice(1));
+    if (!target) return;
+    const entry = entries.find(el => el === target || el.contains(target));
     if (!entry) return;
     group = 'all';
     input.value = '';
     showResults();
     entries.forEach(el => { el.open = el === entry; });
     setLanguageLink();
-    requestAnimationFrame(() => entry.scrollIntoView({ block: 'start' }));
+    requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
   }
   window.addEventListener('hashchange', followLink);
   root.querySelectorAll<HTMLElement>('[data-enhanced]').forEach(el => { el.hidden = false; });

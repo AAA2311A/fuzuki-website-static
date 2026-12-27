@@ -1,4 +1,5 @@
 ---
+import SavedProducts from './SavedProducts.astro';
 import './catalog-legacy.css';
 import ProductCard from './ProductCard.astro';
 import OriginalReference from './OriginalReference.astro';
@@ -218,6 +219,8 @@ const filterGroups = [
                   : '常用型号优先'}
             </small>
           </div>
+          <SavedProducts {english} />
+          {!english && <a class="visual-link" href="/support#visual-guides">看图选型 →</a>}
           <div class="product-inquiry-access">
             <a data-inquiry-link data-inquiry-access-link href="/inquiry">
               {english ? 'Enquiry list' : '询价清单'} →
