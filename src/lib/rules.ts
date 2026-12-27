@@ -1,3 +1,4 @@
+import { selectionAdvice } from './selection-advice';
 import type { components } from '@fuzuki/api-client/public';
 import type { Catalog, Row } from './local-request';
 import { hasCutoutConflict, hasModelConflict } from './product-review';
@@ -52,10 +53,10 @@ export async function selectLocal(c:Catalog,body:Input):Promise<Result> {
   const conflict = selected.some(m => m.conflict);
   const unmet = selected.some(m => m.unmet);
   const names = [...new Set(selected.map(m => m.name))].join(', ');
-  const summaryModels = selected.map(({ name, row }) => {
+  const summaryModels = [...new Set(selected.map(({ name, row }) => {
     const max = row.product.specifications.maxPanelThicknessMm?.value;
     return max == null ? name : name + say('（板厚 ≤ ', ' (panel ≤ ') + max + say(' mm）', ' mm)');
-  });
+  }))];
   const family90401 = !named && selected.length > 0 &&
     selected.every(m => /^MSDD90401S-CAT(?:5E|6A)$/i.test(m.row.product.model));
   const greeting = /^(?:您好|你好|在吗|怎么选|帮我选型|hello|hi|help)[？?!！。\s]*$/i.test(text.trim());
@@ -166,6 +167,25 @@ export async function selectLocal(c:Catalog,body:Input):Promise<Result> {
   if (query.asksOrientation) requestedFields.push('orientation');
   if (query.asksConnection) requestedFields.push('connection');
   if (query.asksAccessories || cableMm !== undefined) requestedFields.push('cable');
+  const last = body.history?.at(-1);
+  const advice = await selectionAdvice(body.message, query, last?.role==='assistant' ? last.content : '', en,
+    body.history?.at(-2)?.role==='user' ? body.history.at(-2)!.content : '');
+  if (advice) {
+    const comparison = ['round-retrofit','usb-length','flat-check'].includes(advice.id);
+    const retained = requirements.filter(item =>
+      !(advice.id==='usb-length' && item.name==='cable') &&
+      !(['round-retrofit','button-hole'].includes(advice.id) && item.name==='cutout') &&
+      !(advice.id==='panel' && item.name.startsWith('interface')));
+    if (advice.gender) retained.push({name:'connection', value:'DB9 '+advice.gender, unit:null, modelRef:null,
+      confirmation:'confirmed',sourceTurn:body.history?.length ?? 0});
+    if (advice.panelPorts) retained.push({name:'application', value:advice.panelPorts, unit:null, modelRef:null,
+      confirmation:'confirmed',sourceTurn:body.history?.length ?? 0});
+    return { releaseId:c.releaseId, mode:'rules', answer:advice.summary, summary:advice.summary, needsHuman:true,
+      context:{brand:body.brand||'fuzuki',intent:advice.id==='fault'?'troubleshooting':comparison?'comparison':named?'modelLookup':'requirementsSearch',
+        requestedModels,requestedFields,requirements:retained},
+      decision:{ruleId:'guide:'+advice.id,candidates:[],evidence:[],engineeringResults:[],unmetRequirements:[],
+        followupQuestions:[advice.ask],confirmationReasons:['missingRequirements']} };
+  }
   return { releaseId: c.releaseId, answer: summary, summary, mode: 'rules', needsHuman: true,
     context: { brand: body.brand || 'fuzuki', intent: named || code ? 'modelLookup' : 'requirementsSearch',
       requestedModels, requestedFields, requirements },
@@ -200,7 +220,8 @@ function evaluate(row: Row, query: Query, en: boolean) {
   }
   if (query.asksPanel) {
     const max = p.specifications.maxPanelThicknessMm?.value;
-    check('panelThickness', query.panel, max == null ? null : String(max), max != null && Number(query.panel) <= max, modelConflict);
+    const boundary = p.model.toUpperCase()==='MSDD228-CAT6' && (!query.panel || Number(query.panel)===7);
+    check('panelThickness', query.panel, max == null ? null : String(max), max != null && Number(query.panel) <= max, modelConflict || boundary);
   }
   if (query.asksRating) {
     // No equivalence or ordering is inferred between different IP ratings.

@@ -1,3 +1,4 @@
+import { SelectionRoutes } from './SelectionRoutes';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { publicApi as api } from '../../lib/api';
 import type { components } from '@fuzuki/api-client/public';
@@ -211,13 +212,14 @@ export default function SelectionPanel({
   }, [statusRequest]);
 
   const active = messages.length > 0 || pending;
+  const routes = <SelectionRoutes english={english} troubleshoot={() => start('fuzuki','接口不好插')} />;
   const examples = (
     <div className="selection-suggestions">
       {[
         {
           brand: 'fuzuki',
           key: 'Fuzuki',
-          detail: english ? '2 Ethernet ports and 1 USB port' : '一块面板装 2 个网口和 1 个 USB',
+          detail: english ? '2 Ethernet ports and 1 USB port' : '1 个网口和 1 个 DB9 怎么配？',
         },
         {
           brand: 'murr',
@@ -234,7 +236,7 @@ export default function SelectionPanel({
           type="button"
           key={brand}
           disabled={pending}
-          onClick={() => start(brand, t('example' + key))}
+          onClick={() => start(brand, !english && brand==='fuzuki' ? '1网口 1DB9' : t('example' + key))}
         >
           <ExampleDrawing brand={brand} />
           <span>
@@ -458,7 +460,7 @@ export default function SelectionPanel({
               {!active && onClose && (
                 <div className="selection-embedded-examples">
                   <h2>{t('promptTitle')}</h2>
-                  {examples}
+                  {routes}
                 </div>
               )}
               {messages.map((message) => (
@@ -712,6 +714,7 @@ export default function SelectionPanel({
                 </details>
               </div>
             </form>
+            {!active && !onClose && routes}
           </section>
           {!onClose && (
             <aside className="selection-sidebar">
