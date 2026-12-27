@@ -1,3 +1,4 @@
+import { productGuides, guideUrl, guides } from '../catalog/selection-guides';
 import type { components } from '@fuzuki/api-client/public';
 import { type Message } from './conversation-state';
 import { legacySourceCard, sourceCard, type SourceCard } from './source-card';
@@ -202,6 +203,9 @@ export default function Answer({
                     <strong>{product.displayName}</strong>
                   </div>
                   <p>{product.summary}</p>
+                  {match !== "unmet" && productGuides(product.legacyPid ?? product.productId, locale).map(key => (
+                    <p key={key}><a href={guideUrl(key)} data-image-preview={guides[key]}>看图核对 · {guides[key]} ↗</a></p>
+                  ))}
                   {match === 'unmet' && (
                     <p className="selection-source-warning">
                       {locale === 'en'

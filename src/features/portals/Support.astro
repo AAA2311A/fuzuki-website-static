@@ -3,6 +3,7 @@ import type { components } from '@fuzuki/api-client/public';
 import { displayTerm, fileDescription } from '../catalog/presentation';
 import { productFaq } from '../catalog/product-faq';
 import { productLink } from '../catalog/product-navigation';
+import VisualGuideLibrary from '../catalog/VisualGuideLibrary.astro';
 import TechnicalAnswers from './TechnicalAnswers.astro';
 
 interface Props {
@@ -214,6 +215,7 @@ const questions = en
       ))}
     </nav>
   )}
+  {!product && !en && <VisualGuideLibrary />}
   {!product && <TechnicalAnswers {locale} {supportUrl} />}
   <section class="faq">
     <div>

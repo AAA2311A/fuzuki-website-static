@@ -1,0 +1,61 @@
+---
+import { guides, guideUrl, type Guide } from './selection-guides';
+import { canonicalProductPath } from './product-navigation';
+const hints: Record<Guide, string> = {
+  mounting: '窗口 18.3 × 22.9 mm，另核两孔中心距。',
+  flats: '同为 22.5 mm 孔，止转平边间距有区别。',
+  thickness: '30 mm 孔配 6 mm 门板，先核对 CAT5E 版本。',
+  clearance: '量线槽净距，预留插头和线缆转弯空间。',
+  termination: '已压水晶头选双母口，裸线看针刺端子。',
+  usb: '看柜内线头，区分 A 型扁口和 B 型方口。',
+  plc: '对照 USB-A、DB9 和 RJ45 的位置。',
+  'six-ports': '柜外看排列，柜内核对六根线的走向。',
+};
+const topics: [Guide, string, string, string][] = [
+  ['mounting', '开孔', 'MSDD08-CAT6', '31896bf66ec695ff3bda18b96615a6f5'],
+  ['flats', '开孔', 'MSDD228-CAT5E', '46dafa093a4b42091edcfa2a474189ae'],
+  ['thickness', '安装', 'MSDD90401S-CAT5E', 'fc0ea3f0dca0222b71c4397e231f450d'],
+  ['clearance', '安装', 'MSDD08-CAT6A-90°', '7306b8437ce1669015dd0ae982cb5199'],
+  ['termination', '接线', 'MSDD08-CAT5E-ZCW', '1106b2b4bfff6854034f733512e194e5'],
+  ['usb', '接线', 'MSDD08-USB AB', '43ec8d6dd33acb0e124bc47b085e9ff3'],
+  ['plc', '面板', 'M0111', 'a1a87872f345bd93bf3f9c63e721a2b7'],
+  ['six-ports', '面板', 'W06000', ''],
+];
+---
+<section id="visual-guides" aria-labelledby="visual-title">
+  <h2 id="visual-title">看图选型</h2>
+  <p>点图放大核对，点型号查看规格。加工前请以对应型号的确认图为准。</p>
+  <div class="visual-grid">
+    {topics.map(([key, category, model, pid]) => (
+      <article>
+        <a class="diagram" href={guideUrl(key)} data-image-preview={guides[key]} data-guide={key}>
+          <img loading="lazy" src={guideUrl(key)} alt="" />
+          <span>{category} · 放大查看 ↗</span>
+          <strong>{guides[key]}</strong>
+          <small>{hints[key]}</small>
+        </a>
+        <a class="example" href={pid ? canonicalProductPath(pid, 'zh-CN') : '/configure?model=W06000'}>
+          {model} →
+        </a>
+      </article>
+    ))}
+  </div>
+</section>
+<style>
+  #visual-guides { scroll-margin-top: 110px; margin-block: 32px; }
+  #visual-guides h2 { font-size: clamp(22px,3vw,30px); font-weight: 750; }
+  #visual-guides p { margin: 6px 0 18px; font-size: 14px; color: var(--site-muted); }
+  .visual-grid { display: grid; gap: 14px; grid-template-columns: repeat(4,minmax(0,1fr)); }
+  article { display:flex; flex-direction:column; overflow:hidden; background:var(--site-surface); border:1px solid var(--site-border); border-radius:12px; }
+  article:is(:hover,:focus-within) { border-color:var(--site-accent); }
+  .diagram { flex:1; color:var(--site-ink); text-decoration:none; }
+  .diagram img { width:100%; aspect-ratio:1.65; object-fit:contain; background:white; border-bottom:1px solid var(--site-border); }
+  .diagram span,.diagram strong { display:block; margin: 10px 14px 0; }
+  .diagram span { color: var(--site-muted); font-size:12px; }
+  .diagram small { display:block; margin:5px 14px 0; font-size:13px; line-height:1.5; color:var(--site-muted); }
+  .diagram strong { line-height:1.45; margin-top:4px; }
+  .example { padding:12px 14px; color:var(--site-accent); font-size:14px; font-weight:650; overflow-wrap:anywhere; }
+  article a:hover { text-decoration:underline; }
+  @media(max-width:940px) { .visual-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap:10px; } }
+  @media(max-width:520px) { .diagram strong {font-size:14px;} .example {font-size:12px; padding-inline:9px;} .diagram span,.diagram strong,.diagram small {margin-inline:9px;} }
+</style>

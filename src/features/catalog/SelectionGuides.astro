@@ -1,0 +1,22 @@
+---
+import { guides, guideUrl, type Guide } from './selection-guides';
+interface Props { items: readonly Guide[] }
+const { items } = Astro.props;
+---
+{items.length > 0 && (
+  <div class="guide-links">
+    {items.map(key => (
+      <a href={guideUrl(key)} data-image-preview={guides[key]} data-guide={key}>
+        <span>看图</span>{guides[key]}<b aria-hidden="true">↗</b>
+      </a>
+    ))}
+  </div>
+)}
+<style>
+  .guide-links { margin-top: 10px; background: var(--site-soft); border-radius: 8px; padding: 0 12px; }
+  .guide-links a { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 7px 0; color: var(--site-ink); font-size: 14px; line-height: 1.45; text-decoration: none; }
+  .guide-links a + a { border-top: 1px solid var(--site-border); }
+  .guide-links span, .guide-links b { color: var(--site-accent); font-weight: 700; flex-shrink: 0; }
+  .guide-links b { margin-left: auto; font-size: 17px; }
+  .guide-links a:hover { text-decoration: underline; }
+</style>
