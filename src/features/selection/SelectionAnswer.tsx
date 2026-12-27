@@ -1,3 +1,4 @@
+import { AdviceLinks } from './SelectionRoutes';
 import { productGuides, guideUrl, guides } from '../catalog/selection-guides';
 import type { components } from '@fuzuki/api-client/public';
 import { type Message } from './conversation-state';
@@ -119,6 +120,7 @@ export default function Answer({
           </p>
         ))}
       {followup}
+      {response && <AdviceLinks response={response} english={locale==='en'} />}
       {decision && <SelectionChecks decision={decision} locale={locale} />}
       {limits.length > 0 && (
         <div className="selection-answer-limits">

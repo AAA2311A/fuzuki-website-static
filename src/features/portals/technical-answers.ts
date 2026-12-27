@@ -37,12 +37,12 @@ export const answers: Entry[] = [
     zh: [
       '柜门原来装按钮的「22 孔」，能直接换网口吗？',
       '先量实际孔径。若是 Ø22.5 mm 圆孔，可先对照富崎 MSDD228 系列 RJ45 网口的安装图。只知道「22 孔」还不能确定能否直接替换。',
-      '有止转平边时，量两平边的间距。MSDD228-CAT5E 图示为 17 mm，MSDD228-CAT6 为 17.5 mm。再核对板厚和关门后的插头空间。',
+      '有止转平边时，量两平边的间距。MSDD228-CAT5E 图示为 17 mm，MSDD228-CAT6 的两份图纸标注不一致，需按供货版本确认平边间距与公差后再加工。再核对板厚和关门后的插头空间。',
     ],
     en: [
       'Can I replace a 22 mm pushbutton with an RJ45 port?',
       'Measure the opening first. For a round Ø22.5 mm cutout, compare the mounting drawings for FUZUKI MSDD228 RJ45 ports. A nominal 22 mm designation alone does not establish fit.',
-      'For an anti-rotation opening, measure across the flats. The MSDD228-CAT5E drawing shows 17 mm and the MSDD228-CAT6 drawing shows 17.5 mm. Check panel thickness and plug clearance with the door closed.',
+      'For an anti-rotation opening, measure across the flats. The MSDD228-CAT5E drawing shows 17 mm but MSDD228-CAT6 drawings disagree. Confirm the supplied revision and tolerance before machining. Check panel thickness and plug clearance with the door closed.',
     ],
   },
   {

@@ -39,7 +39,8 @@ test('cutout previews use the reviewed sheet and give suffix-specific installati
     assert.ok(x + width <= imageSize[0] && y + height <= imageSize[1]);
   }
   for (const en of [false, true]) {
-    assert.match(cutoutChecks('MSDD228', en)[0], /CAT5E.*17 mm.*CAT6.*17\.5 mm/);
+    assert.match(cutoutChecks('MSDD228', en)[0], /CAT5E.*17 mm.*CAT6.*(?:差异|differ)/);
+    assert.doesNotMatch(cutoutChecks('MSDD228', en)[0], /17\.5 mm/);
     assert.match(cutoutChecks('MSDD90401S', en)[1], /CAT5E.*6 mm.*CAT6A.*5 mm/);
     assert.match(cutoutChecks('MSDD08', en)[0], /18\.3.*22\.9 mm.*Ø4 mm.*29 mm/);
   }
