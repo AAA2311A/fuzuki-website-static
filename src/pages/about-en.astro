@@ -1,0 +1,6 @@
+---
+import Company from '../views/company.astro';
+import { companyPaths } from '../features/catalog/company';
+Astro.locals.pageUrl = new URL(companyPaths['en'], Astro.site);
+---
+<Company locale="en" />

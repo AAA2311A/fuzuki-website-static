@@ -90,3 +90,7 @@
   --guide-fg: #e6f2f6; --guide-muted: #b8cdd8; --guide-accent: #7fe4ca;
   --guide-rule: #405564; --guide-tint: #183e3e; --guide-surface: #122737;
 }
+
+.tq-clearance { margin: 16px 0; max-width: 480px; }
+.tq-clearance img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.tq-clearance figcaption { margin-top: 6px; color: #48606a; font-size: 13px; line-height: 1.6; }

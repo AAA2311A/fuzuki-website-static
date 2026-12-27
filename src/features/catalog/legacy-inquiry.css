@@ -238,3 +238,15 @@
     width: 100%;
   }
 }
+
+
+.journey-page .rfq-heading{background:linear-gradient(95deg,#061f30 10%,#07283be8 48%,#07263830 89%),url(/assets/industry/global.webp) center 57% / cover;border-radius:10px;margin:12px 0 24px;padding:28px}
+.journey-page .rfq-heading h1{color:white;font-size:clamp(24px,3vw,34px);margin:8px 0}
+.journey-page .rfq-heading .journey-eyebrow{color:#95edc1}
+.journey-page .rfq-heading .journey-lead{color:#dfedf6;max-width:64%;margin:0}
+.journey-page .rfq-bulk{display:inline-flex;padding:12px 0;margin:8px 14px;color:var(--site-accent);font-weight:650;font-size:14px}
+@media(max-width:720px){
+ .journey-page .rfq-heading {padding:18px;background-blend-mode:multiply;background-color:#517181}
+ .journey-page .rfq-heading .journey-lead{max-width:none;font-size:14px}
+ .journey-page .rfq-bulk{display:flex;margin:4px 0 0}
+}

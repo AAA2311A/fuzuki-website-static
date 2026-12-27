@@ -30,11 +30,8 @@ export default function Products() {
     <section id="products" className="home-categories">
       <div className="container">
         <div className="home-section-heading">
-          <div>
-            <p className="home-eyebrow">FUZUKI · {zh ? '产品中心' : 'PRODUCTS'}</p>
-            <h2>{intl.formatMessage({ id: 'products.title' })}</h2>
-            <p>{intl.formatMessage({ id: 'products.subtitle' })}</p>
-          </div>
+          <h2>{zh ? '产品中心' : 'Products'}</h2>
+          <a href="#features" className="home-text-link product-scenario-link">{zh ? '行业应用' : 'Applications'} ↓</a>
           <Link to="/products-list" className="home-text-link">
             {zh ? '查看全部产品' : 'View all products'} <span aria-hidden="true">→</span>
           </Link>
@@ -58,7 +55,11 @@ export default function Products() {
               </div>
               <div className="home-category-copy">
                 <h3>
-                  {intl.formatMessage({ id: `products.${product.key}` })}
+                  {product.key === 'other'
+                    ? zh
+                      ? '安装及配套产品'
+                      : 'Accessories'
+                    : intl.formatMessage({ id: `products.${product.key}` })}
                   <span aria-hidden="true">↗</span>
                 </h3>
                 <p>{product.detail}</p>

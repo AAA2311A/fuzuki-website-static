@@ -36,13 +36,15 @@ const shared = products.length ? sharedModels((await getIndex(locale)).rows) : n
       >
         ← {english ? 'Continue browsing' : '继续选产品'}
       </a>
-      <p class="journey-eyebrow mt-6">FUZUKI · ENQUIRY</p>
+      <div class="rfq-heading">
+      <p class="journey-eyebrow">FUZUKI　/　ENQUIRY</p>
       <h1>{english ? 'Enquire about multiple models' : '一次说明多个型号与数量'}</h1>
       <p class="journey-lead">
         {english
           ? 'Check the models and quantities, then send your enquiry here or copy the list for WeCom. No sign-in required.'
           : '核对型号和数量后，可直接提交询价，也可以复制清单发给企业微信。无需登录。'}
       </p>
+      </div>
       {result?.error && (
         <p class="journey-error" role="alert">
           {apiMessage(result.error)}
@@ -180,7 +182,7 @@ const shared = products.length ? sharedModels((await getIndex(locale)).rows) : n
           </section>
         </>
       ) : (
-        <section class="journey-summary">
+        <section class="journey-summary rfq-empty">
           <h2>{english ? 'Your list is empty' : '清单还是空的'}</h2>
           <p>
             {english
@@ -189,6 +191,9 @@ const shared = products.length ? sharedModels((await getIndex(locale)).rows) : n
           </p>
           <a href={`/products-list?locale=${locale}`} class="btn mt-4">
             {english ? 'Browse products' : '去选产品'}
+          </a>
+          <a class="rfq-bulk" href={'/global?locale='+locale+'#batch-title'}>
+            {english ? 'Already have a list? Paste models and quantities' : '已有采购清单？粘贴型号和数量'} →
           </a>
         </section>
       )}

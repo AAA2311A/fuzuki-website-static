@@ -1486,3 +1486,13 @@
   margin: 0 1rem 0.35rem;
   font-weight: 650;
 }
+
+
+.public-downloads .document-intro {position:relative;padding:30px 32px;max-width:none;border-radius:10px;background:linear-gradient(90deg,#072739 12%,#082739ed 40%,#0726384a 81%),url(/assets/industry/drawings.webp) 70% 55% / cover}
+.public-downloads .document-intro h1{color:white;font-size:clamp(25px,3vw,38px);margin-bottom:10px}
+.public-downloads .document-intro p{color:#e6eef4;max-width:60%;line-height:1.6;font-size:16px}
+.public-downloads .document-intro p:first-child{color:#98e9c6;font-size:12px}
+@media(max-width:760px){
+  .public-downloads .document-intro{padding:17px;margin-bottom:16px;background-color:#537385;background-blend-mode:multiply}
+  .public-downloads .document-intro p{max-width:100%;font-size:14px}
+}

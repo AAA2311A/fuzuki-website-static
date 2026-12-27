@@ -1,0 +1,105 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { publicApi } from '../lib/api';
+import { companyName, companyPaths } from '../features/catalog/company';
+import { CONTACT_PHONES, COMPANY_WECHAT_URL } from '../features/catalog/legacy-home/public-links';
+import chinese from '../features/catalog/legacy-home/locales/zh-CN';
+import english from '../features/catalog/legacy-home/locales/en-US';
+import '../features/catalog/company.css';
+
+interface Props { locale: keyof typeof companyPaths }
+const { locale } = Astro.props;
+const en = locale === 'en';
+const t = (cn: string, us: string) => en ? us : cn;
+const { email, address } = en ? english : chinese;
+const phone = CONTACT_PHONES[0];
+const release = await publicApi.GET('/public/publication');
+const href = (path: string) => {
+  const url = new URL(path, Astro.site);
+  if (en || url.pathname === '/global') url.searchParams.set('locale', locale);
+  return url.pathname + url.search + url.hash;
+};
+const ranges = [
+  {
+    title: t('面板转接器', 'Panel adapters'),
+    image: 'adapter-home.0a91cefcd283.webp',
+    note: t('按开孔、板厚和柜内空间选网口或 USB 接口。','Match RJ45 or USB to your cutout, door thickness and rear clearance.'),
+    to: '/selection#door-cutout', action: t('按开孔选型','Check the opening'),
+  },
+  {
+    title: t('前置组合面板', 'Service panels'),
+    image: 'panel-home.4f8231c88413.webp',
+    note: t('将电源、网口和串口集中到一个检修位置。按接口数量预览布局。','Bring power, Ethernet and serial ports together. Preview a layout by port count.'),
+    to: '/configure', action: t('试配接口组合','Configure a panel'),
+  },
+  {
+    title: t('连接线束', 'Cable assemblies'),
+    image: 'wire-home.d6b4773f26bd.webp',
+    note: t('从柜门接到柜内设备，先核对两端接头、出线方向与所需线长。','Check both ends, cable exit and length for the run from the door to your equipment.'),
+    to: '/products-list?type=wire', action: t('查看线束规格','Explore cables'),
+  },
+];
+const steps = [
+  [t('设备选型','Design'),t('已有开孔尺寸或原型号','I have a cutout or a model'),t('选型助手','Selection assistant'),'/selection'],
+  [t('工程核对','Engineering'),t('需要开孔图或三维模型','I need drawings or CAD files'),t('查图纸与样本','Find documentation'),'/downloads'],
+  [t('企业采购','Purchasing'),t('有多款型号需要报价','I have a purchasing list'),t('提交批量询价','Request a quote'),'/global'],
+] as const;
+---
+<SiteLayout title={t('关于富崎','About FUZUKI')} locale={locale} releaseId={release.data?.releaseId}
+  localizedPaths={companyPaths}
+  description={t('了解富崎和弘电的工业面板转接器、前置组合面板和连接线束，联系常州团队核对选型与采购需求。','Explore FUZUKI panel connectors, service panels and cable assemblies. Contact our Changzhou team for technical support and quotations.')}>
+  <article class="company" data-company-profile>
+    <header class="co-hero">
+      <img src="/assets/industry/company.webp" alt="" width="1680" height="952" fetchpriority="high" />
+      <div class="container">
+        <span class="co-label">FUZUKI　/　{t('关于富崎','ABOUT US')}</span>
+        <h1>{t('把调试接口装在柜门上','Service ports at the cabinet door')}</h1>
+        <p>{t('富崎立足江苏常州，为设备制造商和自动化集成商提供工业接口、组合面板及线束，方便工程师在柜外调试 PLC、导出设备数据。','Based in Changzhou, China, FUZUKI supplies industrial connectors, service panels and cables for machine builders and automation integrators.')}</p>
+        <div class="co-buttons">
+          <a href="#business-contact">{t('联系富崎','Contact us')} <span>↓</span></a>
+          <a href={href('/#features')}>{t('了解行业应用','Applications')} <span>→</span></a>
+        </div>
+      </div>
+    </header>
+    <section class="co-history container" aria-label={t('公司简介','Company profile')}>
+      <div>
+        <span>{t('公司全称','Company name in Chinese')}</span>
+        <strong lang="zh-CN">{companyName}</strong>
+      </div>
+      <div><b>1995</b><span>{t('弘电成立','Company founded')}</span></div>
+      <div><b>2015</b><span>{t('服务拓展至全国','Expanded across China')}</span></div>
+    </section>
+    <section class="co-lines container">
+      <div class="co-heading">
+        <h2>{t('从柜门到柜内','From panel to equipment')}</h2>
+        <a href={href('/products-list')}>{t('全部产品','All products')} →</a>
+      </div>
+      <div class="co-grid">
+        {ranges.map(item => (
+          <a href={href(item.to)}>
+            <div class="co-photo"><img src={'/assets/'+item.image} width="800" height="800" alt="" /></div>
+            <h3>{item.title}</h3>
+            <p>{item.note}</p>
+            <strong>{item.action} →</strong>
+          </a>
+        ))}
+      </div>
+    </section>
+    <section class="co-service">
+      <div class="container">
+        <div class="co-tasks">
+          <h2>{t('项目支持','Project support')}</h2>
+          {steps.map(([type,question,label,to]) => <a href={href(to)}><span>{type}</span><strong>{question}</strong><b>{label} →</b></a>)}
+        </div>
+        <div class="co-contact" id="business-contact">
+          <h2>{t('联系富崎','Contact FUZUKI')}</h2>
+          <p>{t('请提供型号、数量，或带尺寸的开孔照片。','Send a model and quantity or a photo of the cutout with dimensions.')}</p>
+          <a class="co-phone" href={'tel:+86'+phone}>{en && '+86 '}{phone}</a>
+          <a href={'mailto:'+email}>{email}</a>
+          <address>{address}</address>
+          <a class="co-wechat" href={COMPANY_WECHAT_URL} target="_blank" rel="noopener noreferrer">{t('企业微信咨询','Chat on WeCom')} ↗</a>
+        </div>
+      </div>
+    </section>
+  </article>
+</SiteLayout>

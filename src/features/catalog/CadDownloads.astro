@@ -22,22 +22,13 @@ const normalize = (value: string) =>
     .replace(/[‐‑‒–—−]/g, '-')
     .replace(/\s+/g, '');
 const tokens = query.trim().split(/\s+/u).map(normalize).filter(Boolean);
+const documentTerms = (doc: (typeof metadata.documents)[number]) =>
+  [
+    doc.title, doc.titleEn, doc.fileName, doc.format, ...doc.models, ...doc.series,
+    ['STEP', 'STP'].includes(doc.format) ? '三维 3D 数模' : '二维 2D 图纸',
+  ].join(' ');
 const documents = available
-  .filter((doc) =>
-    tokens.every((token) =>
-      normalize(
-        [
-          doc.title,
-          doc.titleEn,
-          doc.fileName,
-          doc.format,
-          ...doc.models,
-          ...doc.series,
-          ['STEP', 'STP'].includes(doc.format) ? '三维 3D 数模' : '二维 2D 图纸',
-        ].join(' '),
-      ).includes(token),
-    ),
-  )
+  .filter((doc) => tokens.every((token) => normalize(documentTerms(doc)).includes(token)))
   .filter(
     (doc) =>
       format === 'all' ||
@@ -112,35 +103,35 @@ const size = (bytes: number) =>
         class="w-full min-h-[44px] rounded-lg border border-gray-300 bg-white px-3 py-3 text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
       />
     </div>
-    <div>
-      <label for="cad-format" class="mb-2 block text-sm font-semibold">
-        {english ? 'Format' : '文件格式'}
-      </label>
-      <select
-        id="cad-format"
-        name="format"
-        data-cad-format
-        class="w-full min-h-[44px] rounded-lg border border-gray-300 bg-white px-3 py-3 text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+    <div class="flex items-end gap-3">
+      <div class="min-w-0 flex-1">
+        <label for="cad-format" class="mb-2 block text-sm font-semibold">
+          {english ? 'Format' : '文件格式'}
+        </label>
+        <select
+          id="cad-format"
+          name="format"
+          data-cad-format
+          class="w-full min-h-[44px] rounded-lg border border-gray-300 bg-white px-3 py-3 text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+        >
+          <option value="all">{english ? 'All formats' : '全部格式'}</option>
+          {['PDF', '3D', 'CAD'].map((value) => (
+            <option value={value} selected={value === format}>
+              {value === '3D' ? 'STEP / STP' : value === 'CAD' ? 'DWG / DXF' : value}
+            </option>
+          ))}
+        </select>
+      </div>
+      <a
+        href={href({ model: '', format: 'all' })}
+        class="cad-clear inline-flex shrink-0 items-center rounded-lg border border-gray-300 px-3 text-sm font-semibold dark:border-gray-600"
       >
-        <option value="all">{english ? 'All formats' : '全部格式'}</option>
-        {['PDF', '3D', 'CAD'].map((value) => (
-          <option value={value} selected={value === format}>
-            {value === '3D' ? 'STEP / STP' : value === 'CAD' ? 'DWG / DXF' : value}
-          </option>
-        ))}
-      </select>
+        {english ? 'Clear filters' : '清除筛选'}
+      </a>
     </div>
     <button class="hidden" type="submit">
       {english ? 'Search' : '搜索'}
     </button>
-    {(query || format !== 'all') && (
-      <a
-        href={href({ model: '', format: 'all' })}
-        class="inline-flex items-center min-h-[44px] rounded-lg border border-gray-300 px-4 py-3 text-sm"
-      >
-        {english ? 'Clear filters' : '清除筛选'}
-      </a>
-    )}
   </form>
   {held ? (
     <div class="mb-4 rounded-xl bg-[var(--site-soft)] p-4" data-cad-preview>
@@ -149,12 +140,14 @@ const size = (bytes: number) =>
           ? 'Confirm the panel cutout before machining.'
           : '开孔尺寸待确认，请先核对图纸再加工。'}
       </p>
-      <a href={'/support?locale=' + locale} class="inline-flex min-h-[44px] items-center underline">
-        {english ? 'Contact support for a drawing' : '联系技术人员获取图纸'} →
-      </a>
-      <a href={href({ drawing: '' })} class="ml-4 inline-flex min-h-[44px] items-center underline">
-        {english ? 'Back to files' : '返回图纸列表'}
-      </a>
+      <div class="flex flex-wrap items-center gap-x-4">
+        <a href={'/support?locale=' + locale} class="inline-flex min-h-[44px] items-center underline">
+          {english ? 'Contact support for a drawing' : '联系技术人员获取图纸'} →
+        </a>
+        <a href={href({ drawing: '' })} class="inline-flex min-h-[44px] items-center underline">
+          {english ? 'Back to files' : '返回图纸列表'}
+        </a>
+      </div>
     </div>
   ) : preview ? (
     <div class="mb-5 rounded-xl border border-gray-200 p-3 dark:border-gray-700" data-cad-preview>
@@ -194,7 +187,7 @@ const size = (bytes: number) =>
         >
           {english ? 'Download PDF' : '下载 PDF'} · {size(preview.bytes)}
         </a>
-        <p class="text-xs text-gray-500">
+        <p class="text-xs text-gray-500 dark:text-gray-300">
           {english
             ? 'If preview is unavailable, open the original or download the PDF.'
             : '如无法预览，可打开原文件或下载查看。'}
@@ -209,7 +202,7 @@ const size = (bytes: number) =>
       <ul class="grid list-none gap-3 md:grid-cols-2" data-cad-files>
         {documents.slice(0, limit).map((doc) => (
           <li
-            data-format={doc.format} data-terms={[doc.title,doc.titleEn,doc.fileName,...doc.models,...doc.series].join(' ')}
+            data-format={doc.format} data-terms={documentTerms(doc)}
             data-source-verification-scope={doc.sourceVerificationScope}
             class="min-w-0 rounded-xl border border-gray-200 p-4 dark:border-gray-700"
           >
@@ -282,3 +275,19 @@ const size = (bytes: number) =>
 <script>
   import './download-interactions';
 </script>
+<style is:global>
+  [data-cad-section] {
+    color: var(--site-ink);
+  }
+  [data-cad-preview] {
+    scroll-margin-top: 96px;
+  }
+  [data-cad-search] .cad-clear {
+    align-self: flex-end;
+    min-height: 52px;
+    color: var(--site-accent);
+  }
+  [data-cad-search]:has(#cad-query:placeholder-shown):has(#cad-format option[value='all']:checked) .cad-clear {
+    display: none;
+  }
+</style>

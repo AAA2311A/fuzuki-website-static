@@ -1,9 +1,12 @@
-import { localRequest } from '../../lib/local-request';
+import { getIndex, localRequest } from '../../lib/local-request';
+import { originalLink } from './original-reference';
+import { emptySearchTitleLink } from './title-reference';
 import { M0111_PID, productLink } from './product-navigation';
 import type { components } from '@fuzuki/api-client/public';
 const input = document.querySelector<HTMLInputElement>('#home-product-search');
 const form = input?.form;
 const en = document.documentElement.lang === 'en';
+const locale = en ? 'en' : 'zh-CN';
 const copy: Record<string, string> = JSON.parse(
   document.getElementById('home-search-copy')?.textContent ?? '{}',
 );
@@ -17,75 +20,63 @@ const node = <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, clas
 };
 let timer: ReturnType<typeof setTimeout>;
 let request: AbortController | undefined;
-let publication: Promise<{ releaseId: string }> | undefined;
+
+// ──────────────────── 联想结果与价格 ────────────────────
+
 function compactPrice(product: components['schemas']['ProductDetail']) {
-  const wrap = node('div', undefined, 'mt-3 border-t border-[var(--site-border)] pt-3');
+  const wrap = node('div', undefined, 'home-search-price');
   const price = product.publicPrice;
   if (price?.ordinaryAmount && price.specialAmount) {
-    const dl = node('dl', undefined, 'space-y-1.5 text-xs leading-5');
+    const dl = node('dl');
     for (const [label, amount] of [
       [en ? 'Ordinary invoice' : '普票单价', price.ordinaryAmount],
       [en ? 'Special VAT invoice' : '专票单价', price.specialAmount],
     ]) {
-      const row = node(
-        'div',
-        undefined,
-        'flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1',
-      );
-      row.append(
-        node('dt', label, 'min-w-0 flex-1 text-[var(--site-muted)]'),
-        node(
-          'dd',
-          '¥' + amount,
-          'shrink-0 whitespace-nowrap font-semibold tabular-nums text-[var(--site-accent)]',
-        ),
-      );
+      const row = node('div');
+      row.append(node('dt', label), node('dd', '¥' + amount));
       dl.append(row);
     }
-    wrap.append(
-      dl,
-      node('p', en ? 'CNY' : '人民币', 'mt-1 text-xs leading-5 text-[var(--site-muted)]'),
-    );
-  } else
-    wrap.append(
-      node(
-        'p',
-        en ? 'Contact us for pricing' : '价格请咨询',
-        'text-xs font-medium leading-5 text-[var(--site-muted)]',
-      ),
-    );
+    wrap.append(dl, node('p', en ? 'CNY' : '人民币'));
+  } else {
+    wrap.append(node('p', en ? 'Contact us for pricing' : '价格请咨询'));
+  }
   return wrap;
 }
+
 async function search() {
   if (!input) return;
-  request?.abort();
   const active = new AbortController();
   request = active;
-  document.querySelector('#home-search-results')?.remove();
   const query = input.value.trim();
   if (!query) return;
   const results = node('section', undefined, 'home-search-results');
   results.id = 'home-search-results';
   results.setAttribute('aria-label', t('results'));
+  results.addEventListener('keydown', navigateResults);
   const heading = node('div', undefined, 'home-search-results-heading');
   const status = node('p', t('loading'));
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
+  const shortcut = node('span', undefined, 'home-search-keys');
   const close = node('button', t('collapse'));
   close.type = 'button';
-  close.onclick = () => (results.hidden = true);
-  heading.append(status, close);
+  close.append(node('kbd', 'Esc'));
+  close.onclick = (event) => {
+    if (!event.detail) focusSearchItem(input);
+    results.hidden = true;
+  };
+  heading.append(status, shortcut, close);
   results.append(heading);
   form?.after(results);
   try {
-    publication ??= localRequest('/api/v1/public/publication').then((response) => {
-      if (!response.ok) throw Error('publication');
-      return response.json();
-    });
-    const { releaseId } = await publication;
+    // getIndex already shares successful loads and evicts failed ones.
+    const publication = await localRequest('/api/v1/public/publication?locale=' + locale);
+    if (active.signal.aborted) return;
+    if (!publication.ok) throw Error('publication');
+    const { releaseId } = await publication.json();
     const params = new URLSearchParams({
       releaseId,
-      locale: en ? 'en' : 'zh-CN',
+      locale,
       q: query,
       page: '1',
       pageSize: '8',
@@ -98,7 +89,7 @@ async function search() {
     const detailResponse = ids
       ? await localRequest(
           '/api/v1/public/products/by-ids?' +
-            new URLSearchParams({ releaseId, locale: en ? 'en' : 'zh-CN', ids }),
+            new URLSearchParams({ releaseId, locale, ids }),
           { signal: active.signal },
         )
       : undefined;
@@ -106,17 +97,22 @@ async function search() {
     const details: { items: components['schemas']['ProductDetail'][] } = detailResponse
       ? await detailResponse.json()
       : { items: [] };
+    const byTitle = data.total ? undefined : emptySearchTitleLink(await getIndex(locale), { q: query });
     if (active.signal.aborted) return;
     status.textContent = t('count', data.total);
+    shortcut.textContent = en ? '↑↓ Browse results' : '↑↓ 浏览结果';
+    if (byTitle) results.append(byTitle);
+    const original = originalLink(query, data.total, en);
+    if (original) results.append(original.link);
     const list = node('ul');
     const from =
-      '/products-list?' + new URLSearchParams({ search: query, locale: en ? 'en' : 'zh-CN' });
+      '/products-list?' + new URLSearchParams({ search: query, locale });
     for (const item of data.items) {
       const product = details.items.find((detail) => detail.productId === item.productId);
       const li = node('li');
       const link = node('a', undefined, 'home-search-product');
       const pid = item.legacyPid ?? item.productId;
-      link.href = productLink(pid, en ? 'en' : 'zh-CN', releaseId, from);
+      link.href = productLink(pid, locale, releaseId, from);
       if (pid === M0111_PID) link.addEventListener('click', () => {
         // A home search has no results URL in its referrer. Pass it once, within this tab.
         try {
@@ -149,12 +145,11 @@ async function search() {
     }
     results.append(list);
     if (!data.total) {
-      const empty = node('div', undefined, 'p-3 text-sm');
       const assistant = node('a', t('askAssistant') + ' →', 'home-search-all');
       assistant.href =
-        '/selection?' + new URLSearchParams({ question: query, locale: en ? 'en' : 'zh-CN' });
-      empty.append(node('p', t('empty')), assistant);
-      results.append(empty);
+        '/selection?' + new URLSearchParams({ question: query, locale });
+      if (!original?.matched) results.append(node('p', t('empty'), 'p-3 text-sm'));
+      results.append(assistant);
     }
     const all = node(
       'a',
@@ -164,23 +159,49 @@ async function search() {
     all.href = from;
     results.append(all);
   } catch {
-    if (!active.signal.aborted) {
-      publication = undefined;
-      status.textContent = t('loadFailed');
-    }
+    if (!active.signal.aborted) status.textContent = t('loadFailed');
   }
 }
-input?.addEventListener('input', () => {
+
+// ──────────────────── 输入与键盘导航 ────────────────────
+
+function queueSearch(composing = false) {
   clearTimeout(timer);
-  timer = setTimeout(() => void search(), 180);
-});
+  request?.abort();
+  document.querySelector('#home-search-results')?.remove();
+  if (!composing && input?.value.trim()) timer = setTimeout(() => void search(), 180);
+}
+
+// 联想列表和页面各自滚动，原生聚焦可能只露出几像素，或被固定导航遮住。
+function focusSearchItem(target: HTMLElement) {
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+}
+
+function navigateResults(event: KeyboardEvent) {
+  if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const results = document.querySelector<HTMLElement>('#home-search-results');
+  if (!input || !results) return;
+  if (event.key === 'Escape' && !results.hidden) {
+    event.preventDefault();
+    focusSearchItem(input);
+    results.hidden = true;
+    return;
+  }
+  if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+  const links = [...results.querySelectorAll('a')];
+  const index = links.findIndex((link) => link === event.target);
+  const target = event.key === 'ArrowDown' ? links[index + 1] : index === 0 ? input : links[index - 1];
+  if (!target) return;
+  event.preventDefault();
+  results.hidden = false;
+  focusSearchItem(target);
+}
+
+input?.addEventListener('input', (event) => queueSearch((event as InputEvent).isComposing));
+input?.addEventListener('compositionend', () => queueSearch());
+input?.addEventListener('keydown', navigateResults);
 input?.addEventListener('focus', () => {
   const results = document.querySelector<HTMLElement>('#home-search-results');
   if (results) results.hidden = false;
-});
-input?.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') {
-    const results = document.querySelector<HTMLElement>('#home-search-results');
-    if (results) results.hidden = true;
-  }
 });

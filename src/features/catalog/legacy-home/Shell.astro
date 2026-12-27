@@ -1,4 +1,7 @@
 ---
+import { companyPaths, companyName } from '../company';
+import { CONTACT_PHONES, COMPANY_WECHAT_URL } from './public-links';
+import './company-nav.css';
 import zh from './locales/zh-CN';
 import { specialistSites } from './specialist-sites';
 import english from './locales/en-US';
@@ -22,10 +25,12 @@ const productNavigationActive = [
 ].includes(routePath);
 const currentPageURL = Astro.props.currentPageURL ?? Astro.locals.pageUrl.pathname + Astro.locals.pageUrl.search;
 const en = locale === 'en';
+const aboutPath = companyPaths[en ? 'en' : 'zh-CN'];
 const entries: Record<string, string> = en ? english : zh;
 const t = (id: string) => entries[id] ?? id;
 const url = (path: string) => {
   const u = new URL(path, 'https://fuzuki.invalid');
+  if (u.pathname === aboutPath) return u.pathname + u.hash;
   if (en) u.searchParams.set('locale', 'en');
   else if (u.pathname === '/global') u.searchParams.set('locale', 'zh-CN');
   return u.pathname + u.search + u.hash;
@@ -35,7 +40,6 @@ const nav = [
     'navbar.home',
     '/',
     [
-      ['navbar.about', '/#about'],
       ['navbar.products', '/#products'],
       ['navbar.features', '/#features'],
       ['navbar.services', '/#services'],
@@ -61,8 +65,9 @@ const nav = [
     '/#specialist-services',
     specialistSites.map(({ id, href }) => [`sites.${id}`, href] as const),
   ],
+  ['navbar.about', aboutPath, []],
 ] as const;
-const wechat = 'https://work.weixin.qq.com/ca/cawcde4d18610434ac';
+const wechat = COMPANY_WECHAT_URL;
 ---
 
 {!footer ? (
@@ -93,7 +98,7 @@ const wechat = 'https://work.weixin.qq.com/ca/cawcde4d18610434ac';
                     : undefined
                 }
               >
-                {t(label)}
+                {en && label === 'sites.label' ? 'Services' : t(label)}
               </a>
               {children.length > 0 && (
                 <div class="site-nav-dropdown absolute min-w-[10rem] left-0 mt-1 bg-white dark:bg-gray-800 shadow-lg rounded-xl border border-[var(--site-border)] p-1">
@@ -353,15 +358,16 @@ const wechat = 'https://work.weixin.qq.com/ca/cawcde4d18610434ac';
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 md:gap-8">
         <div>
           <h3 class="text-xl font-bold mb-4">
-            <span class="text-gray-300">富崎</span>Fuzuki
+            <a class="footer-brand" href={aboutPath}><img src="/assets/logo.562aa5d994df.webp" alt="" width="34" height="34"/> FUZUKI <span>富崎</span></a>
           </h3>
           <p class="text-gray-300 mb-6">{t('slogan')}</p>
+          <a href={aboutPath + '#business-contact'} class="footer-company"><span lang="zh-CN">{companyName}</span> ↗</a>
         </div>
         {[
           [
             'company',
             [
-              ['about', '/#about'],
+              ['about', aboutPath],
               ['products', '/#products'],
               ['navbar.configure', '/configure'],
               ['features', '/#features'],
@@ -419,7 +425,7 @@ const wechat = 'https://work.weixin.qq.com/ca/cawcde4d18610434ac';
                   </li>
                   <li class="flex items-start">
                     <i class="fas fa-envelope mt-1 mr-3 text-gray-300"></i>
-                    <span>{t('email')}</span>
+                    <a href={'mailto:' + t('email')}>{t('email')}</a>
                   </li>
                   <li>
                     <div class="flex flex-wrap items-center gap-3 text-sm">
@@ -432,7 +438,7 @@ const wechat = 'https://work.weixin.qq.com/ca/cawcde4d18610434ac';
                         {t('customer.contactWechat')}
                         <span class="ml-2">↗</span>
                       </a>
-                      {['13961210199'].map((phone) => (
+                      {CONTACT_PHONES.map((phone) => (
                         <a
                           href={'tel:' + phone}
                           class="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[var(--site-border)] bg-[var(--site-surface)] text-[var(--site-ink)] px-3 py-2 font-medium"
@@ -467,6 +473,12 @@ const wechat = 'https://work.weixin.qq.com/ca/cawcde4d18610434ac';
       const target = new URL(location.href);
       const locale = link.lang === 'en' ? 'en' : 'zh-CN';
       target.searchParams.set('locale', locale);
+      if (document.querySelector('[data-company-profile]')) {
+        const keepSection = () => { link.hash = location.hash; };
+        keepSection();
+        window.addEventListener('hashchange', keepSection);
+        return;
+      }
       const from = target.searchParams.get('from');
       if (from) {
         const destination = new URL(from, location.origin);

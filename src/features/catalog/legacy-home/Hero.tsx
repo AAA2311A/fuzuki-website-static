@@ -2,129 +2,150 @@ import React from 'react';
 import { Link, useIntl } from './presentation';
 import HomeProductSearch from './HomeProductSearch';
 
-const panelImage = '/assets/panel-home.4f8231c88413.webp';
-const ethernetImage = '/assets/MSDD90401S-home.0c9b74bb0f58.webp';
-const usbImage = '/assets/MSDD90341F-home.07106c2d9ff1.webp';
-
 export default function Hero() {
-  const english = useIntl().locale.startsWith('en');
-  const text = english
-    ? {
-        title: 'FUZUKI',
-        accent: 'Industrial interfaces & combination panels',
-        intro:
-          'RJ45 and USB adapters, front-access combination panels and connecting cables, with product selection and drawing support.',
-        shortcuts: 'Find products and drawings',
-        cutout: 'Which RJ45 port fits my cabinet cutout?',
-        files: 'Drawings / STP',
-        configure: 'Custom panels',
-        products: 'Explore FUZUKI products',
-        panel: 'Combination panels',
-        ethernet: 'RJ45 adapters',
-        usb: 'USB adapters',
-        panelAlt: 'FUZUKI combination panel with an open cover',
-        ethernetAlt: 'FUZUKI panel-mount RJ45 adapters with protective caps',
-        usbAlt: 'FUZUKI panel-mount USB adapters with protective caps',
-      }
-    : {
-        title: '富崎 FUZUKI',
-        accent: '工业接口与组合面板',
-        intro: '网口、USB 转接器、前置组合面板与连接线缆，提供选型和图纸资料支持。',
-        shortcuts: '查找产品与图纸',
-        cutout: '柜门上已有孔，怎么选网口？',
-        files: '下载图纸 / STP',
-        configure: '组合面板定制',
-        products: '查看富崎产品',
-        panel: '前置组合面板',
-        ethernet: '网口转接器',
-        usb: 'USB 转接器',
-        panelAlt: '富崎前置组合面板产品实图，防护盖开启状态',
-        ethernetAlt: '富崎带防护盖的面板安装网口转接器实拍',
-        usbAlt: '富崎带防护盖的面板安装 USB 转接器实拍',
-      };
-
+  const en = useIntl().locale === 'en';
+  const products = [
+    {
+      name: en ? 'Panel-mount RJ45' : '柜门网口转接器',
+      series: 'MSDD90401S',
+      to: '/products-list?type=adapter&search=MSDD90401S',
+      img: 'MSDD90401S-home.0c9b74bb0f58.webp',
+    },
+    {
+      name: en ? 'Combination panels' : '前置组合面板',
+      series: en ? 'Power & data' : '电源与数据接口',
+      to: '/products-list?type=panel',
+      img: 'panel-home.4f8231c88413.webp',
+    },
+    {
+      name: en ? 'Panel-mount USB' : '柜门 USB 转接器',
+      series: 'MSDD90341F',
+      to: '/products-list?type=adapter&search=MSDD90341F',
+      img: 'MSDD90341F-home.07106c2d9ff1.webp',
+    },
+  ];
+  const actions = [
+    {
+      to: '/selection#door-cutout',
+      title: en ? 'Find a port by cutout' : '柜门上已有孔，怎么选网口？',
+      sub: en ? '22.5 mm, 30 mm or rectangular' : '圆孔 22.5 / 30 mm 或矩形孔',
+      icon: (
+        <>
+          <circle cx="16" cy="16" r="10" />
+          <path d="M16 2v8m0 12v8M2 16h8m12 0h8" />
+        </>
+      ),
+    },
+    {
+      to: '/configure',
+      title: en ? 'Custom panels' : '组合面板定制',
+      sub: en ? 'Combine power, USB, RJ45 and serial' : '选择电源、网口、USB 和串口',
+      icon: (
+        <>
+          <rect x="4" y="5" width="24" height="22" rx="2" />
+          <path d="M16 5v22M4 16h12m-8-5h4m-4 10h4m8-12h4v14h-4z" />
+        </>
+      ),
+    },
+    {
+      to: '/downloads',
+      title: en ? 'Drawings & STP' : '下载图纸 / STP',
+      sub: en ? 'Look up technical files by model' : '按型号查尺寸图、三维模型和样本',
+      icon: <path d="M6 3h13l7 7v18H6zM18 3v8h8m-10 2v10m-4-4 4 4 4-4" />,
+    },
+  ];
   return (
     <section className="company-hero" aria-labelledby="company-hero-title">
-      <div className="container company-hero-grid">
-        <div className="company-hero-copy">
-          <h1 id="company-hero-title">
-            {text.title}
-            <span>{text.accent}</span>
-          </h1>
-          <p className="company-hero-intro">{text.intro}</p>
-          <HomeProductSearch />
-          <nav className="company-hero-shortcuts" aria-label={text.shortcuts}>
-            <Link to="/selection#door-cutout">
-              <span>{text.cutout}</span>
-              <span aria-hidden="true">→</span>
-            </Link>
-            <Link to="/downloads">
-              <span>{text.files}</span>
-              <span aria-hidden="true">→</span>
-            </Link>
-            <Link to="/configure">
-              <span>{text.configure}</span>
-              <span aria-hidden="true">→</span>
-            </Link>
+      <div className="cabinet-scene">
+        <img
+          className="cabinet-floor"
+          src="/assets/cabinet-floor.webp"
+          width="1920"
+          height="1088"
+          alt=""
+          fetchPriority="high"
+        />
+        <div className="container cabinet-content">
+          <div className="cabinet-copy">
+            <p className="cabinet-brand">
+              {en ? 'FUZUKI  /  INDUSTRIAL CONNECTIVITY' : 'FUZUKI　富崎工业连接'}
+            </p>
+            <h1 id="company-hero-title">
+              {en ? 'Industrial interfaces & combination panels' : '工业接口与组合面板'}
+            </h1>
+            <p className="cabinet-summary">
+              {en
+                ? 'Connect to your PLC from outside the cabinet. Find a port or build a custom panel.'
+                : '不用打开柜门，就能连接 PLC、调试设备。'}
+            </p>
+            <HomeProductSearch />
+          </div>
+          <nav className="cabinet-showcase" aria-label={en ? 'Featured products' : '产品推荐'}>
+            <div aria-live="polite">
+              {products.map(({ name, series, to, img }, index) => (
+                <Link key={img} to={to} hidden={index !== 0} data-featured-product="">
+                  <img src={'/assets/' + img} alt="" width="76" height="76" />
+                  <span>
+                    <strong>{series}</strong>
+                    {name} ↗
+                  </span>
+                </Link>
+              ))}
+            </div>
+            <div className="cabinet-controls" hidden>
+              {[-1, 1].map((step) => (
+                <button
+                  key={step}
+                  type="button"
+                  data-step={step}
+                  aria-label={
+                    step < 0 ? (en ? 'Previous product' : '上一款') : en ? 'Next product' : '下一款'
+                  }
+                >
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 18 18"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    aria-hidden="true"
+                  >
+                    <path d={step < 0 ? 'M11 3L5 9l6 6' : 'M7 3l6 6-6 6'} />
+                  </svg>
+                </button>
+              ))}
+            </div>
           </nav>
         </div>
-        <nav className="company-hero-visual" aria-label={text.products}>
-          <Link to="/products-list?type=panel" className="company-hero-product company-hero-panel">
-            <div className="company-hero-photo">
-              <img
-                src={panelImage}
-                alt={text.panelAlt}
-                width={800}
-                height={800}
-                loading="eager"
-                decoding="async"
-              />
-            </div>
-            <span className="company-hero-caption">
-              {text.panel}
-              <span aria-hidden="true">↗</span>
-            </span>
-          </Link>
-          <Link
-            to="/products-list?type=adapter&search=MSDD90401S"
-            className="company-hero-product company-hero-ethernet"
-          >
-            <div className="company-hero-photo">
-              <img
-                src={ethernetImage}
-                alt={text.ethernetAlt}
-                width={1280}
-                height={1280}
-                loading="eager"
-                decoding="async"
-              />
-            </div>
-            <span className="company-hero-caption">
-              {text.ethernet}
-              <span aria-hidden="true">↗</span>
-            </span>
-          </Link>
-          <Link
-            to="/products-list?type=adapter&search=MSDD90341F"
-            className="company-hero-product company-hero-usb"
-          >
-            <div className="company-hero-photo">
-              <img
-                src={usbImage}
-                alt={text.usbAlt}
-                width={1024}
-                height={1024}
-                loading="eager"
-                decoding="async"
-              />
-            </div>
-            <span className="company-hero-caption">
-              {text.usb}
-              <span aria-hidden="true">↗</span>
-            </span>
-          </Link>
-        </nav>
       </div>
+      <nav
+        className="container cabinet-actions"
+        aria-label={en ? 'Selection and drawings' : '选型与图纸'}
+      >
+        {actions.map(({ to, title, sub, icon }) => (
+          <Link to={to} key={to}>
+            <svg
+              width="36"
+              height="36"
+              viewBox="0 0 32 32"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              {icon}
+            </svg>
+            <span>
+              <strong>{title}</strong>
+              <small>{sub}</small>
+            </span>
+            <span aria-hidden="true">→</span>
+          </Link>
+        ))}
+      </nav>
     </section>
   );
 }

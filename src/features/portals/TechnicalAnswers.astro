@@ -61,14 +61,47 @@ const categories = [
             <summary>
               <span class="tq-number" aria-hidden="true">{String(index+1).padStart(2,'0')}</span>
               <span class="tq-title">
-                <span class="tq-meta">{groups[item.group][lang]}<span> / </span>{item.subject}</span>
+                <span class="tq-meta">{groups[item.group][lang]}<span> / </span>{!en && item.id === 'mated-protection' ? 'KINSUN22M / MSDD90600-1' : item.subject}</span>
                 <strong>{question}</strong>
               </span>
               <span class="tq-mark" aria-hidden="true"></span>
             </summary>
             <div class="tq-body">
               <p>{answer}</p>
+              {item.id === 'rear-clearance' && (
+                <figure class="tq-clearance">
+                  <img loading="lazy" decoding="async" width="720" height="408" src="/assets/industry/wiring.webp" alt="" />
+                  <figcaption>{t('柜内走线示意（AI 生成）。请实测接口背面到线槽的净距。','Illustrative AI image. Measure the actual clearance from the back of the port to the cable duct.')}</figcaption>
+                </figure>
+              )}
               <p class="tq-check">{check}</p>
+              {!en && item.id === 'mated-protection' && (
+                <article class="tq-guide" id="guide-msdd90600-1-ip54" aria-labelledby="guide-msdd90600-1-title">
+                  <h3 id="guide-msdd90600-1-title">MSDD90600-1 标注 IP54，插着普通网线时也能按 IP54 验收吗？</h3>
+                  <p><strong>插线状态的防护等级待核。</strong> MSDD90600-1 是带防尘盖、180° 出线的网口。详情页标注 IP54，并提示防护等级需结合实际装配确认。页面没有说明该标注对应盖子扣好、开盖空口，还是插入某种配套插头。另一款 MSDD90600 的名称带有“防水保护罩”，采购和验收时请保留完整型号，分别核对。</p>
+                  <p>先问使用方：“设备清洁时，这根网线还插着吗？”如果清洁前会拔线、扣盖，就把扣盖状态和面板安装条件写入确认单。如果生产或清洁期间需要持续联网，就列出实际使用的插头、线缆和安装方式，核对该组合在插合状态下的防护资料。</p>
+                  <p>验收单可以这样写：“设备清洁期间，柜外跳线保持插入。插座型号为 MSDD90600-1。配对插头料号、所需防护等级及对应装配依据待核。”拿到确认资料后，再逐项对照现场安装的插头和密封配置。</p>
+                  <div class="tq-links">
+                    <a href="/products-item?pid=f44bcc995ad5f9433ec9c89215d3a881">MSDD90600-1 产品详情</a>
+                    <a href="/products-item?pid=5e08a23201ab0a2dc9fcab2b6d858d1e">MSDD90600 产品详情</a>
+                    <a href="#guide-msdd90600-1-ip54">本篇链接</a>
+                  </div>
+                </article>
+              )}
+              {!en && item.id === 'rear-clearance' && (
+                <article class="tq-guide" id="guide-msdd08-side-clearance" aria-labelledby="guide-msdd08-clearance-title">
+                  <h3 id="guide-msdd08-clearance-title">浅柜换成 90° 网口，插头会不会顶住线槽？</h3>
+                  <p><strong>设计示例。</strong> 一台贴标机的门内线槽靠近原网口，拟用 MSDD08-CAT6A-90° 把跳线转向侧面。先用专款图纸摆放转接头，再把项目选用的 RJ45 插头、尾套和线缆画进去，才能判断这个位置能不能用。</p>
+                  <p>从柜门内侧看，在背视图上标出铰链、装好盖板的线槽和插头出口。产品页注明侧出，朝向须按图纸和拟安装方向核对。假设从转接头的插合面沿出线方向量到线槽外壁是 <strong>32 mm</strong>，跳线插到底后，从同一面量到尾套末端是 <strong>38 mm</strong>。仅插头和尾套就与线槽重叠 <strong>6 mm</strong>，还没算线缆转弯。这两个尺寸均为本例设定，项目出图时分别用柜体图和实际跳线图替换。</p>
+                  <p>这时可以比较移动线槽和改选插头两种布置。按所选线缆的最小弯曲半径画出走线，再给按卡扣和抽出插头留出位置。样装时沿柜门开合行程观察跳线是否被拉紧或夹住，再尝试把这根跳线单独拔出。交接图上保留插合面、到线槽的净距、跳线料号和拔出方向，换线时按这几项复核。</p>
+                  <div class="tq-links">
+                    <a href="/products-item?pid=7306b8437ce1669015dd0ae982cb5199">90° 款产品详情</a>
+                    <a href="/media/0880b684-b224-8358-b016-a8200fa10257.pdf">专款二维图（PDF）</a>
+                    <a href="/media/d445d42e-555a-8fec-843d-2af8712f02c5.step">专款三维模型（STEP）</a>
+                    <a href="#guide-msdd08-side-clearance">本篇链接</a>
+                  </div>
+                </article>
+              )}
               <div class="tq-links">
                 {item.drawing && <a href="/drawings/cad/MSDD08-panel-cutout.pdf">{t('MSDD08 开孔图 · PDF','MSDD08 drawing · PDF')} ↗</a>}
                 {item.products.map(model => <a href={canonicalProductPath(models[model], locale)}>{model} →</a>)}
@@ -89,3 +122,9 @@ const categories = [
 <script>
   import './technical-answers-ui';
 </script>
+
+<style>
+  .tq-guide { margin: 1.4rem 0; scroll-margin-top: 6rem; }
+  .tq-guide h3 { margin: 0 0 .6rem; font-size: 1.05rem; line-height: 1.55; }
+  .tq-guide p + p, .tq-guide .tq-links { margin-top: .65rem; }
+</style>

@@ -31,9 +31,9 @@ export default {
   'customer.homeSearch': 'Find products by model or requirement',
   'customer.startSelection': 'Browse and select products',
 
-  'navbar.about': 'About Us',
+  'navbar.about': 'About',
   'navbar.products': 'Products',
-  'navbar.features': 'Features',
+  'navbar.features': 'Applications',
   'navbar.services': 'Services',
   'navbar.faq': 'FAQ',
   'navbar.showcase': 'Showcase',
@@ -145,9 +145,9 @@ export default {
   slogan:
     'FUZUKI provides industrial interface adapters, combination panels and connection cables, with selection and product documentation support.',
   company: 'Company',
-  about: 'About Us',
+  about: 'About FUZUKI',
   products: 'Products',
-  features: 'Features',
+  features: 'Applications',
   services: 'Services',
   faq: 'FAQ',
   more: 'More',

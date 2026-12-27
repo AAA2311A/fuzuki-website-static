@@ -20,7 +20,7 @@ const portals = {
     title: T('产品技术支持', 'Product support'),
     link: T('技术支持', 'Support'),
     eyebrow: 'TECHNICAL SUPPORT',
-    image: 'MSDD90401S-home.0c9b74bb0f58.webp',
+
     note: T(
       '按型号查图纸，或到技术问答中心核对开孔、板厚、接线和替换条件。',
       'Find drawings by model or browse technical answers about cutouts, panel thickness, wiring and retrofits.',
@@ -30,7 +30,7 @@ const portals = {
     title: T('官方购买渠道', 'Where to buy'),
     link: T('官方购买', 'Where to buy'),
     eyebrow: 'OFFICIAL STORES',
-    image: 'panel-home.4f8231c88413.webp',
+
     note: T(
       '先选型号，再查看对应商品和店铺。批量采购可直接询价。',
       'Choose a model to check the listing and store, or request a volume quote.',
@@ -40,7 +40,7 @@ const portals = {
     title: T('批量询价', 'Bulk quotation'),
     link: T('批量询价', 'Bulk RFQ'),
     eyebrow: 'INTERNATIONAL SALES',
-    image: 'MSDD90341F-home.07106c2d9ff1.webp',
+
     note: T(
       '粘贴采购清单，逐行核对型号和数量。',
       'Paste your parts list below or look up a single model to start a quote.',
@@ -74,6 +74,7 @@ const title = serviceCopy?.title ?? (product ? product.model + ' · ' + info.tit
       </div>
     </nav>
     <header class:list={['portal-hero', { 'portal-hero-compact': !showHero }]}>
+      {showHero && <img class="portal-scene" alt="" src={'/assets/industry/'+kind+'.webp'} width="1200" height="680" fetchpriority="high"/>}
       <div class="portal-width">
         <div class="portal-intro">
           {showHero && <span class="portal-kicker">{info.eyebrow}</span>}
@@ -114,17 +115,7 @@ const title = serviceCopy?.title ?? (product ? product.model + ' · ' + info.tit
             </div>
           )}
         </div>
-        {showHero && (
-          <div class="portal-illustration" aria-hidden="true">
-            <img
-              alt=""
-              width="640"
-              height="640"
-              src={'/assets/' + info.image}
-              fetchpriority="high"
-            />
-          </div>
-        )}
+
       </div>
     </header>
     <div class="portal-width portal-content">

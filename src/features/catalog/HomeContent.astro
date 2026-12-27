@@ -1,5 +1,6 @@
 ---
 import Home from './legacy-home/Home';
+import OriginalReference from './OriginalReference.astro';
 import { customerSelectionZh, customerSelectionEn } from './legacy-home/locales/customerSelection';
 interface Props {
   locale: string;
@@ -11,31 +12,7 @@ const { locale } = Astro.props;
 ---
 
 <Home locale={locale} />
-<style>
-  :global(.company-hero .company-hero-shortcuts) {
-    grid-template-columns: 1.8fr 1fr 1fr;
-  }
-  :global(.company-hero .company-hero-shortcuts a:first-child) {
-    border-color: var(--site-accent);
-    color: var(--site-accent);
-  }
-  @media (max-width: 1100px) {
-    :global(.company-hero .company-hero-shortcuts) {
-      grid-template-columns: 1fr 1fr;
-    }
-    :global(.company-hero .company-hero-shortcuts a) {
-      min-height: 46px;
-      font-size: 14px;
-    }
-    :global(.company-hero .company-hero-shortcuts a:first-child) {
-      grid-column: 1 / -1;
-      flex-wrap: nowrap;
-    }
-    :global(.company-hero .company-hero-shortcuts a:first-child span:last-child) {
-      display: inline;
-    }
-  }
-</style>
+<OriginalReference />
 <script
   type="application/json"
   id="home-search-copy"
@@ -64,4 +41,87 @@ const { locale } = Astro.props;
     }),
   );
   import './home-search';
+  const filters = document.querySelector<HTMLElement>('[data-industry-filters]');
+  if (filters) {
+    filters.hidden = false;
+    const buttons = filters.querySelectorAll('button');
+    const cards = document.querySelectorAll<HTMLElement>('[data-industry]');
+    buttons.forEach((button) => button.addEventListener('click', () => {
+      buttons.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+      cards.forEach(card => {
+        card.hidden = button.dataset.group !== '0' && card.dataset.industry !== button.dataset.group;
+      });
+    }));
+  }
+  const controls = document.querySelector<HTMLElement>('.cabinet-controls');
+  const products = document.querySelectorAll<HTMLElement>('[data-featured-product]');
+  if (controls && products.length > 1) {
+    let selected = 0;
+    controls.hidden = false;
+    controls.querySelectorAll('button').forEach((button) => {
+      button.addEventListener('click', () => {
+        products[selected]!.hidden = true;
+        selected = (selected + Number(button.dataset.step) + products.length) % products.length;
+        products[selected]!.hidden = false;
+      });
+    });
+  }
 </script>
+
+<style is:global>
+  #home-product-search,
+  .home-search-results :is(a, button) {
+    scroll-margin-block: 96px 12px;
+  }
+  .home-search-keys {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--site-muted);
+  }
+  .home-search-results-heading kbd {
+    margin-left: 6px;
+    padding: 0 4px;
+    border: 1px solid var(--site-border);
+    border-radius: 4px;
+    font: inherit;
+    font-size: 11px;
+  }
+  .home-search-price,
+  .home-search-price dl,
+  .home-search-price dl > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 16px;
+  }
+  .home-search-price {
+    margin-top: 6px;
+    padding-top: 5px;
+    border-top: 1px solid var(--site-border);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--site-muted);
+  }
+  .home-search-price dl > div {
+    column-gap: 6px;
+  }
+  .home-search-price dd {
+    white-space: nowrap;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--site-accent);
+  }
+  .home-search-product:focus-visible {
+    background: var(--site-soft);
+  }
+  @media (max-width: 767px) {
+    #home-product-search,
+    .home-search-results :is(a, button) {
+      scroll-margin-block: 82px calc(76px + env(safe-area-inset-bottom));
+    }
+    .home-search-keys,
+    .home-search-results-heading kbd {
+      display: none;
+    }
+  }
+</style>

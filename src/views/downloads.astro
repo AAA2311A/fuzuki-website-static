@@ -20,13 +20,15 @@ const releaseId = requestedRelease ?? publication?.data?.releaseId;
 
 <SiteLayout title={english ? 'Technical resources' : '资料下载'} releaseId={releaseId}>
   {preview ? (
-    <div class:list={[embedded ? 'catalog-downloads-embedded p-4' : 'container pt-28 pb-20']}>
-      <CatalogDownloads
-        locale={locale}
-        releaseId={releaseId}
-        search={Astro.locals.pageUrl.searchParams.get('language') ?? ''}
-        preview={preview}
-      />
+    <div class="bg-light dark:bg-gray-800 text-gray-800 dark:text-gray-200">
+      <div class:list={[embedded ? 'catalog-downloads-embedded p-4' : 'container pt-28 pb-20']}>
+        <CatalogDownloads
+          locale={locale}
+          releaseId={releaseId}
+          search={Astro.locals.pageUrl.searchParams.get('language') ?? ''}
+          preview={preview}
+        />
+      </div>
     </div>
   ) : (
     <div
@@ -37,10 +39,10 @@ const releaseId = requestedRelease ?? publication?.data?.releaseId;
       ]}
     >
       <div class="container">
-        <header class:list={['public-page-heading max-w-3xl', embedded ? 'mb-4' : 'mb-8']}>
+        <header class:list={['public-page-heading', embedded ? 'mb-4 max-w-3xl' : 'mb-8 document-intro']}>
           {!embedded && (
             <p class="text-sm tracking-widest font-bold text-secondary dark:text-gray-300 mb-3">
-              FUZUKI · KEEP LINKED
+              FUZUKI　/　CAD &amp; STEP
             </p>
           )}
           <h1
@@ -99,7 +101,7 @@ const releaseId = requestedRelease ?? publication?.data?.releaseId;
               : '通过产品中心查找型号，或联系富崎获取适合项目的资料。'}
           </p>
           <div class="flex flex-wrap gap-3">
-            <a href="/products-list" class="btn">
+            <a href={english ? '/products-list?locale=en' : '/products-list'} class="btn">
               {english ? 'Browse products' : '前往产品中心'}
             </a>
             <a
