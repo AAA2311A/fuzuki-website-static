@@ -8,6 +8,8 @@ export const groups = {
 } as const;
 
 export const models = {
+  'MSDD226-3m': 'cb27e8fb4538577c07a58a97002da719',
+  'MSDD226-5m': '7948984f14a5e131279204f617747168',
   'MSDD228-CAT5E': '46dafa093a4b42091edcfa2a474189ae',
   'MSDD228-CAT6': '29fd01c795130e9a70e0cef1ea52a199',
   'MSDD228M-CAT6': '0d57a0a3e91a42a321f890515ecf85c6',
@@ -131,7 +133,7 @@ export const answers: Entry[] = [
   },
   {
     id: 'usb-length', group: 'checks', subject: 'MSDD226', keywords: '带线 尾线 3米 5米 3m 5m 线长 传输速度 延长线 bandwidth',
-    products: [],
+    products: ['MSDD226-3m', 'MSDD226-5m'],
     zh: [
       'USB 延长 3 米和 5 米，传输速度有区别吗？',
       '仅凭长度无法保证速度相同。MSDD226 带线款先按实际走线路径选长度，再核对完整型号、设备和电脑端支持的 USB 版本。',
