@@ -16,6 +16,7 @@ import { productImageGuides } from './product-media-data';
 import { productStructuredData } from './seo';
 import { productFaq } from './product-faq';
 import { canonicalProductPath } from './product-navigation';
+import { models as answerModels } from '../portals/technical-answers';
 import { m0111Content } from './m0111';
 import references from '../../data/site-references.json';
 interface Props {
@@ -26,6 +27,13 @@ interface Props {
 const { product, locale, releaseId } = Astro.props;
 const english = locale === 'en';
 const copy = m0111Content(product, locale)?.detail;
+const usbLead = product.model === 'MSDD226' &&
+  (product.legacyPid === answerModels['MSDD226-3m'] || product.legacyPid === answerModels['MSDD226-5m']);
+const cutoutNote = copy || usbLead
+  ? (english
+      ? 'For reference only. Check the cutout and orientation against the approved drawing for the supplied version before machining.'
+      : '开孔尺寸仅供参考。加工前请按本次供货确认图核对尺寸和方向。')
+  : undefined;
 const summary = copy?.description ?? product.summary;
 const purchaseTargets: Record<
   string,
@@ -255,6 +263,12 @@ const imageCaptions = images.map((image, index) => {
       </h1>
       {!modelPrefix && model && <p class="model-caption">{model}</p>}
       {summary && <p class="model-summary">{summary}</p>}
+      {copy && <a class="underline" href={'/support?locale=' + locale + '#qa-plc'}>
+        {english ? 'How do I connect to a PLC with the cabinet door closed?' : '不打开柜门，怎么连接 PLC 调试？'}
+      </a>}
+      {usbLead && <a class="underline" href={'/support?locale=' + locale + '#qa-usb-length'}>
+        {english ? 'Choosing a 3 m or 5 m USB cable' : 'USB 线选 3 米还是 5 米？'}
+      </a>}
       {product.legacyPid === "29fd01c795130e9a70e0cef1ea52a199" && (
         <p class="mt-3 rounded-lg bg-[var(--site-soft)] p-3 text-sm" role="note">
           {english ? 'Drawings differ on flat spacing and frequency. Confirm the supplied revision before machining, especially for a 7 mm door.' : '本款止转孔平边间距及频率存在不同图纸标注。7 mm 板厚也需单独确认。加工前请核对供货版次与签核图。'}
@@ -339,6 +353,7 @@ const imageCaptions = images.map((image, index) => {
               <dt class="text-xs text-gray-500 dark:text-gray-400">{label}</dt>
               <dd class="text-sm font-semibold mt-1 break-words text-gray-800 dark:text-gray-100">
                 {value(key)}
+                {key === 'cutout' && cutoutNote && <span class="block mt-1 font-normal">{cutoutNote}</span>}
               </dd>
             </div>
           ))}
@@ -413,7 +428,10 @@ const imageCaptions = images.map((image, index) => {
               ?.split('\n')
               .filter(Boolean)
               .map((line) => (
-                <li class="break-words py-2.5">{line}</li>
+                <li class="break-words py-2.5">
+                  {line}
+                  {cutoutNote && /开孔尺寸|cutout dimensions/i.test(line) && <span class="block font-semibold">{cutoutNote}</span>}
+                </li>
               ))}
           </ul>
           {product.configurations.length > 0 && (

@@ -57,7 +57,10 @@ test('every link identifies the stated public variant in both languages', () => 
       const article = source.locales[locale];
       assert.equal(article.legacyPid, id);
       const label = (article.model || article.displayName).toUpperCase();
-      assert.ok(label === model || (model === 'MSDD08-CAT6A-90' && label.startsWith(model)), label);
+      if (model === 'MSDD226-3m' || model === 'MSDD226-5m') {
+        assert.equal(label, 'MSDD226');
+        assert.equal(article.displayName.split(' ')[0], model);
+      } else assert.ok(label === model || (model === 'MSDD08-CAT6A-90' && label.startsWith(model)), label);
       assert.equal(canonicalProductPath(id, locale), '/products-item?pid=' + id + (locale === 'en' ? '&locale=en' : ''));
     }
   }
@@ -72,7 +75,7 @@ test('mounting and protection claims stay within the verified model and assembly
     assert.doesNotMatch(question('panel-limit')[key].join(' '), /9\s*mm/);
     assert.match(question('panel-7mm')[key][1], /7 mm/);
     for (const id of ['housing','mated-protection','two-cables','usb-length','usb-version','panel-limit']) {
-      assert.deepEqual(question(id).products, []);
+      assert.deepEqual(question(id).products, id === 'usb-length' ? ['MSDD226-3m', 'MSDD226-5m'] : []);
       assert.doesNotMatch(question(id)[key].join(' '), /IP\d\d|\d\s*Gbps/i);
     }
   }

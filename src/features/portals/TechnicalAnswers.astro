@@ -105,7 +105,7 @@ const categories = [
               <div class="tq-links">
                 {item.drawing && <a href="/drawings/cad/MSDD08-panel-cutout.pdf">{t('MSDD08 开孔图 · PDF','MSDD08 drawing · PDF')} ↗</a>}
                 {item.products.map(model => <a href={canonicalProductPath(models[model], locale)}>{model} →</a>)}
-                {!item.products.length && <a href={supportUrl} target="_blank" rel="noopener noreferrer">{t('请技术人员核对','Check with support')} ↗</a>}
+                {(!item.products.length || item.id === 'usb-length') && <a href={supportUrl} target="_blank" rel="noopener noreferrer">{t('请技术人员核对','Check with support')} ↗</a>}
                 <a class="tq-permalink" href={'#' + id} aria-label={t('本题链接 · ', 'Permalink · ') + question}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
                     <path d="m10 7 3-3a5 5 0 0 1 7 7l-3 3M14 17l-3 3a5 5 0 0 1-7-7l3-3M8 16l8-8"/>
