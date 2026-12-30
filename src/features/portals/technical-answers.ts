@@ -18,6 +18,7 @@ export const models = {
   'MSDD08-CAT6A': 'f01bdce78a55039cc3ff9f4d66745449',
   'MSDD08-CAT6A-90': '7306b8437ce1669015dd0ae982cb5199',
   M0111: 'a1a87872f345bd93bf3f9c63e721a2b7',
+  M0101: '6cee7f5ef7b0fdb67a82211d1f189b94',
 } as const;
 
 type Copy = [question: string, answer: string, check: string];
@@ -38,12 +39,12 @@ export const answers: Entry[] = [
     products: ['MSDD228-CAT5E', 'MSDD228-CAT6'],
     zh: [
       '柜门原来装按钮的「22 孔」，能直接换网口吗？',
-      '先量实际孔径。若是 Ø22.5 mm 圆孔，可先对照富崎 MSDD228 系列 RJ45 网口的安装图。只知道「22 孔」还不能确定能否直接替换。',
+      '先量实际孔径。若是 Ø22.5 mm 圆孔，可先对照富崎 MSDD228-CAT5E 的 RJ45 网口安装图。仅凭「22 孔」或 M22 螺纹标记不能确定能否直接替换。',
       '有止转平边时，量两平边的间距。MSDD228-CAT5E 图示为 17 mm，MSDD228-CAT6 的两份图纸标注不一致，需按供货版本确认平边间距与公差后再加工。再核对板厚和关门后的插头空间。',
     ],
     en: [
       'Can I replace a 22 mm pushbutton with an RJ45 port?',
-      'Measure the opening first. For a round Ø22.5 mm cutout, compare the mounting drawings for FUZUKI MSDD228 RJ45 ports. A nominal 22 mm designation alone does not establish fit.',
+      'Measure the opening first. For a round Ø22.5 mm cutout, check the FUZUKI MSDD228-CAT5E RJ45 mounting drawing. Neither a nominal 22 mm designation nor an M22 thread marking establishes fit.',
       'For an anti-rotation opening, measure across the flats. The MSDD228-CAT5E drawing shows 17 mm but MSDD228-CAT6 drawings disagree. Confirm the supplied revision and tolerance before machining. Check panel thickness and plug clearance with the door closed.',
     ],
   },
@@ -52,12 +53,12 @@ export const answers: Entry[] = [
     products: ['MSDD90401S-CAT5E'],
     zh: [
       '电柜门板厚 6 mm，哪种网口能装？',
-      '若开孔是 Ø30 mm，且超五类满足需求，可核对现款 MSDD90401S-CAT5E。它的安装板厚上限是 6 mm。同系列 CAT6A 上限为 5 mm。',
+      '若实测净孔为 Ø30 mm，且超五类满足需求，可核对富崎现款 MSDD90401S-CAT5E。它的安装板厚上限是 6 mm。MSDD90401S-CAT6A 上限为 5 mm，不能用于 6 mm 门板。',
       '量好喷涂后的实际厚度，含公差不能超限。CAT5E 旧版图上标的是 5 mm，加工前请按本批供货的工程签核图确认。',
     ],
     en: [
       'Which RJ45 port fits a 6 mm cabinet door?',
-      'For a Ø30 mm cutout and a Cat 5e connection, check the current MSDD90401S-CAT5E. It accepts panels up to 6 mm thick. The CAT6A version has a 5 mm limit.',
+      'For a measured Ø30 mm cutout and a Cat 5e connection, check the current FUZUKI MSDD90401S-CAT5E. It accepts panels up to 6 mm thick. MSDD90401S-CAT6A has a 5 mm limit and cannot fit a 6 mm door.',
       'Include the coating and tolerance in the finished thickness. Older CAT5E drawings show 5 mm. Verify the approved drawing for your batch before machining.',
     ],
   },
@@ -80,12 +81,12 @@ export const answers: Entry[] = [
     products: ['MSDD08-CAT5E'], drawing: true,
     zh: [
       '矩形窗口已经开好，为什么 MSDD08 网口还固定不了？',
-      '除宽 18.3 mm、高 22.9 mm 的窗口外，MSDD08 还需要上下各一个 Ø4 mm 安装孔。两个安装孔的中心距是 29 mm。',
+      '矩形孔宽 18.3 mm、高 22.9 mm 时，可对照富崎 MSDD08 系列。固定网口还需要上下各一个 Ø4 mm 安装孔。两个安装孔的中心距是 29 mm。',
       '按图核对两孔中心，另查实际型号的板厚和后端尺寸。MSDD08 系列共用面板开孔图，KMSDD08 另查。',
     ],
     en: [
       'Why won’t my MSDD08 fit an existing rectangular cutout?',
-      'The MSDD08 requires an opening 18.3 mm wide by 22.9 mm high plus two Ø4 mm mounting holes, one above and one below. Their centres are 29 mm apart.',
+      'The FUZUKI MSDD08 requires an opening 18.3 mm wide by 22.9 mm high plus two Ø4 mm mounting holes, one above and one below. Their centres are 29 mm apart.',
       'Check the hole centres on the drawing. Verify panel thickness and body depth for your variant. This common cutout applies to MSDD08 only. Check KMSDD08 separately.',
     ],
   },
@@ -241,6 +242,34 @@ export const answers: Entry[] = [
       'Where can I verify the housing material and ingress protection of MSDD08-CAT6A?',
       'Identify the faceplate, connector housing or cap you are checking. Verify the material for that part and the protection conditions for the full assembly, mated or capped.',
       'Provide the complete suffix and an assembly photo. The shared cutout drawing establishes only the mounting geometry.',
+    ],
+  },
+  {
+    id: 'thread-or-cutout', group: 'retrofit', subject: 'MSDD90401S', keywords: 'M30×1.5 M30x1.5 螺距 30mm 柜门 RJ45 穿板 怎么选',
+    products: ['MSDD90401S-CAT5E'],
+    zh: [
+      '旧接头标有 M30×1.5，换网口还需要量孔吗？',
+      '需要。M30×1.5 表示螺纹规格，不能据此认定柜门净孔是 Ø30 mm。拆下旧件后量净孔和止转平边，记录喷涂后板厚与背部净空。',
+      '若实测为 Ø30 mm 圆孔，可再按网络类别和板厚对照富崎 MSDD90401S。实测 Ø30.5 mm 时，请按供货图核对公差，不要取整。'
+    ],
+    en: [
+      'Does an M30×1.5 thread guarantee a 30 mm RJ45 cutout?',
+      'No. M30×1.5 identifies the thread. Measure the clear opening and any flats with the old fitting removed. Record finished door thickness and rear clearance.',
+      'For a measured Ø30 mm round cutout, compare FUZUKI MSDD90401S variants by Ethernet category and thickness limit. If you measure Ø30.5 mm, check the drawing tolerance without rounding.'
+    ],
+  },
+  {
+    id: 'rj45-db9', group: 'selection', subject: 'RJ45 + DB9', keywords: '1网口 1DB9 一个网口 一个串口 组合面板 无电源 Ethernet serial',
+    products: ['M0101', 'M0111'],
+    zh: [
+      '只要一个 RJ45 网口和一个 DB9 串口，选哪种面板？',
+      '只要这两个接口，可先对照富崎 M0101 和 K-01010-5030000。M0111 多一个 USB，A828 另带 USB 和电源插座。',
+      '先对照柜门开孔、接口位置和背部空间，再确认 DB9 公母、针脚定义和接线方式。接口数量相同仍需核对设备协议。'
+    ],
+    en: [
+      'Which panel has just one RJ45 port and one DB9 connector?',
+      'Compare FUZUKI M0101 and K-01010-5030000 for these two ports alone. M0111 adds USB. A828 adds both USB and a power socket.',
+      'Check the cutout, port layout and rear clearance, then confirm DB9 gender, pinout, wiring and device protocol.'
     ],
   },
 ];

@@ -500,6 +500,8 @@
 .pb .panel-presets{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0;font-size:13px;color:var(--sub)}
 .pb .panel-presets button{padding:8px 12px;border-radius:6px;background:white;color:#076447;border:1px solid #c9ded6;font-weight:600}
 .pb .panel-presets button:hover{background:#e0f2ea}
+.pb .panel-presets a,.pb .pb-unselected button{color:#076447;text-decoration:underline;text-underline-offset:3px;padding:6px 2px}
+.pb .pb-unselected{display:flex;gap:4px 12px;flex-wrap:wrap;align-items:center;background:#eff8f4;color:#194337;font-size:14px;border-left:3px solid #08724e;margin-bottom:12px;padding:6px 12px}
 @media(min-width:800px){
   .pb .pb-head {border-radius:10px;padding:21px 24px;background:linear-gradient(90deg,#061f33 18%,#052539db 46%,#09293830 96%),url(/assets/industry/panelbench.webp) center 50% / cover}
   .pb .pf-heading h1,.pb .pf-heading p {color:white}

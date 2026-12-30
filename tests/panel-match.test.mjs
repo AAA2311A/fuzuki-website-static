@@ -3,6 +3,7 @@ import { registerHooks } from 'node:module';
 import { extname } from 'node:path';
 import { test } from 'node:test';
 import { inventory, models, series } from '../src/features/catalog/panel-layouts.ts';
+import { answers } from '../src/features/portals/technical-answers.ts';
 
 // Mirror the application's extensionless imports in Node's native TypeScript loader.
 const hooks = registerHooks({
@@ -14,6 +15,16 @@ const { searchPanels: search } = await import('../src/features/catalog/panel-mat
 hooks.deregister();
 
 const codes = raw=>search(raw).hits.map(hit=>hit.model.code);
+test('the bilingual panel guide distinguishes exact pairs from extra USB and power',()=>{
+  const guide=answers.find(a=>a.id==='rj45-db9');
+  for(const query of ['只有一个 RJ45 和一个 DB9，不要插座和 USB', 'only 1 RJ45 and 1 DB9 without power or USB']){
+    assert.deepEqual(codes(query),['M0101','K-01010-5030000']);
+  }
+  const hits=search('1RJ45 1DB9').hits;
+  assert.deepEqual(hits.find(h=>h.model.code==='M0111').extra,['u']);
+  assert.deepEqual(hits.find(h=>h.model.code==='A828').extra,['a','u']);
+  for(const lang of ['zh','en']) assert.match(guide[lang][1], /M0101.*K-01010-5030000.*M0111.*USB.*A828/);
+});
 test('P808 searches require the named fibre interface and never count it as RJ45 or DB9',()=>{
   const variants=['P808-LC','P808-SC','P808-ST'];
   for(const raw of ['P808','光纤','P系列 光纤','P series fibre'])assert.deepEqual(codes(raw),variants,raw);
