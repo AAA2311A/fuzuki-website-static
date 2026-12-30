@@ -289,6 +289,7 @@ export default function PanelBench({locale,products,manual,showAll=false,startSe
      </div>
      {!query.trim()?<div className="pb-examples">{suggestions.map(v=><button key={v} onClick={()=>searchOptions(v)}>{v}</button>)}</div>:<>
      {!!result.options.length&&<p>{t('细分要求需核对','Confirm details')} · {result.options.join(' / ')}</p>}
+     {exact.length>0&&<p>{t('接口数量吻合 '+exact.length+' 款。点选型号后更新下方布局，开孔和接线需另核。',exact.length+' matching port layouts. Select a model to update the diagram. Verify cutout and wiring separately.')}</p>}
      {demand&&data[0]?.extra.length!==undefined&&data[0]!.extra.length>0&&<p>{t('没有只含这些接口的已核款。下列型号另带标注的接口。','No exact set. Additional ports are shown below.')}</p>}
      {trial&&<button className="pb-trial" data-trial onClick={applyTrial}>{t('只保留所需接口，按 '+trial.model.family+' 型试配','Try only these ports on '+trial.model.family)} →</button>}
      <div className="pb-scroll">
@@ -308,7 +309,12 @@ export default function PanelBench({locale,products,manual,showAll=false,startSe
     <span>{t('试选组合','Try a combination')}</span>
     {['1RJ45 1DB9','1RJ45 1USB','2RJ45','6RJ45'].map(value=>
      <button key={value} onClick={()=>search(value)} type="button">{value.replace('RJ45',en?' RJ45':' 网口').replace(' 1DB9',' + 1 DB9').replace(' 1USB',' + 1 USB')}</button>)}
+    <a href={'/support?locale='+locale+'#qa-rj45-db9'}>{t('网口 + DB9，M0101 和 M0111 怎么选？','RJ45 + DB9: M0101 or M0111?')} →</a>
   </nav>}
+  {!catalog&&!open&&query.trim()&&<div className="pb-unselected" role="status">
+    <span>{t('尚未从搜索结果选型号，下方保留原布局。','No result selected. The layout below is unchanged.')}</span>
+    <button type="button" onClick={()=>search(query,scope)}>{t('返回结果','Show results')} →</button>
+  </div>}
   {catalog&&<section className="pf-library">
     <header><button aria-pressed={!historyOnly} onClick={()=>setHistoryOnly(false)}>{t('面板规格','Catalogue')} · {total}</button>
       <button aria-pressed={historyOnly} onClick={()=>setHistoryOnly(true)}>{t('历史料号','Legacy codes')} · {historical.length}</button>

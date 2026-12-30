@@ -1,5 +1,5 @@
 type Answer = { question: string; answer: string };
-type ProductFaq = { zh: Answer; en: Answer; panelLimitMm?: number; standardRJ45?: boolean };
+type ProductFaq = { zh: Answer; en: Answer; panelLimitMm?: number; standardRJ45?: boolean; fitGuide?: 'MSDD228' | 'MSDD90401S' };
 type Identity = { brandKey?: string; model: string; displayName: string; legacyPid?: string | null };
 
 const ethernet: ProductFaq = {
@@ -34,17 +34,31 @@ const byCode = new Map<string, ProductFaq>([
   ['MSDD08-CAT6', ethernet],
   ['MSDD08-CAT6A', ethernet],
   [
-    'MSDD90401S-CAT5E',
+    'MSDD228-CAT5E',
     {
-      panelLimitMm: 6,
+      fitGuide: 'MSDD228',
       zh: {
-        question: '面板最厚可以用多少？',
-        answer: '现款适用安装板厚上限为 6 mm。旧版图纸标注 5 mm，使用旧款时请核对随货图纸。',
+        question: '拆下 22 按钮，原孔能直接装 RJ45 网口吗？',
+        answer: '先量净孔。若为 Ø22.5 mm 圆孔，可对照 MSDD228-CAT5E。若有止转平边，另量两平边间距，本款图示为 17 mm。仅凭 M22 标记不能判断能否直装。还要核对板厚、后螺母余量和关门后的插头空间。',
       },
       en: {
-        question: 'What is the maximum panel thickness?',
-        answer:
-          'The current version accepts panels up to 6 mm thick. Older drawings specify 5 mm. For an older unit, check the drawing supplied with it.',
+        question: 'Can I reuse a pushbutton hole for an RJ45 port?',
+        answer: 'For a measured Ø22.5 mm round cutout, check MSDD228-CAT5E. For an anti-rotation opening, also measure across the flats. This drawing shows 17 mm. An M22 marking alone cannot establish fit. Check door thickness, nut engagement and plug clearance with the door closed.',
+      },
+    },
+  ],
+  [
+    'MSDD90401S-CAT5E',
+    {
+      fitGuide: 'MSDD90401S',
+      panelLimitMm: 6,
+      zh: {
+        question: '柜门有 30 mm 圆孔，门板厚 6 mm，能装哪款 RJ45 网口？',
+        answer: '实测净孔 Ø30 mm、喷涂后板厚含公差不超过 6 mm，且超五类满足需求时，可核对现款 MSDD90401S-CAT5E。MSDD90401S-CAT6A 的板厚上限为 5 mm。旧件上的 M30×1.5 是螺纹规格，不能代替孔径实测。CAT5E 旧图标注 5 mm，加工前请核对本批次工程签核图。',
+      },
+      en: {
+        question: 'Which RJ45 feedthrough fits a 30 mm cutout and a 6 mm cabinet door?',
+        answer: 'For a measured Ø30 mm opening and a finished thickness up to 6 mm including coating and tolerance, check the current MSDD90401S-CAT5E if Cat 5e meets your needs. MSDD90401S-CAT6A has a 5 mm limit. An M30×1.5 thread marking alone cannot establish fit. Older CAT5E drawings show 5 mm. Verify the approved drawing for the supplied version before machining.',
       },
     },
   ],

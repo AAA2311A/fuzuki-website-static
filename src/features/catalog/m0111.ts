@@ -11,6 +11,7 @@ export function m0111Content(product: components['schemas']['ProductDetail'] | u
   const t = (zh: string, en: string) => locale === 'en' ? en : zh;
   return {
     detail: {
+      catalogueNote: 'FUZUKI 2026 catalogue, p. 12. The M0111 has a polycarbonate frame (GE PC945A-116) and rotating retaining blocks. The catalogue lists RoHS and IP65. Confirm the assembly conditions for the IP rating. Check the approved cutout drawing and allow space behind the door for the blocks to turn.',
       title: t('富崎 M0111 控制柜前置接口面板｜RJ45 网口、USB、串口',
                'FUZUKI M0111 Control Cabinet Service Panel | RJ45, USB & Serial'),
       name: t('M0111 控制柜前置接口面板', 'M0111 Control Cabinet Service Panel'),

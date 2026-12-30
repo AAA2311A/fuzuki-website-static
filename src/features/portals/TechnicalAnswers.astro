@@ -104,6 +104,9 @@ const categories = [
               )}
               <div class="tq-links">
                 {item.drawing && <a href="/drawings/cad/MSDD08-panel-cutout.pdf">{t('MSDD08 开孔图 · PDF','MSDD08 drawing · PDF')} ↗</a>}
+                {item.id === 'rj45-db9' && <a href={'/configure?ports=1RJ45+1DB9&locale=' + locale}>{t('试选网口和 DB9','Compare RJ45 + DB9 panels')} →</a>}
+                {(item.id === 'button-hole' || item.id === 'panel-6mm' || item.id === 'thread-or-cutout') &&
+                  <a href={'/selection?locale=' + locale + '#cutout-' + item.subject}>{t('按孔形核对图纸','Check cutout drawings')} →</a>}
                 {item.products.map(model => <a href={canonicalProductPath(models[model], locale)}>{model} →</a>)}
                 {(!item.products.length || item.id === 'usb-length') && <a href={supportUrl} target="_blank" rel="noopener noreferrer">{t('请技术人员核对','Check with support')} ↗</a>}
                 <a class="tq-permalink" href={'#' + id} aria-label={t('本题链接 · ', 'Permalink · ') + question}>
